@@ -130,9 +130,10 @@ def leg_shape_v5(pts, color, pants):
         bb = [(0, 1.10 * W * gk), (0.16, 0.70 * W * gk), (0.36, 0.20 * W), (0.48, 0), (0.60, 0.16 * W), (0.70, 0.36 * W * ca_k), (0.84, 0.10 * W), (1, 0)]
         fb = [(0, -0.30 * W * th_k), (0.22, -0.10 * W * th_k), (0.42, 0.0), (0.50, 0.14 * W), (0.57, 0), (1, 0)]
     else:
-        half = lambda s: W * CV3.interp([(0, 1.70 * th_k), (0.20, 1.52 * th_k), (0.40, 1.06), (0.50, 0.78), (0.56, 0.84), (0.66, 1.22 * ca_k), (0.76, 1.10 * ca_k), (0.90, 0.64), (1.0, 0.56)], s)
-        bb = [(0, 1.0 * W * gk), (0.18, 0.55 * W), (0.40, 0.0), (0.54, 0.0), (0.64, 0.95 * W * ca_k), (0.76, 0.55 * W * ca_k), (0.92, 0.0), (1, 0)]
-        fb = [(0, 0.20 * W * th_k), (0.22, 0.40 * W * th_k), (0.42, 0.04 * W), (0.50, 0.30 * W), (0.58, -0.05 * W), (0.80, 0.0), (1, 0)]
+        # perna de pele FINA (pedido do Waite): coxa e panturrilha quase retas, sem "batata" estufando atrás
+        half = lambda s: W * CV3.interp([(0, 1.12 * th_k), (0.20, 1.02 * th_k), (0.40, 0.86), (0.50, 0.74), (0.58, 0.76), (0.68, 0.84 * ca_k), (0.80, 0.74), (0.92, 0.60), (1.0, 0.56)], s)
+        bb = [(0, 0.45 * W * gk), (0.18, 0.20 * W), (0.40, 0.0), (0.54, 0.0), (0.66, 0.18 * W * ca_k), (0.78, 0.08 * W), (0.92, 0.0), (1, 0)]
+        fb = [(0, 0.10 * W * th_k), (0.22, 0.12 * W * th_k), (0.42, 0.02 * W), (0.50, 0.10 * W), (0.58, 0.0), (1, 0)]
     return CV3.smooth(CV3.taper(pts, half, bb, fb), 2)
 
 
@@ -257,9 +258,11 @@ def waistband(tp, belt):
     cv_ = CV3.view()[1]
     o = _reg0(band, col)
     lowside = band[len(top):]
-    if len(lowside) > 6:                                  # contorno do lado continua do tronco para a calça (só os lados, não embaixo)
-        m_ = max(2, int(len(lowside) * 0.30))
-        o += _out0(lowside[:m_], ES2.LINE, lw * 1.1) + _out0(lowside[-m_:], ES2.LINE, lw * 1.1)
+    if len(lowside) > 6:                                  # contorno do lado: só o pedacinho logo abaixo do cinto; a linha do tronco TERMINA na bermuda
+        ylim = max(yl, yr) + 0.030 * S
+        a_ = [p for p in lowside[:len(lowside) // 2] if p[1] < ylim]; b_ = [p for p in lowside[len(lowside) // 2:] if p[1] < ylim]
+        if len(a_) > 1: o += _out0(a_, ES2.LINE, lw * 1.1)
+        if len(b_) > 1: o += _out0(b_, ES2.LINE, lw * 1.1)
     if st_ in FARDA:                                      # farda de época: túnica POR FORA, barra reta abaixo do cinto
         yh = max(yl, yr) + 0.080 * S
         xh = _xs_at(tp, min(yh, max(ys) - 0.004 * S)) or (xl, xr)

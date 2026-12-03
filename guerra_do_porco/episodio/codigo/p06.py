@@ -123,10 +123,9 @@ def overB(im, tq, tf, shot, qd):
     t = tq + T0B
     if t >= 27.18:
         PGN.label(im, 'OS BRITÂNICOS', 540, 250, 56, int((t - 27.18) / 0.045), fill=(170, 30, 40))
-    PGN.stamp_text(im, '5 NAVIOS', 300, 760, 70, t - 28.70)
-    PGN.stamp_text(im, '70 CANHÕES', 300, 930, 62, t - 30.08, color=(30, 60, 140), rot=5)
-    PGN.stamp_text(im, '+2.000', 300, 1100, 70, t - 31.20, rot=-3)
-    PGN.stamp_text(im, 'HOMENS', 300, 1230, 62, t - 31.20, rot=-3, box=False)
+    PGN.stamp_text(im, '5 NAVIOS', 330, 600, 58, t - 28.70, bg=(250, 244, 226))
+    PGN.stamp_text(im, '70 CANHÕES', 330, 860, 52, t - 30.08, color=(30, 60, 140), rot=4, bg=(250, 244, 226))
+    PGN.stamp_text(im, '+2.000 HOMENS', 330, 1120, 52, t - 31.20, rot=-3, bg=(250, 244, 226))
     return im
 
 

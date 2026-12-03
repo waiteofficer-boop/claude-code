@@ -168,6 +168,41 @@ for t in np.arange(12.66, 13.8, 0.33):        # porco mastigando
 yrs = [40.40 + (42.02 - 40.40) * u for u in np.linspace(0, 1, 13)][1:-1]
 for t in yrs: put(t, scratch(0.08), 0.15)     # folhas do calendário
 
+# ---- sons dos memes (sintetizados aqui; grilo do Mixkit, licença livre) ----
+def vine_boom():
+    d = 0.9; f = 70 * np.exp(-T(d) * 3) + 38
+    return np.tanh(3 * np.sin(2 * np.pi * np.cumsum(f) / SR)) * env(d, 0.003, 0.35)
+def rec_scratch():
+    d = 0.45; t = T(d); f = 900 * np.abs(np.sin(2 * np.pi * 3 * t)) + 200
+    return lp(noise(d), 0.35) * 0.6 * np.sin(2 * np.pi * np.cumsum(f) / SR) * env(d, 0.002, 0.2)
+def roar():
+    d = 0.75; t = T(d); x = np.sin(2 * np.pi * np.cumsum(110 + 30 * np.sin(2 * np.pi * 9 * t)) / SR) + 0.6 * lp(noise(d), 0.2)
+    return np.tanh(4 * x) * env(d, 0.02, 0.3)
+def dun3():
+    out = np.zeros(int(SR * 0.9))
+    for k, (f, a, d) in enumerate([(147, 0.0, 0.18), (147, 0.2, 0.18), (139, 0.4, 0.5)]):
+        s_ = np.tanh(2 * (np.sin(2 * np.pi * f * T(d)) + 0.5 * np.sin(4 * np.pi * f * T(d)))) * env(d, 0.01, 0.3)
+        out[int(a * SR):int(a * SR) + len(s_)] += s_
+    return out
+def rimshot():
+    out = np.zeros(int(SR * 0.9))
+    for a in (0.0, 0.16):
+        s_ = snare(0.14); out[int(a * SR):int(a * SR) + len(s_)] += s_
+    cy = noise(0.5) * env(0.5, 0.001, 0.18); cy = cy - lp(cy, 0.5); out[int(0.34 * SR):int(0.34 * SR) + len(cy)] += 1.4 * cy
+    return out
+def hmm():
+    d = 0.6; t = T(d); f = 220 + 140 * (t / d) ** 2
+    return np.sin(2 * np.pi * np.cumsum(f) / SR) * env(d, 0.02, 0.3) * (1 + 0.3 * np.sin(2 * np.pi * 7 * t))
+def mp3(p):
+    raw = subprocess.run(['ffmpeg', '-v', 'error', '-i', p, '-ac', '1', '-ar', str(SR), '-f', 's16le', '-'], capture_output=True).stdout
+    return np.frombuffer(raw, np.int16).astype(np.float32) / 32768
+gr = mp3('../sfx/m1780.mp3')[:int(SR * 0.8)] if os.path.exists('../sfx/m1780.mp3') else rec_scratch()
+gr = gr * np.minimum(1, (len(gr) - np.arange(len(gr))) / (0.15 * SR))
+MS = [(3.67, vine_boom(), 0.9), (15.70, rec_scratch(), 0.7), (20.95, roar(), 0.6), (32.22, dun3(), 0.7), (35.75, gr, 0.8),
+      (56.30, rimshot(), 0.8), (60.15, hmm(), 0.6)]
+for t, s_, v in MS:
+    put(t, s_ / (np.abs(s_).max() + 1e-6), v * 0.32)
+
 mix = vo * 1.0 + mus + fx
 st = np.stack([mix, mix], 1)
 st /= max(1.0, np.abs(st).max() / 0.95)

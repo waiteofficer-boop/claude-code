@@ -195,7 +195,7 @@ def blob(cx, cy, rx, ry, seed, n=90, rot=0.0, amp=0.10):
     return pts
 
 
-def map_base():
+def map_base(labels=True):
     W, Hh = 1400, 2400                                         # maior que a tela: a câmera do mapa aproxima
     im = Image.new('RGB', (W, Hh), WATER); d = ImageDraw.Draw(im)
     for i in range(60):                                        # linhas de água de mapa antigo
@@ -210,9 +210,10 @@ def map_base():
     for x in range(925, W, 40):                               # fronteira no paralelo 49 (continente) e a linha que ninguém sabia onde passava
         d.line([(x, 980), (x + 22, 980)], fill=(150, 40, 40), width=6)
     fl = ImageFont.truetype(FT, 46); fs = ImageFont.truetype(FT, 38)
-    d.text((430, 700), 'BRITÂNICOS', font=fl, fill=INK, anchor='mm')
-    d.text((430, 752), '(Ilha de Vancouver)', font=ImageFont.truetype(FT, 30), fill=INK, anchor='mm')
-    d.text((1040, 1720), 'EUA', font=ImageFont.truetype(FT, 80), fill=INK, anchor='mm')
+    if labels:
+        d.text((430, 700), 'BRITÂNICOS', font=fl, fill=INK, anchor='mm')
+        d.text((430, 752), '(Ilha de Vancouver)', font=ImageFont.truetype(FT, 30), fill=INK, anchor='mm')
+        d.text((1040, 1720), 'EUA', font=ImageFont.truetype(FT, 80), fill=INK, anchor='mm')
     d.text((700, 1565), 'SAN JUAN', font=fl, fill=(150, 30, 30), anchor='mm')
     cx, cy = -999, -999                                        # (sem rosa dos ventos: atrapalhava o EUA)
     d.polygon([(cx, cy - 90), (cx + 18, cy), (cx, cy + 90), (cx - 18, cy)], fill=INK)

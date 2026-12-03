@@ -266,7 +266,7 @@ def faixa_preta(g):
 
 
 # ---------- utilidades de efeitos 2D (PIL) ----------
-def stamp_text(im, txt, cx, cy, size, k, color=(196, 40, 40), rot=-6, box=True):
+def stamp_text(im, txt, cx, cy, size, k, color=(196, 40, 40), rot=-6, box=True, bg=None):
     """Carimbo que bate: escala 1,7 -> 1 em 0,12 s, com tinta falhada."""
     if k <= 0:
         return
@@ -274,13 +274,16 @@ def stamp_text(im, txt, cx, cy, size, k, color=(196, 40, 40), rot=-6, box=True):
     f = font(size)
     w = int(ImageDraw.Draw(im).textlength(txt, font=f)) + 80
     L = Image.new('RGBA', (w, size + 80), (0, 0, 0, 0)); dl = ImageDraw.Draw(L)
+    if bg:
+        dl.rounded_rectangle((8, 8, w - 8, size + 72), 22, fill=bg + (255,))
     if box:
         dl.rounded_rectangle((8, 8, w - 8, size + 72), 22, outline=color + (235,), width=max(6, size // 12))
     dl.text((w / 2, (size + 80) / 2), txt, font=f, fill=color + (235,), anchor='mm')
     L = L.rotate(rot, expand=True, resample=Image.BICUBIC)
     L = L.resize((max(1, int(L.width * sc)), max(1, int(L.height * sc))), Image.BICUBIC)
     a = np.asarray(L).copy(); rng = np.random.default_rng(len(txt))
-    a[..., 3] = (a[..., 3] * (rng.random(a.shape[:2]) > 0.08)).astype(np.uint8)
+    if not bg:
+        a[..., 3] = (a[..., 3] * (rng.random(a.shape[:2]) > 0.08)).astype(np.uint8)
     L = Image.fromarray(a)
     im.paste(L, (int(cx - L.width / 2), int(cy - L.height / 2)), L)
 
@@ -290,7 +293,7 @@ def label(im, txt, cx, cy, size, n_letters=None, fill=(40, 30, 25), bg=(250, 244
     s = txt if n_letters is None else txt[:max(0, n_letters)]
     if not s:
         return
-    w = d.textlength(txt, font=f)
+    w = d.textlength(s, font=f)                       # a tarja cresce junto com as letras (nunca fica barra vazia)
     x0, y0 = cx - w / 2, cy - size / 2
     d.rounded_rectangle((x0 - 24, y0 - 16, x0 + w + 24, y0 + size + 20), 14, fill=bg, outline=(40, 30, 25), width=6)
     d.text((x0, y0), s, font=f, fill=fill)

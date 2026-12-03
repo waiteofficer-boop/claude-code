@@ -27,8 +27,13 @@ def cal_year(t):
     return 1860 + int(v), v - int(v)
 
 
+MB8 = None
+
+
 def map8(t):
-    MB = P2.map_base()
+    global MB8
+    if MB8 is None: MB8 = P2.map_base(labels=False)     # sem texto que a câmera cortaria na borda
+    MB = MB8
     zc = 1.55 + 0.10 * ease((t - T0A) / 5.0)
     cx, cy = 700, 1330
     cw, ch = 1080 / zc, 1920 / zc

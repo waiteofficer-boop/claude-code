@@ -61,9 +61,9 @@ def overlay(im, tq, tf, shot, qd):
     if 58.90 <= t < 60.9:
         PGN.label(im, 'COMENTA:', 540, 250, 60, int((t - 58.90) / 0.05), fill=(170, 30, 40))
     if 59.20 <= t < 60.9:
-        PGN.stamp_text(im, 'EUA', 230, 1260, 90, t - 59.20, rot=-6)
+        PGN.stamp_text(im, 'EUA', 230, 1290, 84, t - 59.20, rot=-6, bg=(250, 244, 226))
     if 59.84 <= t < 60.9:
-        PGN.stamp_text(im, 'INGLATERRA', 800, 1260, 64, t - 59.84, color=(30, 60, 140), rot=5)
+        PGN.stamp_text(im, 'INGLATERRA', 790, 1290, 60, t - 59.84, color=(30, 60, 140), rot=5, bg=(250, 244, 226))
     return im
 
 
