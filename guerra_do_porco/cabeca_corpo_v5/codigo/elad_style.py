@@ -93,6 +93,25 @@ def hand(cx, cy, ang, shape, k):
             a_ = vv * spread
             finger(0.55 * r, vv * 0.80 * r, math.cos(a_), math.sin(a_), L * CC.get('finger_l', (0.82, 1.0, 1.0, 0.82))[j], 0.27 * r)
         out.append(_out0([T(0.0, -0.35 * r), T(0.30 * r, 0.0), T(0.0, 0.35 * r)], '#c98a6a', 0.003 * S))
+    elif shape == 'lado':
+        th_ = math.radians(CURP.get('th', 0.0))
+        if abs(math.sin(th_)) > 0.6:                 # de perfil: costas da mão, dedos soltos levemente dobrados, polegar na frente
+            fs_ = 1 if math.sin(th_) > 0 else -1
+            vf = -fs_ * side * sw                     # v que aponta para a frente na tela
+            finger(0.15 * r, vf * 0.55 * r, 0.80, vf * 0.45, 0.72 * r, 0.27 * r)                    # polegar
+            blob([T(r * 0.85 * math.cos(t) + 0.30 * r, r * 0.72 * math.sin(t)) for t in [2 * math.pi * i / 28 for i in range(28)]])
+            fl = CC.get('finger_l', (0.82, 1.0, 1.0, 0.82))
+            for j, vv in enumerate((-0.48, -0.16, 0.16, 0.48)):       # do mínimo (atrás) ao indicador (na frente)
+                v_ = vv * vf
+                finger(0.85 * r, v_ * r, 0.97, vf * 0.22, 0.80 * r * fl[j], 0.22 * r)
+            out.append(_out0([T(0.80 * r, -0.50 * r), T(0.86 * r, 0.0), T(0.80 * r, 0.50 * r)], '#c98a6a', 0.003 * S))   # nós
+        else:                                        # de frente/costas: a mão de lado (fina), dedos curvos para a coxa, polegar na frente
+            front = math.cos(th_) > -0.3
+            finger(0.95 * r, -0.30 * r, 0.90, 0.42, 0.78 * r, 0.24 * r)                              # médio (atrás)
+            blob([T(r * 0.86 * math.cos(t) + 0.30 * r, r * 0.44 * math.sin(t)) for t in [2 * math.pi * i / 28 for i in range(28)]])
+            finger(0.90 * r, -0.05 * r, 0.82, 0.57, 0.66 * r, 0.24 * r)                              # indicador curvo
+            if front:
+                finger(0.10 * r, 0.12 * r, 0.93, 0.36, 0.72 * r, 0.25 * r)                           # polegar por cima, apontando para baixo
     elif shape == 'point':
         blob(palm)
         finger(0.5 * r, -0.40 * r, 1.0, -0.05, 1.9 * r, 0.28 * r)                       # indicador esticado
@@ -152,8 +171,16 @@ def clip_head(pts, head_c, k=0.985):
     o = []
     for x, y in pts:
         h = math.sqrt(max(0.0, R * R - (y - cy) ** 2))
-        o.append((min(cx + h, max(cx - h, x)), y))
+        x = min(cx + h, max(cx - h, x))
+        if FARCLIP:                                   # lente de trás: some atrás do nariz/bochecha
+            nx_, fs_ = FARCLIP
+            if (x - nx_) * fs_ > 0:
+                x = nx_
+        o.append((x, y))
     return o
+FARCLIP = None
+FARV = [None]
+LENS_V5 = False                 # óculos v5 (Waite pediu a cabeça antiga: desligado)
 ell = PG.ellipse
 
 
@@ -502,13 +529,36 @@ def face_layers(head_c, hth, htilt, P, bo):
         if shock:
             rx, ry = rx * 1.06, ry * 1.06
         lens.append((ex, ey, rx, ry, side, v))
+    sa_ = math.sin(a)
+    if LENS_V5 and CC.get('glasses', True) and EYE_BACK and abs(sa_) > 0.15 and lens:
+        fs_ = 1 if sa_ > 0 else -1
+        far = min(lens, key=lambda l: l[5]) if len(lens) == 2 else None
+        adj = []
+        for l in lens:
+            ex, ey, rx, ry, side, v = l
+            if l is not far:                          # a da frente: a borda (com o aro) fica dentro do contorno da cabeça
+                over = 0.0
+                for t in range(24):
+                    px_, py_ = ex + rx * math.cos(2 * math.pi * t / 24), ey + ry * math.sin(2 * math.pi * t / 24)
+                    h = math.sqrt(max(0.0, (0.90 * R) ** 2 - (py_ - head_c[1]) ** 2))
+                    over = max(over, fs_ * (px_ - head_c[0]) - h)
+                ex -= fs_ * over
+            adj.append((ex, ey, rx, ry, side, v))
+        lens = adj
+        if far is not None:
+            (nxx, _), _ = PG.hpt(head_c, hth, 0.0, CC.get('nose_vy', -0.40), htilt, rr=1.02)
+            FARV[0] = (nxx, fs_, min(range(2), key=lambda i: lens[i][5]))
     if len(lens) == 2 and CC.get('glasses', True):
         (x1, y1, rx1, _, _, _), (x2, y2, rx2, _, _, _) = lens
         a_, b_ = (x1 + rx1, y1), (x2 - rx2, y2)
         if a_[0] > b_[0]:
             a_, b_ = (x2 + rx2, y2), (x1 - rx1, y1)
         out.append(_ox([a_, ((a_[0] + b_[0]) / 2, a_[1] - 0.06 * R), b_], LINE, 0.035 * R))
-    for ex, ey, rx, ry, side, v in lens:
+    global FARCLIP
+    for li, (ex, ey, rx, ry, side, v) in enumerate(lens):
+        FARCLIP = (FARV[0][0], FARV[0][1]) if (FARV[0] and FARV[0][2] == li and len(lens) == 2) else None
+        if FARCLIP and FARCLIP[1] * (FARCLIP[0] - (ex - FARCLIP[1] * rx)) < 0.9 * rx:
+            continue                                  # quase toda escondida atrás do nariz: não desenha a lasca
         rim = clip_head(bo.wob(ell(ex, ey, rx, ry, 40), 0.5, True), head_c)
         out.append(_rx(rim, GLASS_W, desc='olho_branco'))
         # pupila: ponto preto (muda por expressão)
@@ -555,6 +605,8 @@ def face_layers(head_c, hth, htilt, P, bo):
             ox = ex + side * rx
             if (side > 0) == (math.sin(a) < 0) or abs(math.sin(a)) < 0.2:
                 out.append(_ox([(ox, ey), (ox + side * CC.get('temple_len', 0.12) * R, ey + 0.04 * R)], LINE, 0.04 * R))
+    FARCLIP = None
+    FARV[0] = None
     # nariz
     (nx, ny), nv = PG.hpt(head_c, hth, 0.0, CC.get('nose_vy', -0.40), htilt, rr=1.10)
     if nv > -0.2:

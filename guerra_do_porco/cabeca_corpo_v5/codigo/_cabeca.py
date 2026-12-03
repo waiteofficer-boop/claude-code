@@ -4,6 +4,8 @@ import sys, os, json
 H = os.getcwd(); sys.path.insert(0, H); sys.path.insert(0, os.path.join(H, 'kit'))
 import elad_style, corpo_v3, cabelo_v3, perfil_v3
 V4 = 'v4' in sys.argv[3:] or 'v5' in sys.argv[3:]
+if 'v6' in sys.argv[3:]:
+    import cabeca_antiga, corpo_v5
 if V4:
     import cabeca_v4
 if 'v5' in sys.argv[3:]:

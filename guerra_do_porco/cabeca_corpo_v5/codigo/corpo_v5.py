@@ -32,9 +32,11 @@ for st, d in PROP.items():
     c['hand_k'] = (d['body']['R'] / 0.128) ** 0.5 * 1.08
     c['finger_l'] = (0.74, 0.97, 1.06, 0.92)            # mínimo, anelar, médio, indicador: 4 tamanhos
 
+PG.SH_V = 0.835                 # Waite: ombro um pouquinho mais para cima
+
 # ---- 2) tronco: cintura mais apertada, peito, lombar (o S de perfil)
-for st, (wa, ch, lu) in {'elad': (0.14, 0.08, 0.30), 'cutlar': (0.14, 0.04, 0.22), 'griffin': (0.04, 0.04, 0.14),
-                         'pickett': (0.16, 0.14, 0.50), 'hornby': (0.06, 0.08, 0.20), 'kaiser': (0.03, 0.05, 0.10)}.items():
+for st, (wa, ch, lu) in {'elad': (0.14, 0.08, 0.50), 'cutlar': (0.14, 0.04, 0.42), 'griffin': (0.04, 0.04, 0.30),
+                         'pickett': (0.16, 0.14, 0.60), 'hornby': (0.06, 0.08, 0.36), 'kaiser': (0.03, 0.05, 0.26)}.items():
     CV3.TIPO[st].update(waist=wa, chest=ch, lumbar=lu)
 
 
@@ -70,15 +72,21 @@ def arm_layers(pts, k):
     if sf < 0.5:                                          # pele: vinco curto no lado de dentro do cotovelo
         w = half(0.50)
         o += _out0([(ex + nx * ins * w * 0.95, ey + ny * ins * w * 0.95), (ex + nx * ins * w * 0.35 + tx * w * 0.35, ey + ny * ins * w * 0.35 + ty * w * 0.35)], ES2.SKIN_SH, 0.0045 * S)
-    # manga: cai do ombro, mais larga que o braço, alarga na barra (peso do tecido)
+    # manga: nasce em cima do ombro (tampa o deltoide), cai com peso e ABRE na barra
     sp = ES2._cut(pts, sf)
-    flare = 0.30 if sf < 0.6 else 0.08
-    sh_half = lambda s: half(s * sf) * 1.28 * (1 + flare * s * s) + 0.004 * S
+    (s0x, s0y), (t0x, t0y, _, _) = _at(pts, 0.0)
+    cap = 0.030 * S
+    sp = [(s0x - t0x * cap, s0y - t0y * cap - 0.006 * S)] + sp     # sobe para dentro do ombro
+    flare = 0.65 if sf < 0.6 else 0.12
+    sh_half = lambda s: half(min(1.0, max(0.0, s * sf))) * 1.30 * (1 + flare * max(0.0, s - 0.35) ** 1.6) + 0.006 * S
     spoly = CV3.smooth(CV3.taper(sp, sh_half), 2)
     o += CV3.wline(spoly, lw) + sif.group([_reg0(spoly, ES2.TEAL), _reg0([(x - 0.012 * S, y - 0.004 * S) for x, y in spoly], ES2.TEAL_DK, blend=13, invert=True, amount=0.7)], desc='manga_v5')
-    (hx, hy), (tx2, ty2, nx2, ny2) = _at(sp, 0.985)
+    (hx, hy), (tx2, ty2, nx2, ny2) = _at(sp, 0.99)
     hw = sh_half(1.0)
-    o += _out0([(hx - nx2 * hw * 0.92, hy - ny2 * hw * 0.92), (hx + nx2 * hw * 0.92, hy + ny2 * hw * 0.92)], ES2.CC.get('cuff_gold') or ES2.TEAL_DK, 0.010 * S)  # barra
+    # boca da manga: o lado de dentro aparece (meia-lua escura) e a barra ondula
+    mouth = [(hx + nx2 * hw * c - tx2 * 0.010 * S * math.sin(math.pi * (c + 1) / 2), hy + ny2 * hw * c - ty2 * 0.010 * S * math.sin(math.pi * (c + 1) / 2)) for c in [-0.92 + 1.84 * i / 12 for i in range(13)]]
+    o += _reg0(mouth + [(hx + nx2 * hw * 0.92, hy + ny2 * hw * 0.92), (hx - nx2 * hw * 0.92, hy - ny2 * hw * 0.92)][::-1][:0], ES2.TEAL_DK)
+    o += _out0(mouth, ES2.CC.get('cuff_gold') or ES2.LINE, 0.006 * S)
     # dobras: axila (puxam do sovaco para o ombro) e cotovelo (lado de dentro), em tom escuro (não preto)
     fold = ES2.TEAL_DK
     (ax, ay), (tx3, ty3, nx3, ny3) = _at(sp, 0.22)
@@ -86,6 +94,11 @@ def arm_layers(pts, k):
     for j, f in enumerate((0.85, 0.55)):
         a0 = (ax + nx3 * ins * w3 * f, ay + ny3 * ins * w3 * f)
         o += _out0([a0, (a0[0] - tx3 * w3 * (0.9 - 0.3 * j) - nx3 * ins * w3 * 0.35, a0[1] - ty3 * w3 * (0.9 - 0.3 * j) - ny3 * ins * w3 * 0.35)], fold, 0.0040 * S)
+    for j, (f0, f1) in enumerate(((0.30, 0.80), (0.48, 0.92))):            # caimento: o tecido pende do ombro e vinca até a barra
+        (p0x, p0y), (ta, tb, na, nb) = _at(sp, f0)
+        (p1x, p1y), (tc, td, nc, nd) = _at(sp, f1)
+        w0, w1 = sh_half(f0), sh_half(f1)
+        o += _out0([(p0x + na * ins * w0 * 0.55, p0y + nb * ins * w0 * 0.55), (p1x - nc * ins * w1 * (0.10 + 0.35 * j), p1y - nd * ins * w1 * (0.10 + 0.35 * j))], fold, 0.0040 * S)
     if sf > 0.55:
         s0 = 0.50 / sf
         (cx, cy), (tx4, ty4, nx4, ny4) = _at(sp, min(0.95, s0))
@@ -104,13 +117,13 @@ def leg_shape_v5(pts, color, pants):
     W = PG.LEG_W / 2.0 * T('legw', 1.22) * 1.18
     th_k, ca_k, gk = T('thigh', 1.0), T('calf', 1.0), T('glute', 1.0)
     if pants:
-        half = lambda s: W * 1.42 * CV3.interp([(0, 1.30 * th_k), (0.24, 1.16 * th_k), (0.44, 0.97), (0.51, 0.90), (0.58, 0.96), (0.72, 1.00 * ca_k), (0.88, 0.90), (1.0, 0.96)], s)
-        bb = [(0, 1.35 * W * gk), (0.16, 0.85 * W * gk), (0.36, 0.20 * W), (0.48, 0), (0.62, 0.05 * W), (0.72, 0.14 * W * ca_k), (0.86, 0.04 * W), (1, 0)]
-        fb = [(0, -0.30 * W * th_k), (0.22, -0.20 * W * th_k), (0.44, -0.02 * W), (0.50, 0.08 * W), (0.57, 0), (1, 0)]
+        half = lambda s: W * 1.42 * CV3.interp([(0, 1.34 * th_k), (0.24, 1.20 * th_k), (0.44, 0.96), (0.51, 0.86), (0.58, 0.94), (0.70, 1.04 * ca_k), (0.88, 0.88), (1.0, 0.96)], s)
+        bb = [(0, 1.10 * W * gk), (0.16, 0.70 * W * gk), (0.36, 0.20 * W), (0.48, 0), (0.60, 0.16 * W), (0.70, 0.36 * W * ca_k), (0.84, 0.10 * W), (1, 0)]
+        fb = [(0, -0.30 * W * th_k), (0.22, -0.10 * W * th_k), (0.42, 0.0), (0.50, 0.14 * W), (0.57, 0), (1, 0)]
     else:
-        half = lambda s: W * CV3.interp([(0, 1.62 * th_k), (0.20, 1.46 * th_k), (0.40, 1.08), (0.50, 0.80), (0.56, 0.86), (0.66, 1.24 * ca_k), (0.76, 1.12 * ca_k), (0.90, 0.66), (1.0, 0.58)], s)
-        bb = [(0, 0.9 * W * gk), (0.18, 0.45 * W), (0.40, 0.0), (0.56, 0.0), (0.66, 0.60 * W * ca_k), (0.78, 0.30 * W * ca_k), (0.92, 0.0), (1, 0)]
-        fb = [(0, 0.10 * W * th_k), (0.22, 0.20 * W * th_k), (0.42, 0.0), (0.50, 0.16 * W), (0.58, 0.0), (1, 0)]
+        half = lambda s: W * CV3.interp([(0, 1.70 * th_k), (0.20, 1.52 * th_k), (0.40, 1.06), (0.50, 0.78), (0.56, 0.84), (0.66, 1.22 * ca_k), (0.76, 1.10 * ca_k), (0.90, 0.64), (1.0, 0.56)], s)
+        bb = [(0, 1.0 * W * gk), (0.18, 0.55 * W), (0.40, 0.0), (0.54, 0.0), (0.64, 0.95 * W * ca_k), (0.76, 0.55 * W * ca_k), (0.92, 0.0), (1, 0)]
+        fb = [(0, 0.20 * W * th_k), (0.22, 0.40 * W * th_k), (0.42, 0.04 * W), (0.50, 0.30 * W), (0.58, -0.05 * W), (0.80, 0.0), (1, 0)]
     return CV3.smooth(CV3.taper(pts, half, bb, fb), 2)
 
 
@@ -126,6 +139,12 @@ def leg_layers_v5(pts, color, desc):
     (kx, ky), (tx, ty, nx, ny) = _at(pts, 0.50)
     W = PG.LEG_W / 2.0 * CV3.T('legw', 1.22) * 1.18 * (1.30 if pants else 0.86)
     bsg = 1.0 if nx * (-fs) > 0 else -1.0                 # normal * bsg aponta para TRÁS da perna
+    if abs(st) > 0.3 and pants:                           # dobra embaixo do glúteo: o tecido marca onde a bunda encontra a coxa
+        (gx, gy), (tx, ty, nx, ny) = _at(pts, 0.17)
+        Wg = PG.LEG_W / 2.0 * CV3.T('legw', 1.22) * 1.18 * 1.42 * 1.25
+        a0 = (gx + nx * bsg * Wg * 0.80, gy + ny * bsg * Wg * 0.80)
+        o += _out0([a0, (a0[0] - nx * bsg * Wg * 0.30 - tx * Wg * 0.12, a0[1] - ny * bsg * Wg * 0.30 - ty * Wg * 0.12),
+                    (a0[0] - nx * bsg * Wg * 0.55 - tx * Wg * 0.04, a0[1] - ny * bsg * Wg * 0.55 - ty * Wg * 0.04)], ES2.LINE, 0.0045 * S)
     if abs(st) > 0.3:
         if pants:                                         # dobras atrás do joelho (tecido amassa na dobra)
             for j, off in enumerate((-0.6, 0.3)):
@@ -241,6 +260,15 @@ def shorts_layers_v5(pts, color):
     c = (hem[0] - tx / tl * 0.026 * S, hem[1] - ty / tl * 0.026 * S)
     o += _out0([(c[0] - nx * w, c[1] - ny * w), (c[0] + nx * w, c[1] + ny * w)], '#6b7a38', 0.0045 * S)       # barra dobrada: costura
     o += _out0([(c[0] - nx * w * 0.2, c[1] - ny * w * 0.2 - 0.03 * S), (c[0] + nx * w * 0.1, c[1] + ny * w * 0.1 - 0.012 * S)], ES2.LINE, 0.004 * S)
+    st, ct = CV3.view()
+    if abs(st) > 0.3:                                     # perfil/3-4: dobra embaixo do glúteo
+        fs = CV3.face_sx()
+        (gx, gy), (tx, ty, nx2, ny2) = _at(sp, 0.42)
+        bsg = 1.0 if nx2 * (-fs) > 0 else -1.0
+        wg = half(0.42) + 0.6 * W * T('glute', 1.0)
+        a0 = (gx + nx2 * bsg * wg * 0.95, gy + ny2 * bsg * wg * 0.95)
+        o += _out0([a0, (a0[0] - nx2 * bsg * wg * 0.45 - tx * wg * 0.15, a0[1] - ny2 * bsg * wg * 0.45 - ty * wg * 0.15),
+                    (a0[0] - nx2 * bsg * wg * 0.85, a0[1] - ny2 * bsg * wg * 0.85)], ES2.LINE, 0.0045 * S)
     return o
 
 

@@ -3,6 +3,8 @@ uso: python3 _corpo.py estilo saida.png [v4] [v5]"""
 import sys, os, json, math
 H = os.getcwd(); sys.path.insert(0, H); sys.path.insert(0, os.path.join(H, 'kit'))
 import elad_style, corpo_v3, cabelo_v3, perfil_v3
+if 'v6' in sys.argv[3:]:
+    import cabeca_antiga, corpo_v5
 if 'v4' in sys.argv[3:] or 'v5' in sys.argv[3:]:
     import cabeca_v4
 if 'v5' in sys.argv[3:]:
@@ -21,7 +23,7 @@ for i, (nm, th) in enumerate(VIS):
     P = dict(P, style=st, expr='neutral', x=540.0, G=G)
     P['hands'] = {k: (v[0] + 540.0, v[1]) for k, v in P['hands'].items()}; P['feet'] = {k: (v[0] + 540.0, v[1]) for k, v in P['feet'].items()}
     lay, lim = PG.draw(dict(P), 400 + i)
-    if 'v5' in sys.argv[3:]:                     # folha: braço solto ao lado do corpo, a mão no meio da coxa
+    if 'v5' in sys.argv[3:] or 'v6' in sys.argv[3:]:   # folha: braço solto ao lado do corpo, a mão no meio da coxa
         ct = math.cos(math.radians(th)); cx_ = (lim['R']['sh'][0] + lim['L']['sh'][0]) / 2
         hd = {}
         for k in 'RL':
@@ -30,7 +32,7 @@ for i, (nm, th) in enumerate(VIS):
             oy = lim[k]['hand'][1] - P['hands'][k][1]          # a mão desenhada sai deslocada do alvo (escala do corpo)
             hd[k] = (sx_ + sg * 0.030 * PG.S * abs(ct) + 0.02 * PG.S * (1 - abs(ct)) * (1 if k == 'L' else 0), hy_ - oy)
         P['hands'] = hd
-        P['hand_shape'] = {'R': 'relax', 'L': 'relax'}
+        P['hand_shape'] = {'R': 'lado', 'L': 'lado'}
         lay, lim = PG.draw(dict(P), 400 + i)
     import elad_style as ES2
     HD = dict(ES2.HEAD); R = PG.R

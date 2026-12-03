@@ -21,8 +21,8 @@ _rx, _ox = ES2._rx, ES2._ox
 YAW = [0.0]
 
 # ---- 1) crânio círculo + mandíbula pendurada. (B = queixo em raios abaixo do centro, J = largura da mandíbula, n = quadrado)
-JAW = {'elad': (1.26, 1.00, 2.6), 'cutlar': (1.32, 0.94, 2.4), 'griffin': (1.24, 1.06, 2.7),
-       'pickett': (1.30, 0.95, 2.4), 'hornby': (1.26, 1.02, 2.6), 'kaiser': (1.26, 1.08, 3.0)}
+JAW = {'elad': (1.26, 1.00, 2.6), 'cutlar': (1.24, 1.00, 2.6), 'griffin': (1.24, 1.06, 2.7),
+       'pickett': (1.24, 0.98, 2.5), 'hornby': (1.26, 1.02, 2.6), 'kaiser': (1.26, 1.08, 3.0)}
 for st, (B, J, n) in JAW.items():
     ES2.CAST[st]['head'] = dict(sx=1.0, sy_top=1.0, sy_bot=B, jaw=J, jn=n, jawb=0.0)
 ES2._DEF['head'] = dict(sx=1.0, sy_top=1.0, sy_bot=1.26, jaw=1.0, jn=2.6, jawb=0.0)
@@ -54,12 +54,12 @@ def xf_v5(pts):
         a = math.atan2(v, abs(u))
         side = 1.0 if u >= 0 else -1.0
         back = 1.0 if side * sy < 0 else 0.0               # lado da nuca (de 3/4 / perfil)
-        A = 1 + (J * (1 - 0.32 * k * back) - 1) * _ss(a / (math.pi / 4))
+        A = 1 + (J * (1 - 0.30 * k ** 2 * back) - 1) * _ss(a / (math.pi / 4))
         ca, sa = math.cos(a), math.sin(a)
         Xs = A * ca ** (2.0 / n)
         Ys = X['sy_bot'] * sa ** (2.0 / n)
         px = side * r * Xs * k_sx * (1 - X.get('pinch', 0.0) * v)
-        px += (1 if sy >= 0 else -1) * k * 0.16 * r * Ys * _ss(a / (math.pi / 3))   # queixo vai para a frente
+        px += (1 if sy >= 0 else -1) * k ** 3 * 0.10 * r * Ys * _ss(a / (math.pi / 3))   # queixo vai para a frente
         o.append((cx + px * R, cy + r * Ys * R))
     return o
 
@@ -87,13 +87,18 @@ def hairline(sp, phi):
     a = abs(math.atan2(math.sin(phi), math.cos(phi)))
     sb = sp.get('sb', -0.12)
     keys = [(0.0, sp['hl']), (0.90, sp['hl'] - 0.08), (1.16, sp['temple']), (1.30, sb), (1.42, sb + 0.02),
-            (1.54, 0.32), (1.95, 0.28), (2.25, -0.30), (2.60, sp['nape'] + 0.03), (math.pi, sp['nape'])]
-    v = keys[-1][1]
-    for (p0, v0), (p1, v1) in zip(keys, keys[1:]):
-        if p0 <= a <= p1:
-            t = (a - p0) / (p1 - p0); t = t * t * (3 - 2 * t)
-            v = v0 + (v1 - v0) * t
-            break
+            (1.54, 0.32), (1.95, 0.28), (2.20, -0.40), (2.45, sp['nape'] + 0.14), (math.pi, sp['nape'] + 0.12)]
+    def _k(keys):
+        v = keys[-1][1]
+        for (p0, v0), (p1, v1) in zip(keys, keys[1:]):
+            if p0 <= a <= p1:
+                t = (a - p0) / (p1 - p0); t = t * t * (3 - 2 * t)
+                return v0 + (v1 - v0) * t
+        return v
+    v = _k(keys)
+    kk = abs(math.sin(YAWH[0])) ** 2
+    if kk and a > 1.54:                                    # perfil: atrás da orelha o cabelo acompanha o crânio, sem bloco
+        v = v + (_k([(1.54, 0.32), (1.95, 0.30), (2.45, 0.0), (math.pi, -0.32)]) - v) * kk
     tip = 0.0
     for c, dep, w in sp['front'] + sp['back']:
         d = math.atan2(math.sin(phi - c), math.cos(phi - c))
@@ -102,11 +107,16 @@ def hairline(sp, phi):
         sk = sp.get('skew', 1.0) * (1 if c < 0 else -1) * (1 if abs(c) < 1.6 else -1)
         d = abs(d) * (1.45 if d * sk > 0 else 0.75)
         if d < w:
-            tip = max(tip, dep * (0.45 if abs(c) > 1.95 else 1.0) * (1 - d / w) ** 1.8)   # atrás: pontas curtas (sem V)
+            tip = max(tip, dep * (1 - d / w) ** 1.8)
     return v - tip
 
 
 CB.hairline = hairline
+YAWH = [0.0]
+NAPE = [(2.50, 0.16, 0.30), (3.0, 0.18, 0.26), (-2.72, 0.17, 0.28), (-2.22, 0.14, 0.28)]
+for st in CB.SPEC:
+    if not CB.SPEC[st].get('curls'):
+        CB.SPEC[st]['back'] = [b for b in CB.SPEC[st]['back'] if abs(b[0]) < 1.95] + NAPE
 NM = 4                                                     # massas de mecha
 
 
@@ -132,6 +142,7 @@ def hair_cap_v5(head_c, hth, htilt, bo, P):
     R = PG.R
     cx, cy = head_c
     yaw = PG.face_yaw(hth)
+    YAWH[0] = yaw
     hat_on = bool(CC.get('hat_on')) and not P.get('noHat')
     spk = P.get('spike', 0.0)
     th0 = (sp['vol'] - 1.0) + 0.18 * spk                   # espessura do cabelo acima do crânio (constante: segue o círculo)
@@ -154,6 +165,8 @@ def hair_cap_v5(head_c, hth, htilt, bo, P):
         e = _ss((t - tR) / 0.45) * _ss((tL - t) / 0.45)
         lobe = abs(math.sin(NM * (t - off) + 0.0))
         w = th0 * e * (0.55 + 0.75 * lobe ** 0.6)
+        if math.cos(t) * math.sin(yaw) < 0:                # lado da nuca: de perfil quase sem volume extra
+            w *= 1 - 0.65 * abs(math.sin(yaw)) ** 2 * min(1.0, abs(math.cos(t)) * 2)
         if spk:
             w += spk * 0.10 * max(0, math.sin(t * 9 + 1)) * max(0, math.sin(t))
         return w
