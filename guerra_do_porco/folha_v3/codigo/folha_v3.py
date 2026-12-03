@@ -2,7 +2,7 @@
 import sys, os, math
 H = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, H); sys.path.insert(0, os.path.join(H, 'kit'))
 import elad_style as ES2
-import corpo_v3 as C, cabelo_v3
+import corpo_v3 as C, cabelo_v3, perfil_v3, pose_v3
 import sif, personagem as PG, animacao as A, render_rapido as RR
 from PIL import Image, ImageDraw, ImageFont
 FB = '/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf'; FR = '/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf'
@@ -26,8 +26,7 @@ REF_C = ['Clip Studio, dobras e caimento: de costas as dobras nascem embaixo do 
 
 
 def pose(st, th):
-    h, f = A.idle_targets(th, 0.0)
-    P = dict(th=th, hth=th, G=A.G, hip=A.HIP0, hands=h, feet=f, x=0.0, style=st, expr='neutral', boil=1.5)
+    P = pose_v3.stand(st, th)
     lay, lim = PG.draw(dict(P), 11)
     geo = dict(lim=lim, torso=dict(C.TORSO), R=ES2.R_())
     png = rr.render(sif.canvas([sif.group(lay, dx_px=540.0)]), nome='f_%s_%d' % (st, th))
