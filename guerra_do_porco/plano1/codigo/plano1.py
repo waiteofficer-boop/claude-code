@@ -34,8 +34,8 @@ def cams():
     for f in range(N):
         k = ease(f / (0.8 * FPS))
         k2 = 1 - (1 - min(1, f / (0.8 * FPS))) ** 3
-        pos = [0.30 * (1 - k2), 1.05 + 0.10 * (1 - k), ZW + 4.6 - 0.65 * k2]
-        look = [0.12 * (1 - k2), 0.72, ZW]      # mira mais baixa: o rosto sobe para o terço de cima
+        pos = [0.25 * (1 - k2), 1.30 + 0.06 * (1 - k), ZW + 3.40 - 1.10 * k2]     # CLOSE: termina a 2,30 m (cabeça ~37% da altura, com folga para o olhão)
+        look = [0.10 * (1 - k2), 1.08, ZW]                                       # olhos perto da linha de 1/3
         out.append(dict(pos=pos, look=look))
     return out
 
@@ -122,38 +122,53 @@ def base(extra):
     return CT.take_pose(0, extra)
 
 
+def lerp(a, b, k): return a + (b - a) * k
+
+
+def lp(p, q, k): return (lerp(p[0], q[0], k), lerp(p[1], q[1], k))
+
+
 def drawing(t):
-    contra = dict(hip_tilt=6.0, sh_tilt=-3.5, lean=-1.5)
+    """Atuação em 3 tempos, com linha de ação e assimetria (nada de espantalho simétrico):
+    1) "Duas potências quase entraram em GUERRA": inclina para a câmera, tronco 3/4, ombro de trás mais baixo;
+       no GUERRA ergue UMA mão com o dedo apontado e as sobrancelhas sobem.
+    2) "...por causa de um": pausa e antecipação: recua, a cabeça afunda nos ombros e os olhos apertam (squash).
+    3) "PORCO": o take de olhão (stretch) já aprovado."""
     feet = {'R': (540.0 - 74.0, G), 'L': (540.0 + 44.0, G)}
     if t < T_TK:
-        e = dict(contra, feet=feet, expr='neutral', look=(0.0, 0.0), hand_shape={'R': 'relax', 'L': 'relax'})
-        if t < 0.84:            # "Duas potências": mão direita abre mostrando o mundo
-            k = ease((t - 0.10) / 0.35)
-            e['hands'] = dict(HREST, R=CT.arc_hand(k, HREST['R'], (360.0, 1240.0), 'R', lift=30))
+        RREST = (HREST['R'][0] + 6, HREST['R'][1] - 10)
+        LREST = (HREST['L'][0] - 14, HREST['L'][1] + 6)          # a mão de trás fica um pouco mais baixa e para dentro
+        GEST = (462.0, 1212.0)                                     # mão da frente aberta na frente do peito, palma para a câmera
+        UP = (392.0, 1005.0)                                       # o dedo para cima, acima do ombro
+        CHEST = (505.0, 1335.0)
+        k_in = ease(t / 0.50)                                      # entra inclinando
+        e = dict(feet=feet, th=30.0, hth=26.0, expr='neutral', look=(0.0, 0.0), hand_shape={'R': 'relax', 'L': 'relax'},
+                 lean=6.0 * k_in, sh_tilt=-7.0 * k_in, hip_tilt=4.0 * k_in, head_dy=8.0 * k_in, htilt=-3.0 * k_in)
+        if t < 1.72:                                               # "Duas potências quase entraram em"
+            k = ease((t - 0.20) / 0.45)
+            e['hands'] = {'R': CT.arc_hand(k, RREST, GEST, 'R', lift=25), 'L': LREST}
             e['hand_shape'] = {'R': 'open' if k > 0.5 else 'relax', 'L': 'relax'}
-            e['htilt'] = 3 * k; e['brow_up'] = 0.08 * k
-        elif t < 1.72:          # "quase entraram": as duas mãos abertas, ombros sobem um pouco
-            k = ease((t - 0.84) / 0.30)
-            e['hands'] = {'R': CT.arc_hand(k, (360.0, 1240.0), (380.0, 1300.0), 'R'), 'L': CT.arc_hand(k, HREST['L'], (700.0, 1300.0), 'L', lift=25)}
-            e['hand_shape'] = {'R': 'open', 'L': 'open' if k > 0.5 else 'relax'}
-            e['brow_up'] = 0.10; e['htilt'] = 3 - 5 * k
+            e['brow_up'] = 0.06 * k
             if 1.25 <= t < 1.34: e['blink'] = 1.0
-        elif t < 2.30:          # "em GUERRA": antecipa para baixo e soca o ar (punhos), squash e stretch
+        elif t < 2.30:                                             # "GUERRA": antecipa (mão desce) e sobe UMA mão com o dedo
             r = t - 1.72
             if r < 0.14:
                 k = ease(r / 0.14)
-                e['hands'] = {'R': (380.0, 1300.0 + 50 * k), 'L': (700.0, 1300.0 + 50 * k)}
-                e.update(squash=1.0 - 0.06 * k, head_dy=12 * k, expr='angry', hand_shape={'R': 'fist', 'L': 'fist'})
+                e['hands'] = {'R': lp(GEST, (GEST[0] + 10, GEST[1] + 45), k), 'L': LREST}
+                e.update(squash=1.0 - 0.04 * k, head_dy=e['head_dy'] + 8 * k, hand_shape={'R': 'fist', 'L': 'relax'})
             else:
                 k = ease((r - 0.14) / 0.12)
-                e['hands'] = {'R': CT.arc_hand(k, (380.0, 1350.0), (410.0, 1110.0), 'R', lift=20), 'L': CT.arc_hand(k, (700.0, 1350.0), (670.0, 1110.0), 'L', lift=20)}
-                over = 0.06 * math.sin(math.pi * min(1, (r - 0.14) / 0.25)) * math.exp(-max(0, r - 0.30) * 6)
-                e.update(squash=0.94 + 0.06 * k + over, head_dy=12 * (1 - k) - 14 * over / 0.06, expr='angry', hand_shape={'R': 'fist', 'L': 'fist'},
-                         curl_lag=-0.4 * over / 0.06, htilt=-4 * k)
-        else:                   # "por causa de um...": mãos descem em arco, inclina para a câmera, desconfiado
-            k = ease((t - 2.30) / 0.25)
-            e['hands'] = {'R': CT.arc_hand(k, (410.0, 1110.0), HREST['R'], 'R', lift=-30), 'L': CT.arc_hand(k, (670.0, 1110.0), HREST['L'], 'L', lift=-30)}
-            e.update(expr='suspicious', look=(0.15, 0.1), lean=-1.5 + 4 * k, htilt=-4 + 7 * k, head_dy=-6 * k, curl_lag=0.2 * k)
+                over = 0.05 * math.sin(math.pi * min(1, (r - 0.14) / 0.24)) * math.exp(-max(0, r - 0.30) * 6)
+                e['hands'] = {'R': CT.arc_hand(k, (GEST[0] + 10, GEST[1] + 45), UP, 'R', lift=40), 'L': LREST}
+                e.update(squash=0.96 + 0.04 * k + over, head_dy=e['head_dy'] + 8 * (1 - k) - 10 * over / 0.05,
+                         hand_shape={'R': 'point', 'L': 'relax'}, brow_up=0.30 * k, expr='neutral',
+                         htilt=-3.0 - 4 * k, lean=6.0 + 2 * k, curl_lag=-0.4 * over / 0.05)
+        else:                                                      # "por causa de um": recua e afunda (squash), olhos apertam
+            k = ease((t - 2.30) / 0.30)
+            e['hands'] = {'R': CT.arc_hand(k, UP, CHEST, 'R', lift=-20), 'L': LREST}
+            e.update(expr='suspicious', look=(0.12, 0.05), lean=8.0 - 12.0 * k, head_dy=8.0 + 26.0 * k, squash=1.0 - 0.07 * k,
+                     th=30.0 - 10.0 * k, hth=26.0 - 6.0 * k, htilt=-7.0 + 9.0 * k, sh_tilt=-7.0 + 3 * k, brow_up=0.30 - 0.40 * k,
+                     hand_shape={'R': 'relax', 'L': 'relax'}, curl_lag=0.25 * k)
         e['mouth'] = mouth_at(t)
         i12 = int(t * 12)
         lx, ly = e.get('look', (0.0, 0.0))
@@ -215,9 +230,10 @@ def provas(Q):
     def head_crop(qd, s=420):
         im = Image.open(qd['png']).convert('RGBA')
         hx, hy = to_screen(qd['f'], qd['head'])
+        _, zz = placement(qd['f']); s0 = s; s = int(3.0 * PG.R * zz)        # recorte acompanha o zoom: olhos E boca inteiros
         hy += 0.12 * s          # olhos E boca no recorte
         c = im.crop((int(hx - s / 2), int(hy - s / 2), int(hx + s / 2), int(hy + s / 2)))
-        b = Image.new('RGB', c.size, (246, 241, 230)); b.paste(c, (0, 0), c); return b
+        b = Image.new('RGB', c.size, (246, 241, 230)); b.paste(c, (0, 0), c); return b.resize((s0, s0))
     rows = []
     for t0 in (1.75, T_TK + 2 / 12.0):
         f0 = int(round(t0 * FPS)); f0 -= f0 % 2
@@ -244,11 +260,16 @@ def provas(Q):
             col = im[:, max(0, x0):x1]
             ys = np.where(col.max(1) > 128)[0]
             bot = float(ys.max()) if len(ys) else float('nan')
+            if True:                                     # close: o quadro corta os pés em parte dos quadros -> mede sempre na geometria: mede a geometria (pé do desenho x chão do mundo)
+                gx, gy = to_screen(qd['f'], (fx, fy))
+                bot = sy + math.hypot(gx - sx, gy - sy)
             _, zz = placement(qd['f'])
             res.append((k, sx, sy, bot, (bot - sy) / zz))   # em px do desenho: a câmera aproxima, então a distância sola-chão cresce junto com o zoom
         lines.append((qd['f'], res))
         bgc = Image.open(qd['jpg']).convert('RGB')
         qd['_res'] = res
+        if res[0][2] > 1900:
+            continue
         cx, cy = int((res[0][1] + res[1][1]) / 2), int((res[0][2] + res[1][2]) / 2)
         c = bgc.crop((cx - 170, cy - 150, cx + 170, cy + 40)); dc = ImageDraw.Draw(c)
         for k, sx, sy, bot, dv in res:
@@ -259,8 +280,12 @@ def provas(Q):
     for _, rs in lines:
         for r in rs:
             worst = max(worst, abs(r[4] - base_[r[0]]))
+    if not strip:                                        # close: os pés estão fora do quadro
+        big = Image.open(Q[-1]['png']).convert('RGBA')
+        strip = [Image.new('RGB', (340, 190), (246, 241, 230))]
+        ImageDraw.Draw(strip[0]).text((10, 80), 'pes fora do quadro (close)', fill='black', font=f6)
     T = Image.new('RGB', (340 * 6 + 400, (190 + 10) * math.ceil(len(strip) / 6) + 70), 'white'); d = ImageDraw.Draw(T)
-    d.text((14, 16), 'PLANO 1 - tira do pe: linha vermelha = ponto do chao do mundo projetado. Deslize maximo da sola em relacao ao mundo (px do desenho, zoom descontado): %.1f px' % worst, fill='black', font=f8)
+    d.text((14, 16), 'PLANO 1 - pe: o close corta os pes; medido na geometria (pe do desenho x chao do mundo, todos os quadros). Deslize maximo: %.1f px' % worst, fill='black', font=f8)
     for i, c in enumerate(strip):
         T.paste(c, (10 + (i % 6) * 350, 60 + (i // 6) * 200))
     T.save(os.path.join(OUT, 'tira_pe.jpg'), quality=90)
@@ -270,14 +295,29 @@ def provas(Q):
     for qd in Q:
         hx, hy = to_screen(qd['f'], qd['head'])
         fr.append(hy / 1920.0)
-    terco = dict(max_frac=max(fr), min_frac=min(fr), quadros_fora=[i for i, v in enumerate(fr) if v > 1 / 3])
+    hs = []
+    for qd in Q:
+        _, zz = placement(qd['f'])
+        hs.append(zz * PG.R * (elad_style.HEAD['sy_top'] + elad_style.HEAD['sy_bot']) / 1920.0)
+    terco = dict(max_frac=max(fr), min_frac=min(fr), quadros_fora=[i for i, v in enumerate(fr) if v > 1 / 3], cabeca_final=hs[-1], cabeca_min=min(hs))
     im = Image.open(Q[-1]['jpg']).convert('RGB'); d = ImageDraw.Draw(im)
     for y in (640, 1280): d.line((0, y, 1080, y), fill=(255, 0, 80), width=4)
     hx, hy = to_screen(Q[-1]['f'], Q[-1]['head']); d.ellipse((hx - 14, hy - 14, hx + 14, hy + 14), outline=(255, 0, 80), width=5)
-    d.rectangle((0, 0, 1080, 70), fill='white'); d.text((14, 18), 'Rosto no terco de cima: centro da cabeca entre %.0f%% e %.0f%% da altura' % (100 * min(fr), 100 * max(fr)), fill='black', font=f6)
+    d.rectangle((0, 0, 1080, 70), fill='white'); d.text((14, 18), 'Terco de cima: centro da cabeca entre %.0f%% e %.0f%% da altura; cabeca = %.0f%% da altura no close' % (100 * min(fr), 100 * max(fr), 100 * hs[-1]), fill='black', font=f6)
     im.save(os.path.join(OUT, 'terco.jpg'), quality=88)
     json.dump(terco, open(os.path.join(OUT, 'terco.json'), 'w'))
-    print('terco', terco['min_frac'], terco['max_frac'], len(terco['quadros_fora']))
+    print('terco', terco['min_frac'], terco['max_frac'], len(terco['quadros_fora']), 'cabeca', terco['cabeca_final'])
+    # 5) tira de 6 poses-chave da atuação
+    KT = [(0.30, 'inclina p/ camera'), (1.05, 'mao aberta, 3/4'), (1.80, 'antecipa'), (2.05, 'GUERRA: dedo, sobrancelha'), (2.58, 'recua e afunda'), (3.15, 'PORCO: olhao')]
+    tiles = []
+    for tk, lab in KT:
+        f = int(round(tk * FPS)); f -= f % 2
+        im = Image.open(Q[f]['jpg']).convert('RGB').resize((360, 640))
+        dd = ImageDraw.Draw(im); dd.rectangle((0, 0, 360, 44), fill='white'); dd.text((8, 10), '%.2fs %s' % (tk, lab), fill='black', font=f6)
+        tiles.append(im)
+    K6 = Image.new('RGB', (360 * 6 + 50, 640 + 20), 'white')
+    for i, im in enumerate(tiles): K6.paste(im, (10 + i * 370, 10))
+    K6.save(os.path.join(OUT, 'poses6.jpg'), quality=88)
     # 4) nada atravessa objeto: profundidade (z, metros) de cada objeto da cena 0 x o volume do Elad
     OBJ = [('tufos de capim (frente da horta)', 1.5, 1.75), ('fileiras de batata', -4.35, -0.3), ('cerca de varas', -4.4, -4.4), ('cabana do Cutlar', -7.5, -7.5), ('pinheiros', -16, -9)]
     ez0, ez1 = ZW - 0.15, ZW + 0.15          # pés e corpo do Elad: 15 cm para cada lado da linha dele

@@ -572,6 +572,14 @@ def face_layers(head_c, hth, htilt, P, bo):
         mh += jaw * 0.10
         mw += jaw * 0.16
         mh = min(mh, 0.17)
+        # rev5b: a boca aberta NUNCA passa do contorno de baixo do rosto (sobe primeiro, depois diminui)
+        dxh = (mx - head_c[0]) / R
+        lim = head_c[1] + 0.86 * R * math.sqrt(max(0.0, 1 - min(0.95, dxh * dxh)))
+        over = (my + mh * R * 1.40) - lim
+        if over > 0:
+            up = min(over, 0.10 * R); my -= up; over -= up
+            if over > 0:
+                mh = max(0.06, mh - over / (1.40 * R))
         o = bo.wob(ell(mx, my + mh * R * 0.40, mw * R * sq, mh * R, 30), 0.4, True)
         out += [_rx(o, '#7a1c24', desc='boca_aberta'),
                 _rx(ell(mx, my + mh * R * 1.0, mw * R * sq * 0.7, mh * R * 0.30, 20), '#f2768a'),
