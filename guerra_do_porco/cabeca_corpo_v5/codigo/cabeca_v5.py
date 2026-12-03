@@ -243,3 +243,8 @@ ES2._DEF.update(eye_vy0=-DY, brow_vy=0.44 - DY, nose_vy=-0.34 - DY, stache_vy=-0
 ES2.CAST['elad'].update(eye_vy=-0.06 - DY, brow_vy=0.40 - DY)
 if 'teeth_vy' in ES2.CAST.get('kaiser', {}):
     ES2.CAST['kaiser']['teeth_vy'] = -0.95
+
+# ---- 4) pescoço mais curto (Waite: "o pescoço não é desse tamanho"): menos espaço entre o queixo e a gola
+GAP5 = 0.08
+for st, (B, J, n) in JAW.items():
+    ES2.CAST[st]['neck'] = B - 0.68 + GAP5

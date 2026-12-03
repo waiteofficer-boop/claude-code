@@ -24,6 +24,7 @@ H = os.path.dirname(os.path.abspath(__file__))
 
 # ---- 1) proporções
 PROP = json.load(open(os.path.join(H, 'prop_v5.json')))
+PROP['elad']['body']['R'] = 0.108            # Waite: cabeça do Elad um pouco maior (a redonda)
 PROP['griffin']['body']['R'] = 0.0975          # com a mandíbula nova a cabeça cresceu: volta a 4 cabeças
 for st, d in PROP.items():
     c = ES2.CAST.setdefault(st, {})
@@ -154,6 +155,10 @@ def outline(pts, color, width_px, loop=False, widths=None, blend=0, amount=1.0, 
             and PG.LEG_W * 1.70 < width_px < PG.LEG_W * 1.75 + 0.035 * S):
         return ''                                         # contorno grosso da bermuda do kit (largura antiga da perna): vira mancha preta
     o = _ol_prev(pts, color, width_px, loop, widths, blend, amount, desc)
+    if desc == 'cinto' and ES2.CURP.get('style') in PROP:
+        CV3.TORSO['belt'] = list(pts)
+    if desc == 'colete_contorno' and 'belt' in CV3.TORSO and _de_bermuda():
+        o += waistband(CV3.torso_def(pts), CV3.TORSO.pop('belt'))
     if desc == 'colete_contorno' and 'b' in CV3.TORSO and ES2.CURP.get('style') in PROP:
         y0, y1, cx = CV3.TORSO['b']
         p2 = CV3.torso_def(pts)
@@ -169,6 +174,77 @@ def outline(pts, color, width_px, loop=False, widths=None, blend=0, amount=1.0, 
 
 
 PG.outline = outline
+
+
+def _de_bermuda():
+    import estilos as ES
+    st = ES2.CURP.get('style')
+    return st in PROP and ES.STYLE.get(st, {}).get('shorts') and ES2.CC.get('shorts', True) is not False
+
+
+def _xs_at(poly, y):
+    xs = []
+    for (x0, y0), (x1, y1) in zip(poly, poly[1:] + poly[:1]):
+        if (y0 - y) * (y1 - y) <= 0 and y0 != y1:
+            xs.append(x0 + (x1 - x0) * (y - y0) / (y1 - y0))
+    return (min(xs), max(xs)) if len(xs) >= 2 else None
+
+
+def waistband(tp, belt):
+    """O tronco entra NA bermuda: o cós da bermuda cobre a barra do colete, os lados do tronco continuam na bermuda, o cinto por cima."""
+    import estilos as ES
+    col = ES.STYLE[ES2.CURP['style']]['shorts']
+    yb = sum(p[1] for p in belt) / len(belt)
+    ys = [p[1] for p in tp]
+    ye = max(ys) + 0.030 * S
+    xr = _xs_at(tp, yb)
+    if not xr:
+        return ''
+    xl, xr = xr
+    top = [p for p in belt if xl < p[0] < xr]
+    top = [(xl, yb)] + top + [(xr, yb)]
+    fl = 0.010 * S
+    band = top + [(xr + fl, ye), (xl - fl, ye)]
+    lw = 0.0115 * S
+    o = _reg0(band, col)
+    o += _reg0([(x + 0.012 * S, y + 0.004 * S) for x, y in band], (0, 0, 0, 0.0), blend=0)
+    k = 0.45                                              # contorno do lado só até o quadril começar (depois é a bermuda)
+    o += _out0([(xl, yb - 0.006 * S), (xl - fl * k, yb + (ye - yb) * k)], ES2.LINE, lw)
+    o += _out0([(xr, yb - 0.006 * S), (xr + fl * k, yb + (ye - yb) * k)], ES2.LINE, lw * 1.25)
+    # cinto por cima do cós (só dentro do corpo)
+    o += _out0(top, ES2.CC.get('belt') or '#5a3a22', 0.034 * S)
+    o += _out0([(x, y - 0.017 * S) for x, y in top], ES2.LINE, 0.004 * S) + _out0([(x, y + 0.017 * S) for x, y in top], ES2.LINE, 0.004 * S)
+    m = belt[len(belt) // 2]
+    if xl + 0.02 * S < m[0] < xr - 0.02 * S and ES2.CC.get('buckle') and CV3.view()[1] > 0.1:     # fivela só na frente
+        e = PG.ellipse(m[0], m[1], 0.022 * S, 0.014 * S, 4)
+        o += _reg0(e, ES2.CC['buckle']) + _out0(e, ES2.LINE, 0.004 * S, loop=True)
+    # passadores do cinto e vinco da frente (o cós tem peso)
+    for f in (0.22, 0.78):
+        x = xl + (xr - xl) * f
+        o += _out0([(x, yb - 0.019 * S), (x, yb + 0.019 * S)], ES2.LINE, 0.004 * S)
+    return o
+
+
+# bermuda: barra limpa (linha normal, não a faixa preta grossa)
+def shorts_layers_v5(pts, color):
+    T = CV3.T
+    sp = ES2._cut(pts, 0.60)
+    W = PG.LEG_W / 2.0 * 1.10
+    th_k = T('thigh', 1.0)
+    half = lambda s: W * CV3.interp([(0, 2.05 * th_k), (0.5, 1.95 * th_k), (1.0, 2.10)], s)
+    poly = CV3.smooth(CV3.taper(sp, half, [(0, 1.2 * W * T('glute', 1.0)), (0.45, 0.45 * W), (1, 0.1 * W)], [(0, 0.05 * W), (1, 0.12 * W)]), 2)
+    o = CV3.wline(poly, 0.0115 * S * 1.15, shade=0.30) + _reg0(poly, color)
+    hem = sp[-1]; a = sp[-3]
+    tx, ty = hem[0] - a[0], hem[1] - a[1]; tl = math.hypot(tx, ty) or 1
+    nx, ny = -ty / tl, tx / tl
+    w = half(1.0) * 0.96
+    c = (hem[0] - tx / tl * 0.026 * S, hem[1] - ty / tl * 0.026 * S)
+    o += _out0([(c[0] - nx * w, c[1] - ny * w), (c[0] + nx * w, c[1] + ny * w)], '#6b7a38', 0.0045 * S)       # barra dobrada: costura
+    o += _out0([(c[0] - nx * w * 0.2, c[1] - ny * w * 0.2 - 0.03 * S), (c[0] + nx * w * 0.1, c[1] + ny * w * 0.1 - 0.012 * S)], ES2.LINE, 0.004 * S)
+    return o
+
+
+CV3.shorts_layers = shorts_layers_v5
 
 
 # ---- 4) sapato: calcanhar, arco e bico (de perfil); sola marcada
