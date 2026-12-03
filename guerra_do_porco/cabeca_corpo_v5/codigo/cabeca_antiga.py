@@ -12,7 +12,10 @@ import cabelo_v3 as CB
 S = PG.S
 GAP = 0.08
 ES2.CAST['elad']['head'] = dict(sx=1.06, sy_top=1.00, sy_bot=1.08)     # Waite: cabeça do Elad mais redonda
-GAPS = {'elad': 0.14}                                                    # e um pouco mais alta (não achatada no corpo)
+GAPS = {'elad': 0.14}
+for _st, _sx in (('cutlar', 1.03), ('griffin', 1.07), ('pickett', 1.03), ('hornby', 1.05), ('kaiser', 1.08)):   # Waite: o mesmo nos outros 5
+    ES2.CAST[_st]['head'] = dict(sx=_sx, sy_top=1.00, sy_bot=1.10)
+    GAPS[_st] = 0.14                                                    # e um pouco mais alta (não achatada no corpo)
 for st in ('elad', 'cutlar', 'griffin', 'pickett', 'hornby', 'kaiser'):
     ES2._set_cast(st)
     ES2.CAST.setdefault(st, {})['neck'] = ES2.HEAD['sy_bot'] - 0.68 + GAPS.get(st, GAP)
