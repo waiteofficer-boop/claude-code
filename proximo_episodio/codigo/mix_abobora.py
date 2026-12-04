@@ -232,7 +232,7 @@ EV = [(0.05, stamp(), 0.8), (1.90, whoosh(0.25), 0.4), (2.38, gavel(), 0.9), (3.
       (37.76, thud(0.4, 80), 0.9), (38.04, stamp(), 0.9), (39.74, whoosh(0.2), 0.4), (40.46, stamp(), 0.8), (41.98, gavel(), 0.9), (42.94, pop(), 0.5),
       (43.70, stamp(), 0.8), (45.30, stamp(), 0.8), (48.60, pop(), 0.6), (50.80, stamp(), 0.9), (51.62, stamp(), 0.8),
       (51.50, coin(), 0.5), (51.62, coin(), 0.5), (51.74, coin(), 0.5), (51.86, coin(), 0.5), (52.56, pop(), 0.5), (54.32, stamp(), 0.8), (54.32, ding(2637), 0.4),
-      (54.94, stamp(), 0.8), (55.10, whoosh(0.4), 0.5), (55.40, whoosh(0.3), 0.4)]
+      (54.94, stamp(), 0.8), (55.10, whoosh(0.4), 0.5), (55.40, whoosh(0.3), 0.4), (56.66, stamp(), 0.8), (56.66, ding(1568), 0.4)]
 for t, s_, v in EV:
     put(t, s_ / (np.abs(s_).max() + 1e-6), v * 0.30)
 for t in np.arange(44.32, 47.3, 1.0):                         # folhas do calendário
@@ -285,5 +285,10 @@ st = np.stack([mix, mix], 1)
 st /= max(1.0, np.abs(st).max() / 0.95)
 w = wave.open('audio/mix_abobora_raw.wav', 'w'); w.setnchannels(2); w.setsampwidth(2); w.setframerate(SR)
 w.writeframes((st * 32767).astype(np.int16).tobytes()); w.close()
-subprocess.run(['ffmpeg', '-y', '-v', 'error', '-i', 'audio/mix_abobora_raw.wav', '-af', 'loudnorm=I=-14:TP=-1.0:LRA=11', '-ar', '44100', 'audio/mix_abobora.wav'], check=True)
+import json as _js
+_m = subprocess.run(['ffmpeg', '-i', 'audio/mix_abobora_raw.wav', '-af', 'loudnorm=I=-14:TP=-1.5:LRA=11:print_format=json', '-f', 'null', '-'], capture_output=True, text=True).stderr
+_m = _js.loads(_m[_m.rindex('{'):_m.rindex('}') + 1])
+_af = ('loudnorm=I=-14:TP=-1.5:LRA=11:measured_I=%s:measured_TP=%s:measured_LRA=%s:measured_thresh=%s:offset=%s:linear=true,'
+       'alimiter=limit=0.83:attack=1:release=40:level=false' % (_m['input_i'], _m['input_tp'], _m['input_lra'], _m['input_thresh'], _m['target_offset']))
+subprocess.run(['ffmpeg', '-y', '-v', 'error', '-i', 'audio/mix_abobora_raw.wav', '-af', _af, '-ar', '48000', 'audio/mix_abobora.wav'], check=True)   # 2 passadas + limitador: pico real abaixo de -1 dBTP
 print('ok')

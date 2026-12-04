@@ -33,8 +33,10 @@ def st(tl):
 def over(im, tq, tf, shot, qd):
     t = tq + T0
     if t >= 52.56: PGN.stamp_text(im, 'ABÓBORA É JORNAL?', 540, 300, 80, t - 52.56, rot=-3, bg=(250, 244, 226)) if t < 55.4 else None
-    if t >= 54.32: PGN.stamp_text(im, 'SIM', 300, 1250, 120, t - 54.32, rot=-6, color=(40, 140, 60), bg=(250, 244, 226))
-    if t >= 54.94: PGN.stamp_text(im, 'NÃO', 780, 1250, 120, t - 54.94, rot=6, color=(196, 40, 40), bg=(250, 244, 226))
+    if 54.32 <= t < 56.3: PGN.stamp_text(im, 'SIM', 300, 1250, 120, t - 54.32, rot=-6, color=(40, 140, 60), bg=(250, 244, 226))
+    if 54.94 <= t < 56.3: PGN.stamp_text(im, 'NÃO', 780, 1250, 120, t - 54.94, rot=6, color=(196, 40, 40), bg=(250, 244, 226))
+    if 54.32 <= t < 56.3: pass
+    if 56.66 <= t < 58.3: PGN.stamp_text(im, '1875...', 540, 1250, 120, t - 56.66, rot=-5, bg=(250, 244, 226))
     return im
 
 

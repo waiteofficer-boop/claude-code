@@ -258,6 +258,8 @@ def smear_arm(lim, P, prevP):
             w_ = rw * ((n_ + 1) / (len(hands) - 1)) ** 1.5
             left.append((h1[0] - ty / tl * w_, h1[1] + tx / tl * w_)); right.append((h1[0] + ty / tl * w_, h1[1] - tx / tl * w_))
         poly = [hands[0]] + left + right[::-1]
+        if ES2.CC.get('sleeve_f', 0.4) > 0.6:
+            continue                                         # manga comprida: sem smear (lia como terceiro braço)
         L.append(PG.region(poly, ES2.SKIN, desc='smear_braco'))
         L.append(PG.outline(poly, ES2.LINE, 0.0035 * PG.S, loop=True, desc='smear_contorno'))
         for f in (0.70, 1.18):

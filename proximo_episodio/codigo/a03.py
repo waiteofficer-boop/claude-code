@@ -25,8 +25,9 @@ KEYS = AT.filled([
 def extra(tl, e):
     i = int(round(tl * 12)); d = {}
     if i == 28: d['smear_k'] = True
-    if i in (28, 29): d.update(pop=1.0, pop_st=0.55, spike=0.8, cap_dy=-30.0)
-    elif i in (30, 31): d.update(pop=0.6, pop_st=0.75, spike=0.6, cap_dy=-14.0)
+    if i in (28, 29): d.update(pop=1.0, pop_st=0.55, spike=0.8, cap_dy=-95.0)          # o chapéu pula JUNTO e libera o olho
+    elif i in (30, 31): d.update(pop=0.6, pop_st=0.75, spike=0.6, cap_dy=-60.0)
+    elif i in (32, 33): d.update(cap_dy=-22.0)
     elif i >= 32: d.update(eye_sq=0.2, spike=0.4)
     return d
 

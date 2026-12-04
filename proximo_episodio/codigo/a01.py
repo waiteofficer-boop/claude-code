@@ -52,8 +52,7 @@ def abo_state(tl):
 
 
 def cam(tl):
-    k = PGN.ease(tl / 0.8)
-    return dict(pos=[0.25 * (1 - k), 1.36, ZE + 2.9 - 0.6 * k], look=[0.05, 1.10, ZE])
+    return dict(pos=[0.0, 1.36, ZE + 2.3], look=[0.05, 1.10, ZE])           # mesmo enquadramento do último quadro (loop)
 
 
 def over(im, tq, tf, shot, qd):
