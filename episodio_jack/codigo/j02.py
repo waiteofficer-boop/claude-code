@@ -11,7 +11,7 @@ T0, T1 = 3.40, 6.05
 
 
 def cam(tl):
-    k = PGN.ease((tl - 1.0) / 1.6)
+    k = 0.12 * min(tl, 0.9) / 0.9 + 0.88 * PGN.ease((tl - 0.8) / 1.7)      # nunca parada: anda devagar no geral e depois aproxima
     return dict(pos=[0.0 + 0.6 * k, 2.2 - 0.9 * k, 7.5 - 4.2 * k], look=[0.0 + 0.8 * k, 1.6 - 1.2 * k, -2.0])
 
 

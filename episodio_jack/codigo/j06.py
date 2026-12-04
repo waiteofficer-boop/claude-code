@@ -36,15 +36,15 @@ def st(tl):
 
 def cam(tl):
     t = tl + T0
-    if t < 20.45:                                                 # close na coleira
-        return dict(pos=[C.CAO['X'] - 0.25, 0.45, C.CAO['Z'] + 1.25], look=[C.CAO['X'] - 0.2, 0.35, C.CAO['Z']])
-    return C.cam_padrao(1.0, 1.0)
+    if t < 20.45:                                                 # close na coleira (rev. 3: ele inteiro, acima da legenda)
+        return B.fix_close(lambda _: dict(pos=[C.CAO['X'] - 0.25, 0.45, C.CAO['Z'] + 1.25], look=[C.CAO['X'] - 0.2, 0.35, C.CAO['Z']]), 0.15, 0.7, -0.15)(tl)
+    return B.fix(lambda _: C.cam_padrao(1.0, 1.0), 40, -0.2)(tl)
 
 
 def over(im, tq, tf, shot, qd):
     t = tq + T0
-    if t < 20.45 and t >= 19.54: PGN.stamp_text(im, 'JACK', 540, 1650, 140, t - 19.54, rot=-4, color=(200, 140, 0), bg=(250, 244, 226))
-    if t >= 21.70: PGN.stamp_text(im, 'NÃO FOI EMBORA', 540, 1650, 86, t - 21.70, rot=4, bg=(250, 244, 226))
+    if t < 20.45 and t >= 19.54: PGN.stamp_text(im, 'JACK', 540, 1770, 140, t - 19.54, rot=-4, color=(200, 140, 0), bg=(250, 244, 226))
+    if t >= 21.70: PGN.stamp_text(im, 'NÃO FOI EMBORA', 540, 1770, 86, t - 21.70, rot=4, bg=(250, 244, 226))
     return im
 
 

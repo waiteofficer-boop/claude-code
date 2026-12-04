@@ -121,7 +121,7 @@ class Shot:
             z = ppm / PPM
             items.append((a['ZW'], sif.group(lay, desc=a['name'], scale=z, dx_px=al[0] - 540.0, dy_px=al[1] - 960.0 - z * (G - 960.0))))
             info['actors'][a['name']] = dict(lim={k: {j: lim[k][j] for j in ('sh', 'el', 'hand', 'hp', 'foot')} for k in 'RL'}, head=lim['head'],
-                                             feet=P['feet'], XW=XW, ZW=a['ZW'], YW=a.get('YW', 0.0), no_foot=a.get('no_foot', False), al=al, z=z, smear=bool(P.get('smear_k')))
+                                             feet=P['feet'], style=a['style'], XW=XW, ZW=a['ZW'], YW=a.get('YW', 0.0), no_foot=a.get('no_foot', False), al=al, z=z, smear=bool(P.get('smear_k')))
         for pg in self.pigs:
             if pg.get('on') and not pg['on'](tl):
                 continue
@@ -140,7 +140,12 @@ class Shot:
                                 scale=gppm / mppm, dx_px=gal[0] - 540.0, dy_px=gal[1] - 960.0 - gppm / mppm * (MOD.GVR - 960.0))
                 items.append((Z - 0.001, sh_))
             items.append((Z, sif.group(lay, desc=pg['name'], scale=zp, dx_px=al[0] - 540.0, dy_px=al[1] - 960.0 - zp * (MOD.GVR - 960.0))))
-            info['pigs'][pg['name']] = dict(X=X, Z=Z, Y=Y, al=gal)
+            _pts = [(float(a_), float(b_)) for a_, b_ in _PT.findall(''.join(lay))]
+            _bx = None
+            if _pts:
+                _xs = [al[0] + (540 + u * 60 - 540) * zp for u, _ in _pts]; _ys = [al[1] + (960 - v * 60 - MOD.GVR) * zp for _, v in _pts]
+                _m = 8 * zp; _bx = (min(_xs) - _m, min(_ys) - _m, max(_xs) + _m, max(_ys) + _m)
+            info['pigs'][pg['name']] = dict(X=X, Z=Z, Y=Y, al=gal, box=_bx)
         if self.zfx:
             items += list(self.zfx(f, tl, self))
         items.sort(key=lambda it: it[0])
@@ -171,7 +176,9 @@ class Shot:
             ch = Image.open(qd['png']).convert('RGBA')
             bg.paste(ch, (0, 0), ch)
             if self.overlay:
+                _b0 = np.asarray(bg, np.int16).copy()
                 bg = self.overlay(bg, qd['q'] / FPS, qd['f'] / FPS, self, qd) or bg
+                qd['ov'] = qd['ov_txt'] if 'ov_txt' in qd else caixas_texto(_b0, np.asarray(bg, np.int16))
             im = Image.fromarray(np.uint8(np.clip(np.asarray(bg, np.float32) * PAP, 0, 255)))
             qd['jpg'] = os.path.join(self.OUT, 'q', '%04d.jpg' % qd['f']); im.save(qd['jpg'], quality=92)
             enc.write(im)
@@ -236,9 +243,43 @@ class Shot:
                 if dd > jump:
                     jump, where = dd, (b['f'], nm, 'head')
         res['salto_m'] = jump; res['salto_onde'] = where
+        res['enq'] = self.enquadramento()
         json.dump(res, open(os.path.join(self.OUT, 'checagem.json'), 'w'), default=str)
         print(res)
         return res
+
+    def rostos(self, qd):
+        out = {}
+        for nm, ai in qd['actors'].items():
+            cx, cy = self.to_screen(qd['f'], dict(XW=ai['XW'], ZW=ai['ZW'], YW=ai.get('YW', 0.0)), ai['head'])
+            r = ES2.CAST[ai['style']].get('body', {}).get('R', 0.128) * PG.S * ai['z']
+            out[nm] = (cx - r, cy - 1.05 * r, cx + r, cy + 0.95 * r)
+        return out
+
+    def enquadramento(self):
+        """Pedido do diretor: (1) caixa de texto x caixa do rosto = zero; (2) Jack inteiro acima dos 22% de baixo (y <= 1498) e dentro do quadro;
+        (4) rosto inteiro com margem de 5% (54 px dos lados, 96 px em cima)."""
+        r = dict(texto_rosto=0, jack_baixo=0.0, jack_fora=0.0, rosto_margem=0.0, quadros=[])
+        for qd in self.Q:
+            t = round(qd['f'] / FPS + self.t0, 2)
+            R = self.rostos(qd)
+            for nm, b in R.items():
+                m = max(54 - b[0], b[2] - 1026, 96 - b[1], 0.0)
+                if m > 0 and b[2] > 0 and b[0] < 1080:
+                    r['rosto_margem'] = max(r['rosto_margem'], round(m)); r['quadros'].append((qd['f'], nm, 'margem', round(m)))
+                for tb in qd.get('ov', []):
+                    ov = max(0, min(b[2], tb[2]) - max(b[0], tb[0])) * max(0, min(b[3], tb[3]) - max(b[1], tb[1]))
+                    if ov > 0:
+                        r['texto_rosto'] = max(r['texto_rosto'], int(ov)); r['quadros'].append((qd['f'], nm, 'texto', int(ov)))
+            for nm, pi in qd['pigs'].items():
+                b = pi.get('box')
+                if not b: continue
+                lo = b[3] - 1498; fo = max(-b[0], b[2] - 1080, -b[1], 0.0)
+                if lo > 0: r['jack_baixo'] = max(r['jack_baixo'], round(lo)); r['quadros'].append((qd['f'], nm, 'baixo', round(lo)))
+                if fo > 0: r['jack_fora'] = max(r['jack_fora'], round(fo)); r['quadros'].append((qd['f'], nm, 'fora', round(fo)))
+        r['n_quadros_ruins'] = len(set(q[0] for q in r['quadros']))
+        r['quadros'] = r['quadros'][:6]
+        return r
 
     def run(self):
         self.render(); self.compose(); return self.checks()
@@ -289,6 +330,24 @@ def smear_arm(lim, P, prevP):
             pts = [(sh[0] + (h[0] - sh[0]) * f, sh[1] + (h[1] - sh[1]) * f) for h in hands[2:-1]]
             L.append(PG.outline(pts, ES2.LINE, 0.0035 * PG.S, desc='smear_linha'))
     return L
+
+
+import re as _re
+_PT = _re.compile(r'<point><vector><x>([-\d.]+)</x><y>([-\d.]+)</y>')
+
+
+def caixas_texto(a0, a1):
+    """Caixas do que o overlay desenhou (rótulos, carimbos, relógio): diferença de pixel, agrupada."""
+    from scipy import ndimage
+    m = np.abs(a1 - a0).max(2) > 30
+    if not m.any(): return []
+    lab, n = ndimage.label(ndimage.binary_dilation(m, iterations=12))
+    out = []
+    for sl in ndimage.find_objects(lab):
+        y, x = sl
+        if (y.stop - y.start) * (x.stop - x.start) > 2500:
+            out.append((x.start, y.start, x.stop, y.stop))
+    return out
 
 
 def faixa_preta(g):

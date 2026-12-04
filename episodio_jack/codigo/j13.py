@@ -32,14 +32,14 @@ def jack_state(tl):
 
 def over(im, tq, tf, shot, qd):
     t = tq + T0
-    if 49.22 <= t < 51.0: PGN.stamp_text(im, 'GRATIDÃO?', 540, 1700, 110, t - 49.22, rot=-4, bg=(250, 244, 226))
-    if 51.46 <= t < 52.8: PGN.stamp_text(im, 'SIM', 300, 1700, 120, t - 51.46, rot=-6, color=(40, 140, 60), bg=(250, 244, 226))
-    if 52.28 <= t < 52.8: PGN.stamp_text(im, 'NÃO', 780, 1700, 120, t - 52.28, rot=6, color=(196, 40, 40), bg=(250, 244, 226))
-    if 52.92 <= t < 54.9: PGN.stamp_text(im, '13 ANOS...', 540, 1700, 110, t - 52.92, rot=-5, bg=(250, 244, 226))
+    if 49.22 <= t < 51.0: PGN.stamp_text(im, 'GRATIDÃO?', 540, 1770, 110, t - 49.22, rot=-4, bg=(250, 244, 226))
+    if 51.46 <= t < 52.8: PGN.stamp_text(im, 'SIM', 300, 1770, 120, t - 51.46, rot=-6, color=(40, 140, 60), bg=(250, 244, 226))
+    if 52.28 <= t < 52.8: PGN.stamp_text(im, 'NÃO', 780, 1770, 120, t - 52.28, rot=6, color=(196, 40, 40), bg=(250, 244, 226))
+    if 52.92 <= t < 54.9: PGN.stamp_text(im, '13 ANOS...', 540, 1770, 110, t - 52.92, rot=-5, bg=(250, 244, 226))
     return im
 
 
-SHOT = PGN.Shot('j13', 0, T0, T1, j01.cam, main='elad', pigs=[B.jack('jack', jack_state)],
+SHOT = PGN.Shot('j13', 0, T0, T1, B.fix(lambda tl: j01.cam(min(1.6, (T1 - T0) - tl)), 46, -0.1), main='elad', pigs=[B.jack('jack', jack_state)],
                 actors=[dict(name='elad', style='elad', XW=j01.XE, ZW=j01.ZE, fk=KB, feet=j01.FEET, seed=13, talk=True, post=lambda lim, P, tl: B.rolo(lim, P, tl, 'R'))], overlay=over)
 if __name__ == '__main__':
     SHOT.run()

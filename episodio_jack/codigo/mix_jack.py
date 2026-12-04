@@ -70,13 +70,19 @@ while tt < DUR:
 def gain_curve(t):
     g = np.ones_like(t)
     g[(t > 6.0) & (t < 9.3)] = 0.45                             # o cachorrinho machucado: a música baixa
-    g[(t > 45.4) & (t < 48.0)] = 0.35                           # o cantinho vazio
+    m = (t > 45.2) & (t < 49.3)                                  # clímax (velhinho / cantinho vazio): música bem mais suave, com rampa
+    g[m] = 0.28 + 0.72 * np.clip(np.minimum((45.6 - t[m]) / 0.4, (t[m] - 48.9) / 0.4), 0, 1)
     g[t > 55.2] = np.clip((55.9 - t[t > 55.2]) / 0.7, 0, 1)
     return g
 
 
 tt_ = np.arange(N) / SR
 mus *= gain_curve(tt_)
+_a, _b = int(45.2 * SR), int(49.3 * SR)                         # clímax: timbre mais macio (tira o brilho da caixinha de música)
+_x = mus[_a:_b].copy()
+for _ in range(3): _x = lp(_x, 0.08)
+_w = np.clip(np.minimum((np.arange(_b - _a) / SR) / 0.4, ((_b - _a) / SR - np.arange(_b - _a) / SR) / 0.4), 0, 1)
+mus[_a:_b] = _w * _x * 1.6 + (1 - _w) * mus[_a:_b]
 e = np.sqrt(np.convolve(vo ** 2, np.ones(2205) / 2205, 'same'))
 duck = 1 - 0.55 * np.clip(e / 0.05, 0, 1)
 duck = np.convolve(duck, np.ones(4410) / 4410, 'same')

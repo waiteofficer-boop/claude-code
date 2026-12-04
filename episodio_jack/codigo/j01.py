@@ -14,7 +14,8 @@ FEET = {'R': (540.0 - 74.0, G), 'L': (540.0 + 44.0, G)}
 INICIO = B.elad_base(th=24.0, hth=20.0, arm_fk={'R': (35.0, 70.0), 'L': (4.0, 14.0)}, hand_shape={'R': 'fist', 'L': 'lado'}, lean=3.0, htilt=-3.0, expr='neutral')
 KEYS = AT.filled([
     (0.00, dict(INICIO)),
-    (0.50, dict(arm_fk={'R': (45.0, 80.0), 'L': (4.0, 14.0)}, htilt=-6.0, head_dy=-4.0)),                  # "pagou": mostra o rolo
+    (0.25, dict(arm_fk={'R': (58.0, 98.0), 'L': (10.0, 30.0)}, htilt=-8.0, head_dy=-6.0, lean=6.0)),        # já entra gesticulando: estica o rolo pra câmera
+    (0.50, dict(arm_fk={'R': (45.0, 80.0), 'L': (4.0, 14.0)}, htilt=-6.0, head_dy=-4.0, lean=3.0)),        # "pagou": mostra o rolo
     (1.10, dict(arm_fk={'R': (40.0, 74.0), 'L': (4.0, 14.0)}, htilt=4.0, look=(0.6, 0.6))),                 # "curativo...": olha o Jack
     (1.85, dict(squash=0.95, head_dy=10.0, look=(0.0, 0.0))),                                                # antecipação
     (2.00, dict(arm_fk={'R': (34.0, 95.0), 'L': (20.0, 40.0)}, squash=1.0, head_dy=2.0)),                    # breakdown (desenho mais rápido)
@@ -35,12 +36,13 @@ def jack_state(tl):
 
 
 def cam(tl):
-    return dict(pos=[0.22, 1.05, ZE + 3.3], look=[0.22, 0.80, ZE])
+    k = PGN.ease(min(1.0, max(0.0, tl / 1.6)))                       # gancho com movimento (testador): a câmera já entra andando, 1,6 s
+    return dict(pos=[0.22 + 0.10 * (1 - k), 1.05, ZE + 3.3 + 0.9 * (1 - k)], look=[0.22 + 0.06 * (1 - k), 0.80, ZE])
 
 
 def over(im, tq, tf, shot, qd):
     t = tq + T0
-    if t >= 2.12: PGN.stamp_text(im, '13 ANOS', 540, 1700, 130, t - 2.12, rot=-5, bg=(250, 244, 226))
+    if t >= 2.12: PGN.stamp_text(im, '13 ANOS', 540, 1770, 130, t - 2.12, rot=-5, bg=(250, 244, 226))
     return im
 
 
@@ -48,7 +50,7 @@ def extra(tl, e):
     return dict(smear_k=True) if int(round(tl * 12)) == 24 else {}
 
 
-SHOT = PGN.Shot('j01', 0, T0, T1, cam, main='elad', pigs=[B.jack('jack', jack_state)],
+SHOT = PGN.Shot('j01', 0, T0, T1, B.fix(cam, 46, -0.1), main='elad', pigs=[B.jack('jack', jack_state)],
                 actors=[dict(name='elad', style='elad', XW=XE, ZW=ZE, fk=KEYS, feet=FEET, seed=1, talk=True, extra=extra, post=lambda lim, P, tl: B.rolo(lim, P, tl, 'R'))], overlay=over)
 if __name__ == '__main__':
     SHOT.run()

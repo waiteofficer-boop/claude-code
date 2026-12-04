@@ -109,3 +109,26 @@ def andar(st, th, x0, dirx=1, perfil=None):
     def XW(tl):
         return x0 + dirx * tau(tl) * adv_m
     return extra, XW
+
+
+def fix(cam, fov=40.0, ped=0.0, tilt=0.0):
+    """Enquadramento revisado (diretor, rev. 3): abre o campo (fov) e desce a câmera (pedestal) para o Jack inteiro ficar acima
+    da faixa da legenda (22% de baixo) e os rostos com margem de 5%. Valores achados pelo _fit.py (medida a seco)."""
+    def c(tl):
+        d = cam(tl)
+        d = dict(pos=list(d['pos']), look=list(d['look']), fov=d.get('fov', 40.0) * fov / 40.0)
+        d['pos'][1] += ped; d['look'][1] += ped + tilt
+        return d
+    return c
+
+
+def fix_close(cam, dx=0.0, dz=0.0, ped=0.0):
+    """Close do Jack (rev. 3): desloca de lado, afasta na linha da câmera e desce, para ele caber INTEIRO acima da faixa da legenda."""
+    import numpy as _np
+    def c(tl):
+        d = cam(tl)
+        p, l = _np.array(d['pos'], float), _np.array(d['look'], float)
+        v = p - l; v[1] = 0; n = _np.linalg.norm(v); v = v / n if n > 0 else _np.array([0, 0, 1.0])
+        p = p + v * dz; p[0] += dx; l[0] += dx; p[1] += ped; l[1] += ped
+        return dict(pos=list(p), look=list(l), fov=d.get('fov', 40.0))
+    return c

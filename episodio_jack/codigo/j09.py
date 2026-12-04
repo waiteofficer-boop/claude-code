@@ -26,10 +26,10 @@ def cam(tl):
 
 def over(im, tq, tf, shot, qd):
     t = tq + T0
-    if t >= 33.42: PGN.stamp_text(im, 'GRATIDÃO', 540, 1650, 110, t - 33.42, rot=-4, color=(200, 60, 80), bg=(250, 244, 226))
+    if t >= 33.42: PGN.stamp_text(im, 'GRATIDÃO', 540, 1770, 110, t - 33.42, rot=-4, color=(200, 60, 80), bg=(250, 244, 226))
     return im
 
 
-SHOT = PGN.Shot('j09', 0, T0, T1, cam, pigs=[B.jack('jack', st)], actors=[C.had(KH, seed=9)], overlay=over)
+SHOT = PGN.Shot('j09', 0, T0, T1, B.fix(cam, 52, -0.2), pigs=[B.jack('jack', st)], actors=[C.had(KH, seed=9)], overlay=over)
 if __name__ == '__main__':
     SHOT.run()

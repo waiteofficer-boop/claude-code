@@ -28,30 +28,49 @@ KH = AT.filled([
 ])
 
 
+C1, C2 = 15.30, 16.45                                              # CLOSE do Jack (rev. 3): esperando na porta -> vê o carteiro e abana o rabo
+CC = (0.15, 0.7, 0.0)                                               # ajuste do close (_fit.procura_close)
+
+
 def st(tl):
     t = tl + T0
-    return dict(X=C.CAO['X'], Z=C.CAO['Z'], th=-80.0, pose='pata', curativo=True, feliz=1.0 if t > 16.3 else 0.3, orelha=0.7, olhar=(-0.5, 0.5),
-                lingua=t > 16.3, boca=0.4 if t > 16.3 else 0.0, rabo=tl * 2.5, hy=0.03 * max(0.0, math.sin(tl * 9)) if t > 17.4 else 0.0)
+    viu = t >= 16.05                                               # ele vê o carteiro chegando
+    rabo = tl * 1.0 if not viu else (16.05 - T0) * 1.0 + (t - 16.05) * 5.5
+    return dict(X=C.CAO['X'], Z=C.CAO['Z'], th=-80.0, pose='pata', curativo=True, feliz=1.0 if viu else 0.3, orelha=0.95 if viu else 0.5,
+                olhar=(-0.5, 0.5) if viu else (-0.9, 0.2 + 0.1 * math.sin(tl * 2.0)), lingua=viu, boca=0.4 if viu else 0.0, rabo=rabo,
+                hy=0.03 * max(0.0, math.sin(tl * 9)) if t > 17.4 or (viu and t < C2) else 0.0, sq=0.06 * math.sin(tl * 22) if viu and t < C2 else 0.0)
+
+
+def _close(tl):
+    return dict(pos=[C.CAO['X'] - 0.25, 0.45, C.CAO['Z'] + 1.25], look=[C.CAO['X'] - 0.2, 0.33, C.CAO['Z']])
+
+
+def _dois(tl):
+    return C.cam_padrao(tl, 6.0, dz=1.3)
 
 
 def cam(tl):
-    c = C.cam_padrao(tl, 6.0, dz=1.3)
-    return c
+    t = tl + T0
+    if C1 <= t < C2:
+        k = (t - C1) / (C2 - C1)
+        c = B.fix_close(_close, *CC)(tl); c['pos'][2] -= 0.12 * k             # empurra devagar
+        return c
+    return B.fix(_dois, 49, -0.2)(tl)
 
 
 def over(im, tq, tf, shot, qd):
     t = tq + T0
     d = ImageDraw.Draw(im)
     if t < 15.0:                                          # relógio: a mesma hora
-        cx, cy, r = 540, 330, 110
+        cx, cy, r = 850, 280, 90                         # no espaço vazio (parede de tijolo), longe do rosto
         d.ellipse((cx - r, cy - r, cx + r, cy + r), fill=(250, 244, 226), outline=(40, 30, 25), width=10)
         d.line((cx, cy, cx, cy - 0.75 * r), fill=(40, 30, 25), width=12); d.line((cx, cy, cx + 0.5 * r, cy + 0.2 * r), fill=(196, 40, 40), width=10)
-        PGN.label(im, 'NO DIA SEGUINTE', 540, 500, 54)
-    if t >= 14.12: PGN.stamp_text(im, 'MESMA HORA', 380, 1590, 74, t - 14.12, rot=-6, bg=(250, 244, 226)) if t < 16.3 else None
-    if t >= 15.22: PGN.stamp_text(im, 'MESMO LUGAR', 680, 1740, 74, t - 15.22, rot=5, bg=(250, 244, 226)) if t < 16.3 else None
+        PGN.label(im, 'NO DIA SEGUINTE', 820, 440, 44)
+    if t >= 14.12: PGN.stamp_text(im, 'MESMA HORA', 380, 1690, 66, t - 14.12, rot=-6, bg=(250, 244, 226)) if t < 16.3 else None
+    if t >= 15.22: PGN.stamp_text(im, 'MESMO LUGAR', 690, 1840, 66, t - 15.22, rot=5, bg=(250, 244, 226)) if t < 16.3 else None
     return im
 
 
-SHOT = PGN.Shot('j05', 0, T0, T1, cam, main='haddock', pigs=[B.jack('jack', st)], actors=[C.had(KH, seed=5)], overlay=over)
+SHOT = PGN.Shot('j05', 0, T0, T1, cam, main='haddock', cuts=(int(round((C1 - T0) * 24)), int(round((C2 - T0) * 24))), pigs=[B.jack('jack', st)], actors=[C.had(KH, seed=5, on=lambda tl: not (C1 <= tl + T0 < C2))], overlay=over)
 if __name__ == '__main__':
     SHOT.run()

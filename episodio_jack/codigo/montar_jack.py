@@ -25,7 +25,7 @@ F = ImageFont.truetype(P1.FT, 76)
 
 
 def sub(im, t):
-    y = 1440
+    y = 1600
     for ci, ch in enumerate(chunks):
         t0 = words[ch[0]]['s'] - 0.05
         t1 = words[chunks[ci + 1][0]]['s'] - 0.05 if ci + 1 < len(chunks) else words[ch[-1]]['e'] + 0.4

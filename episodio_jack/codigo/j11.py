@@ -11,6 +11,7 @@ T0, T1 = 40.96, 45.46
 EX, XW = B.andar('haddock', 90.0, -1.6)
 ZH = 0.2
 KH = AT.filled([(0.0, B.base(90.0, expr='happy', eye_arc='up')), (3.60, dict(look=(0.4, 0.7), expr='happy', eye_arc=None, htilt=8.0)), (4.50, dict())])
+KM = (600, 110)
 EST = [('PRIMAVERA', (120, 200, 120)), ('VERÃO', (255, 210, 90)), ('OUTONO', (220, 120, 50)), ('INVERNO', (150, 190, 255))]
 
 
@@ -39,15 +40,19 @@ def over(im, tq, tf, shot, qd):
             x = (j * 131 + t * 90) % 1080; y = (j * 211 + t * 220) % 1920
             d.ellipse((x - 12, y - 7, x + 12, y + 7), fill=(200, 100, 30), outline=(90, 40, 10), width=3)
     km = int(19000 * min(1.0, (t - 40.96) / 3.2))
-    d.rounded_rectangle((250, 200, 830, 330), 20, fill=(250, 244, 226), outline=(40, 30, 25), width=8)
-    d.text((540, 265), '%s KM' % format(km, ',').replace(',', '.'), font=PGN.font(84), fill=(40, 30, 25), anchor='mm')
-    PGN.label(im, nome, 540, 400, 44)
-    if t >= 41.28: PGN.stamp_text(im, '13 ANOS', 540, 1650, 110, t - 41.28, rot=-5, bg=(250, 244, 226)) if t < 44.6 else None
-    if t >= 44.82: PGN.stamp_text(im, 'DE GRATIDÃO', 540, 1650, 96, t - 44.82, rot=4, color=(200, 60, 80), bg=(250, 244, 226))
+    x0, y0 = KM                                               # rev. 3: contador e estação no espaço vazio, nunca no rosto
+    d.rounded_rectangle((x0, y0, x0 + 440, y0 + 110), 20, fill=(250, 244, 226), outline=(40, 30, 25), width=8)
+    d.text((x0 + 220, y0 + 55), '%s KM' % format(km, ',').replace(',', '.'), font=PGN.font(70), fill=(40, 30, 25), anchor='mm')
+    PGN.label(im, nome, x0 + 220, y0 + 170, 40)
+    tb = [(x0 - 12, y0 - 12, x0 + 452, y0 + 225)]
+    if t >= 41.28 and (t < 44.6 or t >= 44.82): tb.append((180, 1640, 900, 1900))
+    qd['ov_txt'] = tb
+    if t >= 41.28: PGN.stamp_text(im, '13 ANOS', 540, 1770, 110, t - 41.28, rot=-5, bg=(250, 244, 226)) if t < 44.6 else None
+    if t >= 44.82: PGN.stamp_text(im, 'DE GRATIDÃO', 540, 1770, 96, t - 44.82, rot=4, color=(200, 60, 80), bg=(250, 244, 226))
     return im
 
 
-SHOT = PGN.Shot('j11', 1, T0, T1, cam, main='haddock', pigs=[B.jack('jack', st)],
+SHOT = PGN.Shot('j11', 1, T0, T1, B.fix(cam, 43, -0.1), main='haddock', pigs=[B.jack('jack', st)],
                 actors=[dict(name='haddock', style='haddock', XW=XW, ZW=ZH, fk=KH, feet={'R': (500.0, PGN.G), 'L': (585.0, PGN.G)}, seed=12, extra=EX, post=B.bolsa)], overlay=over)
 if __name__ == '__main__':
     SHOT.run()

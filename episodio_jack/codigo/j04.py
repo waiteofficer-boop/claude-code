@@ -33,14 +33,17 @@ def cam(tl):
     return C.cam_padrao(tl, 3.7)
 
 
+LX, LY = 540, 120
+
+
 def over(im, tq, tf, shot, qd):
     t = tq + T0
-    if t >= 10.20: PGN.label(im, 'SEU HADDOCK, CARTEIRO', 540, 230, 56, int((t - 10.20) / 0.04))
-    if t >= 11.80: PGN.stamp_text(im, 'CURATIVO', 540, 1650, 100, t - 11.80, rot=-4, bg=(250, 244, 226))
+    if t >= 10.20: PGN.label(im, 'SEU HADDOCK, CARTEIRO', LX, LY, 50, int((t - 10.20) / 0.04))
+    if t >= 11.80: PGN.stamp_text(im, 'CURATIVO', 540, 1770, 100, t - 11.80, rot=-4, bg=(250, 244, 226))
     return im
 
 
-SHOT = PGN.Shot('j04', 0, T0, T1, cam, main='haddock', pigs=[B.jack('jack', st)],
+SHOT = PGN.Shot('j04', 0, T0, T1, B.fix(cam, 40, -0.2), main='haddock', pigs=[B.jack('jack', st)],
                 actors=[C.had(KH, post=lambda lim, P, tl: B.bolsa(lim, P, tl) + (B.rolo(lim, P, tl, 'R') if tl + T0 >= 11.1 else []))], overlay=over)
 if __name__ == '__main__':
     SHOT.run()

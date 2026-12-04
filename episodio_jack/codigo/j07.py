@@ -26,12 +26,12 @@ def cam(tl):
 
 def over(im, tq, tf, shot, qd):
     t = tq + T0
-    if 22.84 <= t < 26.3: PGN.label(im, 'TODO DIA, A RONDA', 540, 1650, 58, int((t - 22.84) / 0.04))
-    if t >= 26.36: PGN.stamp_text(im, '~5 KM', 540, 1650, 130, t - 26.36, rot=-5, bg=(250, 244, 226))
+    if 22.84 <= t < 26.3: PGN.label(im, 'TODO DIA, A RONDA', 540, 1770, 58, int((t - 22.84) / 0.04))
+    if t >= 26.36: PGN.stamp_text(im, '~5 KM', 540, 1770, 130, t - 26.36, rot=-5, bg=(250, 244, 226))
     return im
 
 
-SHOT = PGN.Shot('j07', 1, T0, T1, cam, main='haddock', pigs=[B.jack('jack', st)],
+SHOT = PGN.Shot('j07', 1, T0, T1, B.fix(cam, 43, -0.1), main='haddock', pigs=[B.jack('jack', st)],
                 actors=[dict(name='haddock', style='haddock', XW=XW, ZW=ZH, fk=KH, feet={'R': (500.0, PGN.G), 'L': (585.0, PGN.G)}, seed=7, extra=EX,
                              post=lambda lim, P, tl: B.bolsa(lim, P, tl) + B.carta(lim, P, tl, 'L'))], overlay=over)
 if __name__ == '__main__':
