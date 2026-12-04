@@ -167,11 +167,11 @@ FK = AT.filled(KEYS)
 T_TK = 32 / 12                      # o take (antecipa -> smear -> olhão) entra no "de um": o smear cai no "PORco" (3,00 s)
 SMEAR_PREV = {}
 
-PORCO = {'R': (-55.0, -100.0), 'L': (55.0, 100.0)}   # ombros sobem, cotovelos dobram para fora, mãos abertas com dedos abertos
+PORCO = {'R': (-78.0, -84.0), 'L': (78.0, 84.0)}   # ombros sobem, cotovelos dobram para fora, mãos abertas com dedos abertos
 TAKE_ARMS = {2: ({'R': (8.0, 132.0), 'L': (-8.0, -132.0)}, 6.0, 'fist'), 3: ({'R': (10.0, 138.0), 'L': (-10.0, -138.0)}, 10.0, 'fist'),   # encolhe: cotovelos colados, punhos no peito
-             4: ({'R': (-34.0, -48.0), 'L': (34.0, 48.0)}, 18.0, 'open'), 5: ({'R': (-58.0, -106.0), 'L': (58.0, 106.0)}, 34.0, 'open'),
-             6: ({'R': (-52.0, -96.0), 'L': (52.0, 96.0)}, 28.0, 'open'), 7: ({'R': (-56.0, -103.0), 'L': (56.0, 103.0)}, 31.0, 'open'),
-             8: ({'R': (-54.0, -99.0), 'L': (54.0, 99.0)}, 29.0, 'open')}
+             4: ({'R': (-34.0, -48.0), 'L': (34.0, 48.0)}, 18.0, 'open'), 5: ({'R': (-82.0, -88.0), 'L': (82.0, 88.0)}, 34.0, 'open'),
+             6: ({'R': (-74.0, -80.0), 'L': (74.0, 80.0)}, 28.0, 'open'), 7: ({'R': (-79.0, -85.0), 'L': (79.0, 85.0)}, 31.0, 'open'),
+             8: ({'R': (-77.0, -83.0), 'L': (77.0, 83.0)}, 29.0, 'open')}
 
 
 KEYSHEET = [(0, 'parado, peso nos dois pes', 'POSE A POSE: key 1'),
@@ -233,7 +233,7 @@ def drawing(t):
     i = int(r * 12)
     a = 2.0 * (1 if i % 2 else -1)
     return 'fixa%d' % (i % 4), CT.take_pose(len(TK.DESENHOS) - 1 - (i % 2), dict(mouth=['BIG', 'O', 'BIG', 'A'][i % 4], hand_shape={'R': 'open', 'L': 'open'},
-                                                                              arm_fk={'R': (-54.0 + a, -99.0), 'L': (54.0 + a, 99.0)}, sh_up={'R': (0.0, 29.0), 'L': (0.0, 29.0)},
+                                                                              arm_fk={'R': (-77.0 + a, -83.0), 'L': (77.0 + a, 83.0)}, sh_up={'R': (0.0, 29.0), 'L': (0.0, 29.0)},
                                                                               feet=feet, eye_sq=0.0, curl_lag=0.15 * math.sin(i * 2.1) * math.exp(-r * 2)))
 
 

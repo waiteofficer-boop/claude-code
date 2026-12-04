@@ -24,6 +24,7 @@ ARM_W = 0.0175 * S      # braço "de macarrão" aprovado
 LEG_W = 0.021 * S
 SH_V = 0.80                     # altura do ombro no tronco (0 = quadril, 1 = topo)
 L_ARM = (0.12 * S, 0.12 * S)
+ARM_HOOK = None
 L_LEG = (0.17 * S, 0.17 * S)
 TORSO_H = 0.27 * S
 TORSO_A = 0.097 * S      # meia largura (frente)
@@ -272,6 +273,8 @@ def draw(P, seed):
         aj = P.get('arm_rel', {}).get(key)         # braço dado em relação ao ombro
         if aj:
             limbs[key].update(el=(sh[0] + aj['el'][0], sh[1] + aj['el'][1]), hand=(sh[0] + aj['hand'][0], sh[1] + aj['hand'][1]))
+        if ARM_HOOK:                               # pós-processo do braço (ombro que sobe, cotovelo para fora)
+            ARM_HOOK(limbs[key], key, side, dict(tor=tor, face_sx=face_sx, ct=ct, st=st, sh0=shoulder(side)[0], P=P))
 
     def arm_layers(k):
         m = limbs[k]

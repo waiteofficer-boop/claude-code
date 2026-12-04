@@ -29,7 +29,7 @@ PROP['griffin']['body']['R'] = 0.0975          # com a mandíbula nova a cabeça
 for st, d in PROP.items():
     c = ES2.CAST.setdefault(st, {})
     c['body'] = dict(d['body'])
-    c['hand_k'] = (d['body']['R'] / 0.128) ** 0.5 * 1.08
+    c['hand_k'] = d['body']['R'] / 0.108 * 1.17     # Waite: mão do tamanho do rosto (do olho ao queixo), fixa em todos os desenhos
     c['finger_l'] = (0.74, 0.97, 1.06, 0.92)            # mínimo, anelar, médio, indicador: 4 tamanhos
 
 PG.SH_V = 0.835                 # Waite: ombro um pouquinho mais para cima
@@ -56,6 +56,43 @@ def _at(pts, s):
 ARM = [(0.0, 1.30), (0.10, 1.42), (0.22, 1.10), (0.32, 1.08), (0.46, 0.86), (0.52, 0.76), (0.60, 1.16), (0.70, 1.10), (0.88, 0.70), (1.0, 0.58)]
 
 
+ARMINFO, TPOLY = {}, {}
+
+
+def arm_post(m, key, side, ctx):
+    """Depois da IK/FK: cotovelo sempre para fora/baixo, ombro que sobe com o braço, pontos do tronco para a manga."""
+    if ES2.CURP.get('style') not in PROP:
+        ARMINFO.pop(key, None); return
+    if key == 'R':
+        TPOLY.clear()
+    tor, sh0 = ctx['tor'], ctx['sh0']
+    c = tor(0, PG.SH_V)
+    lat = (1 if sh0[0] > c[0] else -1) if abs(sh0[0] - c[0]) > 0.012 * S else 0
+    sh, el, hd = m['sh'], m['el'], m['hand']
+    ux, uy = el[0] - sh[0], el[1] - sh[1]
+    a = math.degrees(math.acos(max(-1, min(1, uy / (math.hypot(ux, uy) or 1)))))
+    if lat and a > 50:                                   # cotovelo dobra para FORA e para BAIXO, nunca para dentro do corpo
+        lx, ly = hd[0] - sh[0], hd[1] - sh[1]; ll = math.hypot(lx, ly) or 1
+        lx, ly = lx / ll, ly / ll
+        t = (el[0] - sh[0]) * lx + (el[1] - sh[1]) * ly
+        fx, fy = sh[0] + lx * t, sh[1] + ly * t
+        vx, vy = el[0] - fx, el[1] - fy
+        if math.hypot(vx, vy) > 2 and vx * lat + vy * 0.6 < 0:
+            el = (fx - vx, fy - vy)
+    rr = max(0.0, min(1.0, (a - 60.0) / 90.0)); rr = rr * rr * (3 - 2 * rr)
+    have = sh0[1] - sh[1]
+    add = max(0.0, 0.032 * S * rr - max(0.0, have))      # o ombro sobe com o braço (se a pose já não subiu)
+    sh, el, hd = (sh[0], sh[1] - add), (el[0], el[1] - add), (hd[0], hd[1] - add)
+    m.update(sh=sh, el=el, hand=hd)
+    if lat:
+        ARMINFO[key] = dict(rise=rr, ang=a, lat=lat, neck=tor(lat * 0.40, 1.0), pit=tor(lat * 0.97, PG.SH_V - 0.19))
+    else:
+        ARMINFO[key] = dict(rise=rr, lat=0)
+
+
+PG.ARM_HOOK = arm_post
+
+
 def arm_layers(pts, k):
     ES2.ARMDIR[k] = math.atan2(pts[-1][1] - pts[-3][1], pts[-1][0] - pts[-3][0])
     base = PG.ARM_W / 2.0 * 1.30
@@ -72,42 +109,74 @@ def arm_layers(pts, k):
     if sf < 0.5:                                          # pele: vinco curto no lado de dentro do cotovelo
         w = half(0.50)
         o += _out0([(ex + nx * ins * w * 0.95, ey + ny * ins * w * 0.95), (ex + nx * ins * w * 0.35 + tx * w * 0.35, ey + ny * ins * w * 0.35 + ty * w * 0.35)], ES2.SKIN_SH, 0.0045 * S)
-    # manga: nasce em cima do ombro (tampa o deltoide), cai com peso e ABRE na barra
-    sp = ES2._cut(pts, sf)
-    (s0x, s0y), (t0x, t0y, _, _) = _at(pts, 0.0)
-    cap = 0.030 * S
-    sp = [(s0x - t0x * cap, s0y - t0y * cap - 0.006 * S)] + sp     # sobe para dentro do ombro
-    flare = 0.65 if sf < 0.6 else 0.12
-    sh_half = lambda s: half(min(1.0, max(0.0, s * sf))) * 1.30 * (1 + flare * max(0.0, s - 0.35) ** 1.6) + 0.006 * S
-    spoly = CV3.smooth(CV3.taper(sp, sh_half), 2)
-    o += CV3.wline(spoly, lw) + sif.group([_reg0(spoly, ES2.TEAL), _reg0([(x - 0.012 * S, y - 0.004 * S) for x, y in spoly], ES2.TEAL_DK, blend=13, invert=True, amount=0.7)], desc='manga_v5')
+    # manga v6 (Waite, braço erguido): tecido preso ao braço de cima, ombro com contorno CONTÍNUO até o tronco
+    inf = ARMINFO.get(k, {})
+    rr = inf.get('rise', 0.0)
+    sf_e = sf * (1.0 - 0.22 * rr) if sf < 0.6 else sf      # braço todo para cima: a manga escorrega e mostra mais pele
+    sp = ES2._cut(pts, sf_e)
+    flare = (0.10 + 0.30 * (1.0 - rr)) if sf < 0.6 else 0.10
+    sh_half = lambda s: half(min(1.0, max(0.0, s * sf_e))) * 1.16 * (1 + flare * max(0.0, s - 0.45) ** 1.6) + 0.004 * S
+    d_ = CV3.arclen(sp); Ls = d_[-1] or 1.0
+    A_, B_ = [], []
+    for i, p in enumerate(sp):
+        a0 = sp[max(0, i - 1)]; b0 = sp[min(len(sp) - 1, i + 1)]
+        tx_, ty_ = b0[0] - a0[0], b0[1] - a0[1]; tl_ = math.hypot(tx_, ty_) or 1.0
+        nx_, ny_ = -ty_ / tl_, tx_ / tl_
+        w_ = sh_half(d_[i] / Ls)
+        A_.append((p[0] + nx_ * w_, p[1] + ny_ * w_)); B_.append((p[0] - nx_ * w_, p[1] - ny_ * w_))
+    neck, pit = inf.get('neck'), inf.get('pit')
+    yoke = neck is not None and TPOLY.get('on') and inf.get('lat')
+    if yoke:
+        # lado de fora (deltoide) = a direção do braço girada para fora: braço caído -> lado de fora; horizontal -> em cima; para cima -> lado da cabeça
+        lat_ = inf['lat']
+        dx_, dy_ = sp[min(3, len(sp) - 1)][0] - sp[0][0], sp[min(3, len(sp) - 1)][1] - sp[0][1]
+        ox_, oy_ = lat_ * dy_, -lat_ * dx_
+        if (A_[0][0] - sp[0][0]) * ox_ + (A_[0][1] - sp[0][1]) * oy_ < 0:
+            A_, B_ = B_, A_
+        J = sp[0]
+        ka = max(0.0, min(1.0, (inf.get('ang', 0.0) - 25.0) / 65.0))     # braço caído: a axila é o próprio lado de dentro da manga
+        pit = (B_[2][0] + (pit[0] - B_[2][0]) * ka, B_[2][1] + (pit[1] - B_[2][1]) * ka + 0.004 * S * (1 - ka))
+        def bez(p0, c, p1, n=8):
+            return [((1 - t) ** 2 * p0[0] + 2 * (1 - t) * t * c[0] + t * t * p1[0], (1 - t) ** 2 * p0[1] + 2 * (1 - t) * t * c[1] + t * t * p1[1]) for t in [i / n for i in range(n + 1)]]
+        # ombro: do pescoço sobe pelo deltoide até o lado de fora da manga (a linha do ombro erguido fica mais alta)
+        c1 = (0.45 * neck[0] + 0.55 * A_[0][0], min(neck[1], A_[0][1]) - 0.010 * S * (0.4 + rr))
+        top = bez(neck, c1, A_[min(2, len(A_) - 1)])
+        # axila: do lado de dentro da manga desce até a lateral do tronco
+        c2 = (0.5 * B_[0][0] + 0.5 * pit[0], 0.5 * B_[0][1] + 0.5 * pit[1] + 0.006 * S)
+        low = bez(B_[min(2, len(B_) - 1)], c2, pit)
+        # fechamento por dentro do tronco (sem linha): cava em curva passando perto da junta
+        cin = (J[0] + 0.35 * (neck[0] + pit[0] - 2 * J[0]) / 2, J[1] + 0.35 * (neck[1] + pit[1] - 2 * J[1]) / 2)
+        back = bez(pit, cin, neck)
+        poly_s = top + A_[3:] + B_[::-1][:-3] + low + back[1:-1]
+        o += sif.group([_reg0(poly_s, ES2.TEAL), _reg0([(x - 0.012 * S, y - 0.004 * S) for x, y in poly_s], ES2.TEAL_DK, blend=13, invert=True, amount=0.7)], desc='manga_v6')
+        o += CV3.wline(top + A_[3:], lw, loop=False)
+        o += CV3.wline(B_[::-1][:-3] + low, lw, loop=False)
+    else:
+        poly_s = CV3.smooth(A_ + B_[::-1], 1)
+        o += sif.group([_reg0(poly_s, ES2.TEAL), _reg0([(x - 0.012 * S, y - 0.004 * S) for x, y in poly_s], ES2.TEAL_DK, blend=13, invert=True, amount=0.7)], desc='manga_v6')
+        o += CV3.wline(A_ + B_[::-1][:1], lw, loop=False) + CV3.wline(B_, lw, loop=False)
     (hx, hy), (tx2, ty2, nx2, ny2) = _at(sp, 0.99)
     hw = sh_half(1.0)
-    # boca da manga: o lado de dentro aparece (meia-lua escura) e a barra ondula
-    mouth = [(hx + nx2 * hw * c - tx2 * 0.010 * S * math.sin(math.pi * (c + 1) / 2), hy + ny2 * hw * c - ty2 * 0.010 * S * math.sin(math.pi * (c + 1) / 2)) for c in [-0.92 + 1.84 * i / 12 for i in range(13)]]
-    o += _reg0(mouth + [(hx + nx2 * hw * 0.92, hy + ny2 * hw * 0.92), (hx - nx2 * hw * 0.92, hy - ny2 * hw * 0.92)][::-1][:0], ES2.TEAL_DK)
+    # boca da manga: barra ondulada fecha o tubo
+    mouth = [(hx + nx2 * hw * c - tx2 * 0.008 * S * math.sin(math.pi * (c + 1) / 2), hy + ny2 * hw * c - ty2 * 0.008 * S * math.sin(math.pi * (c + 1) / 2)) for c in [-1.0 + 2.0 * i / 12 for i in range(13)]]
     o += _out0(mouth, ES2.CC.get('cuff_gold') or ES2.LINE, 0.006 * S)
-    # dobras: axila (puxam do sovaco para o ombro) e cotovelo (lado de dentro), em tom escuro (não preto)
     fold = ES2.TEAL_DK
-    (ax, ay), (tx3, ty3, nx3, ny3) = _at(sp, 0.22)
-    w3 = sh_half(0.22)
-    for j, f in enumerate((0.85, 0.55)):
-        a0 = (ax + nx3 * ins * w3 * f, ay + ny3 * ins * w3 * f)
-        o += _out0([a0, (a0[0] - tx3 * w3 * (0.9 - 0.3 * j) - nx3 * ins * w3 * 0.35, a0[1] - ty3 * w3 * (0.9 - 0.3 * j) - ny3 * ins * w3 * 0.35)], fold, 0.0040 * S)
-    for j, (f0, f1) in enumerate(((0.30, 0.80), (0.48, 0.92))):            # caimento: o tecido pende do ombro e vinca até a barra
-        (p0x, p0y), (ta, tb, na, nb) = _at(sp, f0)
-        (p1x, p1y), (tc, td, nc, nd) = _at(sp, f1)
-        w0, w1 = sh_half(f0), sh_half(f1)
-        o += _out0([(p0x + na * ins * w0 * 0.55, p0y + nb * ins * w0 * 0.55), (p1x - nc * ins * w1 * (0.10 + 0.35 * j), p1y - nd * ins * w1 * (0.10 + 0.35 * j))], fold, 0.0040 * S)
-    up = (pts[0][1] - pts[len(pts) // 2][1]) / (PG.L_ARM[0] or 1)        # braço erguido: o cotovelo acima do ombro
-    if up > 0.15:                                         # o tecido AMASSA na axila: vincos em leque atravessando a manga
-        for j, f in enumerate((0.20, 0.38, 0.56)):
-            (qx, qy), (ta, tb, na, nb) = _at(sp, f)
-            wq = sh_half(f) * min(1.0, up)
-            pa = (qx - na * ins * wq * 0.95, qy - nb * ins * wq * 0.95)
-            pm = (qx - na * ins * wq * 0.10 + ta * wq * 0.35, qy - nb * ins * wq * 0.10 + tb * wq * 0.35)
-            pb = (qx + na * ins * wq * (0.55 - 0.12 * j), qy + nb * ins * wq * (0.55 - 0.12 * j))
-            o += _out0([pa, pm, pb], fold, 0.0042 * S)
+    up = rr
+    if up < 0.15:                                         # braço baixo: o tecido pende do ombro e vinca até a barra
+        for j, (f0, f1) in enumerate(((0.30, 0.80), (0.48, 0.92))):
+            (p0x, p0y), (ta, tb, na, nb) = _at(sp, f0)
+            (p1x, p1y), (tc, td, nc, nd) = _at(sp, f1)
+            w0, w1 = sh_half(f0), sh_half(f1)
+            o += _out0([(p0x + na * ins * w0 * 0.55, p0y + nb * ins * w0 * 0.55), (p1x - nc * ins * w1 * (0.10 + 0.35 * j), p1y - nd * ins * w1 * (0.10 + 0.35 * j))], fold, 0.0040 * S)
+    else:                                                 # braço erguido: o tecido AMASSA na axila (vincos de compressão saindo do sovaco)
+        side_pit = B_ if yoke else (A_ if ins > 0 else B_)
+        for j, f in enumerate((0.10, 0.30, 0.50)):
+            i0 = min(len(sp) - 1, int(f * (len(sp) - 1)))
+            q0 = side_pit[i0]; c0 = sp[i0]
+            q1 = (q0[0] + (c0[0] - q0[0]) * (0.95 - 0.15 * j) * min(1.0, 0.4 + up), q0[1] + (c0[1] - q0[1]) * (0.95 - 0.15 * j) * min(1.0, 0.4 + up))
+            (ta, tb, _, _) = _norm(sp[max(0, i0 - 1)], sp[min(len(sp) - 1, i0 + 1)])
+            q1 = (q1[0] + ta * 0.010 * S, q1[1] + tb * 0.010 * S)
+            o += _out0([q0, ((q0[0] + q1[0]) / 2 - ta * 0.004 * S, (q0[1] + q1[1]) / 2 - tb * 0.004 * S), q1], fold, 0.0042 * S)
     if sf > 0.55:
         s0 = 0.50 / sf
         (cx, cy), (tx4, ty4, nx4, ny4) = _at(sp, min(0.95, s0))
@@ -187,6 +256,8 @@ def outline(pts, color, width_px, loop=False, widths=None, blend=0, amount=1.0, 
         CV3.TORSO['belt'] = list(pts)
         return ''
     o = _ol_prev(pts, color, width_px, loop, widths, blend, amount, desc)
+    if desc == 'colete_contorno':
+        TPOLY['on'] = True
     if desc == 'colete_contorno' and 'belt' in CV3.TORSO and ES2.CURP.get('style') in PROP:
         o += waistband(CV3.torso_def(pts), CV3.TORSO.pop('belt'))
     if desc == 'colete_contorno' and 'b' in CV3.TORSO and ES2.CURP.get('style') in PROP:
