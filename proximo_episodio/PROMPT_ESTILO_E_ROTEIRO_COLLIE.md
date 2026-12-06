@@ -160,22 +160,22 @@ O jornal dá os nomes dos lugares: o chalé de Kerrhead, na fazenda de Capelfoot
 
 **Nota:** curiosidade 7, emoção 9, originalidade 9, gancho 8 = 33/40.
 
-### Narração (≈165 palavras, ~57 s a 2,9 palavras/s)
+### Narração (168 palavras, ~58 s a 2,9 palavras/s)
 
 > Esse menino de dois anos sumiu por TRÊS noites de geada... e quem achou foi um cachorro que DESOBEDECEU.
-> Escócia, mil novecentos e vinte e três. Uma fazenda de ovelhas, no meio dos morros.
-> A mãe foi trabalhar na turfa, levando o menino e a irmã de cinco anos.
+> Escócia, mil novecentos e vinte e três. Uma fazenda de ovelhas.
+> A mãe foi pro campo de turfa com o menino e a irmã.
 > O pequeno cansou de brincar, deitou no capim... e dormiu.
-> Quando foram buscar... ele tinha SUMIDO.
-> Vizinhos e até a polícia procuraram por três dias. Nada.
+> Quando voltaram... ele tinha SUMIDO.
+> Vizinhos e polícia procuraram três dias. Nada.
 > E de noite, o morro congelava.
-> No quarto dia, o seu Robert, pastor da fazenda vizinha, foi buscar umas ovelhas fugidas.
+> No quarto dia, um pastor vizinho, o seu Robert, foi buscar ovelhas fugidas.
 > As ovelhas voltaram. O cachorro... NÃO.
 > Ele assobiou. O collie veio... e foi embora DE NOVO. Pro mesmo lado.
-> O pastor entendeu o recado. E foi atrás.
+> O pastor entendeu. E foi atrás.
 > No meio do junco... o menino. Dormindo.
-> Fraco, com fome, depois de três noites no gelo... mas VIVO.
-> Sabe por que ninguém achou? Ele tinha passado por cima de um muro de pedra de um metro e meio. Ninguém imaginou... e ninguém olhou do outro lado.
+> Fraco, gelado... mas VIVO.
+> Sabe por que ninguém achou? Ele escalou um muro de pedra de um metro e meio. Ninguém imaginou... e ninguém olhou do outro lado.
 > Só o cachorro olhou.
 > Cê acha que cachorro sabe quando alguém tá em perigo? Comenta SIM ou NÃO. Porque esse menino de dois anos...
 
@@ -203,16 +203,16 @@ O vídeo volta para "Esse menino de dois anos sumiu por TRÊS noites..." (loop).
 |---|---|---|---|---|---|---|
 | 1 | 0,0–4,6 | "Esse menino... DESOBEDECEU." | Médio: Elad e o collie sentado. Câmera já entra empurrando (1,6 s) | Elad já gesticula, mostra um gorrinho de lã; encolhe antes do "TRÊS" (antecipação); o collie vira a cara no "DESOBEDECEU" (exagero) | carimbo "3 NOITES" no "TRÊS" | batida no carimbo; latido curto |
 | 2 | 4,6–7,6 | "Escócia, 1923... morros." | Geral do morro com ovelhas (≤1,2 s), depois desce até o chalé | ovelhas pastando (ação secundária), fumaça | rótulo "ESCÓCIA, 1923" no alto | vento, balido |
-| 3 | 7,6–10,8 | "A mãe foi... cinco anos." | Médio no campo de turfa | a mãe corta turfa (arco da pá, peso); a irmã brinca com o menino | — | — |
+| 3 | 7,6–10,8 | "A mãe foi pro campo de turfa... a irmã." | Médio no campo de turfa | a mãe corta turfa (arco da pá, peso); a irmã brinca com o menino | — | — |
 | 4 | 10,8–14,0 | "O pequeno cansou... e dormiu." | **Close do menino** | boceja (antecipação), deita, encolhe e respira devagar (ação secundária) | — | caixinha de música suave |
-| 5 | 14,0–16,2 | "Quando foram buscar... SUMIDO." | Médio: a mãe vira e o capim está vazio | TAKE de olhão da mãe, mão na boca; a irmã aponta | carimbo "SUMIU" | **meme 1** (choque) |
-| 6 | 16,2–19,6 | "Vizinhos e até a polícia... Nada." | Montagem: lanternas e policiais em silhueta procurando, câmera em pan | cada um procura de um jeito (atitude própria) | rótulo "3 DIAS" | apitos ao longe |
+| 5 | 14,0–16,2 | "Quando voltaram... SUMIDO." | Médio: a mãe vira e o capim está vazio | TAKE de olhão da mãe, mão na boca; a irmã aponta | carimbo "SUMIU" | **meme 1** (choque) |
+| 6 | 16,2–19,6 | "Vizinhos e polícia... Nada." | Montagem: lanternas e policiais em silhueta procurando, câmera em pan | cada um procura de um jeito (atitude própria) | rótulo "3 DIAS" | apitos ao longe |
 | 7 | 19,6–21,6 | "E de noite, o morro congelava." | Geral noturno curto e depois close na geada | geada crescendo no capim (timing) | — | música cai, vento frio; **meme 2** (frio/tremendo) |
-| 8 | 21,6–26,0 | "No quarto dia... ovelhas fugidas." | Travelling de lado: o seu Robert e o collie andando | ciclo de andar, o cajado em arco, o collie trotando no dobro do ritmo | rótulo "4º DIA" | passos, balido |
+| 8 | 21,6–26,0 | "No quarto dia, um pastor vizinho... ovelhas fugidas." | Travelling de lado: o seu Robert e o collie andando | ciclo de andar, o cajado em arco, o collie trotando no dobro do ritmo | rótulo "4º DIA" | passos, balido |
 | 9 | 26,0–29,0 | "As ovelhas voltaram. O cachorro... NÃO." | Médio: ovelhas passam; **close do collie** parado, olhando para longe | o collie não se mexe, só as orelhas giram (atuação contida) | carimbo "NÃO" | **meme 3** (recusa/teimosia) |
 | 10 | 29,0–33,4 | "Ele assobiou... Pro mesmo lado." | Médio do seu Robert assobiando; o collie volta correndo e dá meia-volta | dois dedos na boca (gesto-assinatura); squash na virada do collie; olha por cima do ombro | — | assobio, latido |
-| 11 | 33,4–35,6 | "O pastor entendeu o recado. E foi atrás." | Travelling acompanhando os dois correndo morro acima | corrida com squash & stretch; boina voa (follow-through) | — | música sobe |
-| 12 | 35,6–40,6 | "No meio do junco... o menino. Dormindo. Fraco... mas VIVO." | **CLÍMAX EM CLOSE:** o junco abre e mostra o menino inteiro no quadro, encolhido, com geada no gorro | o menino abre os olhos piscando e boceja; o collie lambe a bochecha dele; a mão do seu Robert entra e cobre o menino com o colete | carimbo "VIVO" | música bem suave (piano); **meme 4** (choro bom) |
+| 11 | 33,4–35,6 | "O pastor entendeu. E foi atrás." | Travelling acompanhando os dois correndo morro acima | corrida com squash & stretch; boina voa (follow-through) | — | música sobe |
+| 12 | 35,6–40,6 | "No meio do junco... o menino. Dormindo. Fraco, gelado... mas VIVO." | **CLÍMAX EM CLOSE:** o junco abre e mostra o menino inteiro no quadro, encolhido, com geada no gorro | o menino abre os olhos piscando e boceja; o collie lambe a bochecha dele; a mão do seu Robert entra e cobre o menino com o colete | carimbo "VIVO" | música bem suave (piano); **meme 4** (choro bom) |
 | 13 | 40,6–47,6 | "Sabe por que... do outro lado." | Médio do muro de pedra com régua "1,5 m"; o menino ao lado, pequenininho (escala) | os vizinhos, de lanterna, passam do lado de cá sem olhar por cima (encenação) | rótulo "MURO: 1,5 m"; carimbo "NINGUÉM OLHOU" | **meme 5** (confusão) |
 | 14 | 47,6–49,0 | "Só o cachorro olhou." | **Close do collie** em cima do muro, olhando para a câmera | pausa de 0,5 s com respiração e depois pisca (timing) | — | silêncio curto |
 | 15 | 49,0–57,5 | "Cê acha... Porque esse menino de dois anos..." | Elad e o collie no mesmo lugar do gancho; no fim, a câmera volta para o enquadramento do quadro 1 | Elad pergunta e aponta o collie; mão no queixo; o collie inclina a cabeça | carimbos "SIM" e "NÃO"; "3 NOITES..." | **meme 6** (pensativo) |
