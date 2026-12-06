@@ -365,12 +365,14 @@ ABERTA = ('A', 'E', 'D', 'C', 'BIG', 'O')
 
 
 def face_v6c(head_c, hth, htilt, P, bo):
+    if P.get('style') == 'elad' and P.get('teeth'):              # sorriso com dentes: a boca nova desenha os dentes (os do kit sobravam soltos)
+        P = dict(P, teeth=None, mouth=P.get('mouth') or 'A', _ri=True)
     out = face_v6b(head_c, hth, htilt, P, bo)
     if P.get('style') != 'elad':
         return out
     R = PG.R
     m = P.get('mouth')
-    talk = m in ABERTA or P.get('teeth') or P.get('expr') == 'shock'
+    talk = m in ABERTA or P.get('teeth') or P.get('_ri') or P.get('expr') == 'shock'
     R = ES2.R_()
     for side in (-1, 1):                                          # bochecha rosada grande (referência)
         (bx, by), v = PG.hpt(head_c, hth, side * 0.66, -0.46, htilt)
