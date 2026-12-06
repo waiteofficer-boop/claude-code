@@ -61,7 +61,7 @@ Trabalhe em rodadas curtas. Mude 1 a 3 coisas, renderize o rosto e o corpo **lad
 ### 5. Pele, traço e acabamento
 - **Pele:** #f9ceb1, com sombra suave um tom mais escuro. Bochecha #f59889. Nariz #f59981.
 - **Contorno:** quase preto (#1c1412), **fino e firme**, ~0,78× a espessura padrão do kit. O cabelo leva contorno marrom-escuro.
-- **Recorte de papel** (no motor, `PGN.RECORTE = True`): borda creme (#f8f1de) de ~7 px em volta de toda a figura e sombra marrom suave deslocada (9, 12) px a ~28%.
+- **Sem linha em volta (pedido do Waite):** nada de borda creme ou stroke contornando a figura. Só a sombra marrom suave deslocada atrás do personagem (no motor, `PGN.RECORTE = True`, que agora só faz a sombra).
 - **Cores:** com leve variação de papel, sem brilho de plástico e sem gradiente forte.
 
 ### 6. Ordem das camadas do rosto (de trás para a frente)
@@ -122,7 +122,6 @@ Para gerar essas imagens, é preciso a autorização do Waite, porque gastam cr�
 | Bermuda | #74704d |
 | Botas | #6e482d |
 | Contorno | ≈ #1c1412 |
-| Borda de papel | ≈ #f8f1de |
 
 Cores aproximadas: a referência tem textura, então cada amostra é a mediana de um quadradinho de 7×7 px.
 
@@ -130,4 +129,4 @@ Cores aproximadas: a referência tem textura, então cada amostra é a mediana d
 - `elad_v6.py`: o redesenho (importar depois de `plano_gen`; só os episódios novos usam).
 - `_rosto_v6.py`: comparação do rosto com a referência.
 - `folha_elad_v6.py`: folha de modelo.
-- `plano_gen.py`: motor, com `RECORTE` (borda de papel) desligado por padrão.
+- `plano_gen.py`: motor, com `RECORTE` (sombra suave atrás dos personagens, sem borda) desligado por padrão.

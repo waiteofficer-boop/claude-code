@@ -26,15 +26,16 @@ PAP = None
 RECORTE = False                       # visual "figurinha de papel" (referência oficial do Elad): borda creme + sombra suave nos personagens
 
 
-def recorte(ch, borda=7, cor=(248, 241, 222), sombra=(9, 12), alpha_sombra=0.28):
+def recorte(ch, borda=0, cor=(248, 241, 222), sombra=(9, 12), alpha_sombra=0.28):
     """Personagens como recorte de papel: borda creme fininha em volta da silhueta e sombra suave deslocada (como na referência)."""
     from PIL import ImageFilter
     a = ch.split()[3]
-    b = a.filter(ImageFilter.MaxFilter(2 * borda + 1))
+    b = a.filter(ImageFilter.MaxFilter(2 * borda + 1)) if borda else a   # Waite: sem a linha creme em volta (só a sombra)
     sh = b.filter(ImageFilter.GaussianBlur(6)).point(lambda v: int(v * alpha_sombra))
     out = Image.new('RGBA', ch.size, (0, 0, 0, 0))
     out.paste(Image.new('RGBA', ch.size, (40, 28, 20, 255)), sombra, sh)
-    out.paste(Image.new('RGBA', ch.size, cor + (255,)), (0, 0), b)
+    if borda:
+        out.paste(Image.new('RGBA', ch.size, cor + (255,)), (0, 0), b)
     out.alpha_composite(ch)
     return out
 PAGE = 'porco_cen.html'                # cenário 3D (troca por episódio)
