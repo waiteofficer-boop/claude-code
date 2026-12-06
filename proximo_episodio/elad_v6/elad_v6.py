@@ -22,32 +22,33 @@ S = PG.S
 CC, CURP = ES2.CC, ES2.CURP
 _rx, _ox, _reg0, _out0, ell = ES2._rx, ES2._ox, ES2._reg0, ES2._out0, ES2.ell
 LINE = ES2.LINE
+HAIR_LINE = '#3a2312'                                             # contorno do cabelo: marrom escuro (não preto), como na referência
 
 # ---------------------------------------------------------------- proporção e rosto
 E = ES2.CAST['elad']
 E['body'] = dict(R=0.165, TH=0.185, LA=0.125, LL=0.150, AW=0.031, LW=0.047)
 E['hand_k'] = 0.165 / 0.108 * 1.17 * 0.80
 E['neck'] = 0.40
-E['head'] = dict(sx=1.04, sy_top=1.00, sy_bot=1.06)
-E.update(lens_u=0.50, lens_r=(0.50, 0.48), eye_vy=-0.02, brow_vy=0.50, brow_w=1.25,
-         nose=(0.27, 0.24), nose_col='#ef8a84', nose_vy=-0.36,
-         stache_vy=-0.46, mouth_vy=-0.84, teeth_vy=-0.88, ear_r=(0.26, 0.34), ear_y=0.06, belt=None, pose=dict(pupil=1.45))
+E['head'] = dict(sx=1.10, sy_top=0.96, sy_bot=1.30)
+E.update(lens_u=0.50, lens_r=(0.45, 0.44), eye_vy=0.02, brow_vy=0.55, brow_w=1.45, brow_u=0.48,
+         nose=(0.25, 0.22), nose_col='#f08e86', nose_vy=-0.34,
+         stache_vy=-0.56, mouth_vy=-0.90, teeth_vy=-0.90, ear_r=(0.30, 0.36), ear_y=0.16, belt=None, pose=dict(pupil=1.45))
 ES.STYLE['elad'].update(W=1.02)
 ES.STYLE['elad']['c'].update(vest='#b9ae7c', vest_sh='#988c5e', btn='#c9a24a')
 ES.STYLE['elad']['shorts'] = '#76803f'
 E.update(hair='#7a4a26', hair_dk='#553218', hair_lt='#9c6a3e', stache='#7a4a26')
 
 # ---------------------------------------------------------------- cabelo espetado
-CB.SPEC['elad'] = dict(hl=0.42, temple=-0.04, nape=-0.40, vol=1.22, part=0.10, whorl=(2.95, 0.62), skew=0.6,
-                       front=[lk for lk in (CB.lk(-0.95, 0.20, 0.26), CB.lk(-0.62, 0.34, 0.30), CB.lk(-0.28, 0.40, 0.28), CB.lk(0.05, 0.30, 0.26),
-                                            CB.lk(0.36, 0.44, 0.30), CB.lk(0.68, 0.30, 0.28), CB.lk(0.98, 0.22, 0.26))],
+CB.SPEC['elad'] = dict(hl=0.86, temple=0.18, nape=-0.40, vol=1.16, part=0.10, whorl=(2.95, 0.62), skew=0.6,
+                       front=[CB.lk(-1.05, 0.22, 0.26), CB.lk(-0.62, 0.12, 0.22), CB.lk(-0.22, 0.16, 0.20), CB.lk(0.20, 0.10, 0.20),
+                              CB.lk(0.60, 0.14, 0.22), CB.lk(1.05, 0.24, 0.26)],          # franja curta: a testa aparece (referência)
                        back=[CB.lk(1.75, 0.16, 0.30), CB.lk(2.22, 0.24, 0.34), CB.lk(2.62, 0.18, 0.30), CB.lk(3.05, 0.28, 0.36),
                              CB.lk(-2.70, 0.20, 0.34), CB.lk(-2.28, 0.26, 0.34), CB.lk(-1.80, 0.14, 0.30)])
 
 # pontas que saem da silhueta (ângulo na tela a partir do centro da cabeça, comprimento, largura), em unidades do raio
-SPIKES = [(-168, 0.20, 0.17), (-152, 0.34, 0.20), (-131, 0.26, 0.16), (-117, 0.42, 0.22), (-97, 0.30, 0.17), (-84, 0.46, 0.21),
-          (-66, 0.28, 0.17), (-50, 0.38, 0.20), (-30, 0.22, 0.17), (-14, 0.16, 0.14)]                # tufos irregulares (ângulo, comprimento, largura)
-LOOSE = []                                                                                         # sem fios soltos (pareciam antenas)
+SPIKES = [(-172, 0.24, 0.16), (-155, 0.36, 0.19), (-137, 0.30, 0.16), (-121, 0.46, 0.20), (-104, 0.34, 0.17), (-88, 0.50, 0.20),
+          (-71, 0.34, 0.17), (-55, 0.44, 0.19), (-38, 0.28, 0.16), (-20, 0.22, 0.15)]               # tufos irregulares, largos, em chama
+LOOSE = []
 
 
 def _spikes(head_c, hth, htilt, bo, P):
@@ -63,29 +64,39 @@ def _spikes(head_c, hth, htilt, bo, P):
     rv = R * 0.96 * vol                                          # raio dos vales (silhueta da massa)
     outer = []
     angs = [s_[0] for s_ in SPIKES]
-    for i, (ang, ln, w) in enumerate(SPIKES):
+    P_ = lambda r, t: (cx + r * math.cos(t), cy + r * math.sin(t))
+    for i, (ang, ln, w) in enumerate(SPIKES):                      # tufo em vírgula: os dois lados curvos para o mesmo lado (mecha penteada pelo vento)
         a0 = math.radians(ang - (angs[i] - angs[i - 1]) / 2 if i else ang - 9)
         a1 = math.radians(ang + ((angs[i + 1] - ang) / 2 if i + 1 < len(angs) else 9))
-        bend = (0.22, -0.18, 0.30, -0.10, 0.16, -0.26, 0.12, -0.22, 0.20, -0.14)[i % 10] + lag * 0.5
-        am = math.radians(ang)
+        bend = (0.26, -0.20, 0.32, -0.12, 0.20, -0.30, 0.14, -0.24, 0.22, -0.16)[i % 10] + lag * 0.5
         rt = rv + ln * R * k
+        tip = P_(rt, math.radians(ang) + bend)
         if i == 0:
-            outer.append((cx + rv * math.cos(a0), cy + rv * math.sin(a0)))
-        outer.append((cx + (rv + 0.45 * ln * R * k) * math.cos(am - 0.4 * (a1 - a0) + 0.5 * bend * 0.4), cy + (rv + 0.45 * ln * R * k) * math.sin(am - 0.4 * (a1 - a0) + 0.5 * bend * 0.4)))
-        outer.append((cx + rt * math.cos(am + bend), cy + rt * math.sin(am + bend)))                       # ponta
-        outer.append((cx + (rv + 0.30 * ln * R * k) * math.cos(am + 0.35 * (a1 - a0)), cy + (rv + 0.30 * ln * R * k) * math.sin(am + 0.35 * (a1 - a0))))
-        outer.append((cx + rv * math.cos(a1), cy + rv * math.sin(a1)))                                     # vale
-    ri = R * 0.78
+            outer.append(P_(rv, a0))
+        for j in range(1, 6):                                       # lado 1: sobe curvando
+            t = j / 6
+            r_ = rv + (rt - rv) * (t ** 0.8)
+            aa = a0 + (math.radians(ang) + bend - a0) * (t ** 1.6)
+            outer.append(P_(r_, aa))
+        outer.append(tip)
+        for j in range(1, 6):                                       # lado 2: desce com barriga
+            t = j / 6
+            r_ = rt - (rt - rv) * (t ** 1.3)
+            aa = math.radians(ang) + bend + (a1 - math.radians(ang) - bend) * (t ** 0.6)
+            outer.append(P_(r_, aa))
+        outer.append(P_(rv, a1))
+    ri = R * 0.93
     inner = [(cx + ri * math.cos(t), cy + ri * math.sin(t)) for t in [math.radians(SPIKES[-1][0] + 9 - (SPIKES[-1][0] - SPIKES[0][0] + 18) * j / 20) for j in range(21)]]
     poly = [PG.rot_about(q, head_c, htilt) for q in outer + inner]
     edge = [PG.rot_about(q, head_c, htilt) for q in outer]
     poly = bo.wob(poly, 0.5, True)
-    out = [_rx(poly, ES2.HAIR, desc='coroa_cabelo'), _ox(bo.wob(edge, 0.5), LINE, 0.010 * S)]
+    out = [_rx(poly, ES2.HAIR, desc='coroa_cabelo'), _ox(bo.wob(edge, 0.5), HAIR_LINE, 0.008 * S)]
     for i, (ang, ln, w) in enumerate(SPIKES):                    # fenda escura no meio de cada tufo
         am = math.radians(ang); bend = (0.22, -0.18, 0.30, -0.10, 0.16, -0.26, 0.12, -0.22, 0.20, -0.14)[i % 10]
-        q = [PG.rot_about((cx + (rv - 0.12 * R) * math.cos(am), cy + (rv - 0.12 * R) * math.sin(am)), head_c, htilt),
-             PG.rot_about((cx + (rv + 0.25 * ln * R * k) * math.cos(am + 0.3 * bend), cy + (rv + 0.25 * ln * R * k) * math.sin(am + 0.3 * bend)), head_c, htilt)]
-        out.append(_ox(q, ES2.HAIR_DK, 0.006 * S, widths=[0.3, 1.0]))
+        q = [PG.rot_about((cx + (rv - 0.10 * R) * math.cos(am - 0.05), cy + (rv - 0.10 * R) * math.sin(am - 0.05)), head_c, htilt),
+             PG.rot_about((cx + (rv + 0.30 * ln * R * k) * math.cos(am + 0.45 * bend), cy + (rv + 0.30 * ln * R * k) * math.sin(am + 0.45 * bend)), head_c, htilt),
+             PG.rot_about((cx + (rv + 0.55 * ln * R * k) * math.cos(am + 0.80 * bend), cy + (rv + 0.55 * ln * R * k) * math.sin(am + 0.80 * bend)), head_c, htilt)]
+        out.append(_ox(q, ES2.HAIR_DK, 0.004 * S, widths=[0.2, 1.0, 0.3]))          # risco de mecha (curvo, fino, dentro do tufo)
     for ang, ln, w, cv in LOOSE:
         a = math.radians(ang)
         pts = []
@@ -94,7 +105,7 @@ def _spikes(head_c, hth, htilt, bo, P):
             ra = rv + 0.1 * R + ln * R * t * k
             aa = a + math.radians(cv) * t * t
             pts.append(PG.rot_about((cx + ra * math.cos(aa), cy + ra * math.sin(aa)), head_c, htilt))
-        out.append(_ox(bo.wob(pts, 0.4), LINE, 0.006 * S, widths=[1.0, 0.9, 0.7, 0.5, 0.25]))
+        out.append(_ox(bo.wob(pts, 0.4), HAIR_LINE, 0.006 * S, widths=[1.0, 0.9, 0.7, 0.5, 0.25]))
     return out
 
 
@@ -191,15 +202,15 @@ def stache_v6(kind, sx, sy, sv, head_c, hth, htilt, bo, shock):
     R = PG.R
     w = R * max(0.45, sv)
     lift = 0.06 * R if shock else 0.0
-    prof = [(0, -0.15), (0.28, -0.20), (0.55, -0.17), (0.80, -0.08), (0.95, 0.06), (0.90, 0.18), (0.72, 0.15), (0.50, 0.19), (0.26, 0.15), (0.0, 0.11)]
+    prof = [(0, -0.05), (0.22, -0.10), (0.48, -0.10), (0.74, -0.05), (1.00, 0.02), (0.96, 0.08), (0.74, 0.05), (0.50, 0.08), (0.26, 0.05), (0.0, 0.04)]
     st = []
     for sgn in (1, -1):
-        pts = [PG.rot_about((sx + sgn * w * 0.66 * u, sy + v * R - lift * min(1, u)), head_c, htilt) for u, v in prof]
+        pts = [PG.rot_about((sx + sgn * w * 0.80 * u, sy + v * R - lift * min(1, u)), head_c, htilt) for u, v in prof]
         st += pts if sgn > 0 else pts[::-1]
     st = bo.wob(st, 0.7, True)
     out = [_rx(st, ES2.STACHE, desc='bigode'), _ox(st, LINE, 0.030 * R, loop=True)]
     for u in (-0.62, -0.38, -0.14, 0.14, 0.38, 0.62):             # fios do bigode (textura de escova)
-        q = [PG.rot_about((sx + u * w * 0.66, sy - 0.10 * R), head_c, htilt), PG.rot_about((sx + u * w * 0.70, sy + 0.08 * R), head_c, htilt)]
+        q = [PG.rot_about((sx + u * w * 0.72, sy - 0.06 * R), head_c, htilt), PG.rot_about((sx + u * w * 0.76, sy + 0.06 * R), head_c, htilt)]
         out.append(_ox(bo.wob(q, 0.3), ES2.HAIR_DK, 0.012 * R))
     return out
 
@@ -261,3 +272,134 @@ def shoe_shape_v6(sole, roll, face_sx, prof):
 
 
 PG._shoe_local, PG.shoe_shape = _shoe_local_v6, shoe_shape_v6
+
+
+# ---------------------------------------------------------------- lente transparente: pele atrás do vidro, olho branco oval dentro
+import re as _re
+_face_v6a = PG.face_layers
+SKIN_GLASS = (0.99, 0.86, 0.76, 1.0)
+
+
+def _col(c):
+    return '<color><r>%.6f</r><g>%.6f</g><b>%.6f</b><a>%.6f</a></color>' % c
+
+
+def face_v6b(head_c, hth, htilt, P, bo):
+    out = _face_v6a(head_c, hth, htilt, P, bo)
+    if P.get('style') != 'elad':
+        return out
+    res = []
+    skip = 0
+    for L in out:
+        if skip and 'type="outline"' in L:
+            skip -= 1
+            continue
+        if 'desc="aro' in L:
+            res.append(L); skip = 2
+            continue
+        if '<r>0.350000</r><g>0.330000</g><b>0.360000</b>' in L:   # contorno cinza do olho do kit
+            continue
+        if 'desc="olho_branco"' in L:
+            m = _re.findall(r'<point><vector><x>([-\d.]+)</x><y>([-\d.]+)</y></vector>', L)
+            L2 = _re.sub(r'<color>.*?</color>', _col(SKIN_GLASS), L, count=1)
+            res.append(L2)
+            if m:
+                xs = [float(a) * 60 + 540 for a, _ in m]; ys = [960 - float(b) * 60 for _, b in m]
+                cx_, cy_ = (max(xs) + min(xs)) / 2, (max(ys) + min(ys)) / 2
+                rx_, ry_ = (max(xs) - min(xs)) / 2, (max(ys) - min(ys)) / 2
+                e = bo.wob(ell(cx_, cy_ + 0.03 * ry_, rx_ * 0.84, ry_ * 0.88, 30), 0.3, True)
+                res += [_rx(e, '#fdfbf5'), _ox(e, (0.42, 0.30, 0.24, 0.9), 0.008 * S, loop=True)]
+            continue
+        res.append(L)
+    return res
+
+
+PG.face_layers = face_v6b
+E['pose'] = dict(pupil=2.10)
+
+# ---------------------------------------------------------------- traço mais fino (a referência tem linha fina e firme)
+_draw_v6 = PG.draw
+TRACO = 0.78
+
+
+def draw_v6(P, seed):
+    lay, lim = _draw_v6(P, seed)
+    if P.get('style') != 'elad':
+        return lay, lim
+    f = lambda m: m.group(1) + '%.5f' % (float(m.group(2)) * TRACO)
+    lay = [_re.sub(r'(<layer type="outline"[^>]*>.*?name="width"><real value=")([-\d.]+)', f, L, flags=_re.S) if 'type="outline"' in L else L for L in lay]
+    return lay, lim
+
+
+PG.draw = draw_v6
+
+# ---------------------------------------------------------------- bermuda cargo até o joelho, com bolso lateral
+import corpo_v3 as CV3
+_shorts_prev = CV3.shorts_layers
+
+
+def shorts_v6(pts, color):
+    if CURP.get('style') != 'elad':
+        return _shorts_prev(pts, color)
+    cut0 = ES2._cut
+    ES2._cut = lambda p, f: cut0(p, 0.92 if abs(f - 0.60) < 1e-6 else f)
+    try:
+        o = _shorts_prev(pts, color)
+    finally:
+        ES2._cut = cut0
+    sp = cut0(pts, 0.62)
+    c = sp[-1]
+    w2, h2 = 0.030 * S, 0.034 * S
+    rect = [(c[0] - w2, c[1] - h2), (c[0] + w2, c[1] - h2), (c[0] + w2 * 0.92, c[1] + h2), (c[0] - w2 * 0.92, c[1] + h2)]
+    flap = [(c[0] - w2 * 1.08, c[1] - h2 * 1.05), (c[0] + w2 * 1.08, c[1] - h2 * 1.05), (c[0] + w2, c[1] - h2 * 0.35), (c[0] - w2, c[1] - h2 * 0.35)]
+    o += _reg0(rect, '#6c7638') + _out0(rect, LINE, 0.0045 * S, loop=True) + _reg0(flap, '#838d48') + _out0(flap, LINE, 0.0045 * S, loop=True)
+    o += _reg0(ell(c[0], c[1] - h2 * 0.65, 0.005 * S, 0.005 * S, 10), '#3e3a22')
+    return o
+
+
+CV3.shorts_layers = shorts_v6
+
+
+# ---------------------------------------------------------------- boca grande falando (em D, embaixo do bigode) + rubor maior
+ABERTA = ('A', 'E', 'D', 'C', 'BIG', 'O')
+
+
+def face_v6c(head_c, hth, htilt, P, bo):
+    out = face_v6b(head_c, hth, htilt, P, bo)
+    if P.get('style') != 'elad':
+        return out
+    R = PG.R
+    m = P.get('mouth')
+    talk = m in ABERTA or P.get('teeth') or P.get('expr') == 'shock'
+    R = ES2.R_()
+    for side in (-1, 1):                                          # bochecha rosada grande (referência)
+        (bx, by), v = PG.hpt(head_c, hth, side * 0.66, -0.46, htilt)
+        if v > 0.2:
+            out.insert(min(6, len(out)), _rx(ell(bx, by, 0.24 * R * v, 0.15 * R, 20), (0.97, 0.48, 0.50, 0.40), feather=10))
+    if not talk:
+        return out
+    R = ES2.R_()
+    def _c(h):
+        h = h.lstrip('#'); return '<r>%.6f</r><g>%.6f</g><b>%.6f</b>' % tuple(int(h[i:i + 2], 16) / 255 for i in (0, 2, 4))
+    TIRA = (_c('f2768a'), _c('fbf8f2'), _c('7a1c24'))               # língua, dentes e boca do kit: saem (a boca nova entra no lugar)
+    out = [L for L in out if not ('desc="boca_aberta"' in L or 'desc="boca"' in L or any(t in L for t in TIRA))]
+    (mx, my), mv = PG.hpt(head_c, hth, 0.02, CC.get('stache_vy', -0.54), htilt)
+    if mv < 0.2:
+        return out
+    sq = min(1.0, max(0.55, mv * 1.3))
+    hw = (0.30 if m == 'O' else 0.56) * R * sq
+    hh = (0.42 if m in ('O', 'BIG') or P.get('expr') == 'shock' else 0.36) * R + 0.08 * R * P.get('jaw', 0.0)
+    top = my + 0.05 * R
+    pts = [(mx - hw, top), (mx + hw, top)] + [(mx + hw * math.cos(t), top + hh * math.sin(t)) for t in [math.pi * i / 16 for i in range(17)]]
+    if m == 'O':
+        pts = ell(mx, top + hh * 0.5, hw, hh * 0.55, 24)
+    pts = [PG.rot_about(q, head_c, htilt) for q in pts]
+    pts = bo.wob(pts, 0.4, True)
+    tg = [PG.rot_about(q, head_c, htilt) for q in ell(mx + 0.04 * R, top + hh * 0.74, hw * 0.55, hh * 0.30, 18)]
+    teeth = [PG.rot_about(q, head_c, htilt) for q in [(mx - hw * 0.70, top), (mx + hw * 0.70, top), (mx + hw * 0.62, top + 0.07 * R), (mx - hw * 0.62, top + 0.07 * R)]]
+    boca = [_rx(pts, '#6e1a22', desc='boca_v6'), _rx(tg, '#f07a8a'), _rx(teeth, '#fbf8f2'), _ox(pts, LINE, 0.022 * R, loop=True)]
+    i = next((j for j, L in enumerate(out) if 'desc="bigode"' in L), len(out))
+    return out[:i] + boca + out[i:]
+
+
+PG.face_layers = face_v6c
