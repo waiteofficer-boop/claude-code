@@ -22,9 +22,9 @@ Você é o diretor de animação do canal **Mr. Elad Oz**: Shorts de curiosidade
 - O fim emenda no começo (**loop**). A última frase puxa a primeira. O último quadro repete a pose e o enquadramento do primeiro: semelhança ≥ 0,9 (MEDIR).
 
 ### 2. Visual: "papel recortado com tinta"
-- **Personagens:** cartum 2D plano, cores chapadas, **contorno de tinta grosso e escuro** (quase preto-marrom, #1c1514).
-  - Uma sombra simples por área de cor (meio-tom mais escuro), sem gradiente.
-  - Cabeça grande: o raio da cabeça é cerca de 10–13% da altura do corpo. Corpo esguio, pernas finas, pés grandes.
+- **Personagens:** cartum 2D de **papel recortado**, com contorno escuro firme (quase preto-marrom, #1c1514) e uma **borda creme fininha em volta da figura**, como figurinha recortada.
+  - Cores com textura de papel/feltro e uma sombra simples por área (meio-tom mais escuro), sem gradiente de plástico. Cada recorte projeta uma sombra suave no que está atrás.
+  - **Proporção cabeçuda e baixinha** (ver a referência do Elad): cabeça grande, perto de 35–40% da altura, tronco curto, pernas curtas e pés/botas grandes.
 - **Olhos:** círculos brancos grandes, pupila escura, sobrancelha grossa e expressiva. Bochecha rosada. Nariz redondo, rosado-alaranjado.
 - **Expressões do kit:**
   - neutro, feliz (olho em arco ∩), triste, bravo (sobrancelha em V, rosto avermelhado);
@@ -35,10 +35,22 @@ Você é o diretor de animação do canal **Mr. Elad Oz**: Shorts de curiosidade
   - Tudo com o mesmo contorno de tinta dos personagens.
 - **Textura de papel** em cima do quadro inteiro, em modo multiplicar (grão leve e manchas suaves). Nada de brilho digital nem de gradiente "3D de plástico".
 - **Luz** chapada. Uma sombra elíptica suave no chão, embaixo de cada personagem e bicho (preto a ~22%).
-- **Narrador Elad:**
-  - óculos redondos enormes com olhos grandes, bigode castanho, cabelo castanho bagunçado com topete;
-  - camisa verde-água, lenço vermelho no pescoço, colete cáqui de bolsos, bermuda verde-oliva, sapato marrom;
-  - aparece no gancho e no fim (CTA), ao lado do protagonista.
+- **Narrador Elad — REFERÊNCIA OFICIAL: `referencias/elad_referencia_oficial.jpg`. O Elad tem que ficar igual a essa imagem.**
+  - **Proporção baixinha e cabeçuda:** cabeça enorme, cerca de 40% da altura total (pouco mais de 2 cabeças de altura). Tronco curto, pernas curtinhas e grossas, botas grandes. Nada de corpo esguio.
+  - **Cabelo:** castanho, espetado e desgrenhado para todos os lados, com mechas soltas e pontudas, volumoso no alto e caindo sobre a testa.
+  - **Óculos:** redondos, ENORMES, de aro preto grosso, cobrindo quase metade do rosto. Atrás deles, olhos brancos grandes com pupila preta pequena e brilho.
+  - **Nariz:** bolota grande, redonda, rosa-avermelhada, no meio do rosto, por cima do bigode.
+  - **Bigode:** castanho, grosso e cheio (tipo escova), largo de lado a lado.
+  - **Boca:** aberta num sorriso falante, com língua visível. Bochechas rosadas e orelhas grandes e redondas à mostra.
+  - **Roupa:**
+    - camiseta verde-água de manga curta;
+    - lenço vermelho amarrado no pescoço, com nó e pontas na frente;
+    - colete de safári cáqui/oliva com bolsos de lapela e botão;
+    - bermuda cargo verde-oliva com bolsos laterais;
+    - botas marrons grandes, de bico redondo.
+  - **Atitude:** animado e curioso. Gesto-assinatura: aponta para cima com o indicador enquanto conta a história, e segura o objeto da história na outra mão (no collie: o gorrinho de lã amarelo).
+  - **Traço:** igual ao da referência. Contorno escuro fino e firme, recorte de papel com uma **borda creme fininha em volta** (como figurinha recortada), cores com textura de papel/feltro e uma sombra suave por baixo do recorte.
+  - Aparece no gancho e no fim (CTA), ao lado do protagonista.
 - **Bichos:** mesmo traço. Exemplo: cachorro branco com manchas caramelo, cabeça redonda, orelha caída marrom, língua rosa.
   - Bicho velho = focinho e sobrancelha grisalhos, corpo mais baixo, passo lento.
 - **Época:** roupa e cenário da época da história (uniforme, avental, quepe, vestido longo), sempre simplificados no traço do canal.
@@ -142,9 +154,13 @@ Você é o diretor de animação do canal **Mr. Elad Oz**: Shorts de curiosidade
 
 ## PARTE 2 — PROMPT CURTO PARA GERADOR DE IMAGEM
 
-> Vertical 9:16 cartoon frame, flat 2D characters with thick dark brown-black ink outlines and flat colors with one simple shade, big round heads, huge white round eyes with dark pupils, rosy cheeks, round pink-orange noses, slim bodies with big feet. Set built like a paper diorama: textured cardboard cut-outs standing in real 3D depth (red-orange brick walls, dark green doors, cream plaster, light stone steps, grey sidewalk slabs), same ink outline as the characters. Whole frame with subtle paper grain texture (multiply). Flat lighting, soft elliptical floor shadows. Playful, warm, storybook-documentary mood. No gradients, no glossy 3D, no photorealism. Keep the bottom 22% of the frame free for captions; main character fully visible above it, face in the top third, 5% margin from the edges.
+> Vertical 9:16 cartoon frame in a layered paper cut-out style: characters look like cut paper stickers with a thin dark outline and a thin cream paper border, paper/felt textured colors with one simple shade, soft drop shadows behind each cut-out. Short, big-headed characters (head about 35–40% of their height, stubby legs, big shoes), huge white round eyes with small dark pupils, rosy cheeks, big round pinkish noses. Set built like a paper diorama: textured cardboard cut-outs standing in real 3D depth (bricks as individual cut paper pieces in red-orange, dark green doors, cream plaster, light stone steps, grey sidewalk slabs, rolling green paper hills in layers), same outline as the characters. The scene fills the whole frame down to the bottom edge. Whole frame with subtle paper grain texture (multiply). Flat lighting, soft elliptical floor shadows. Playful, warm, storybook-documentary mood. No gradients, no glossy 3D, no photorealism. Keep the bottom 22% of the frame free for captions; main character fully visible above it, face in the top third, 5% margin from the edges.
 
-Descrição fixa do narrador, para usar junto: *"Elad: cartoon man with enormous round glasses and big eyes, brown moustache, messy brown hair with a tuft, teal shirt, red neckerchief, khaki pocket vest, olive-green shorts, brown shoes."*
+Descrição fixa do narrador, para usar junto (e mandar `referencias/elad_referencia_oficial.jpg` como imagem de referência sempre que a ferramenta aceitar):
+
+> *"Elad: short, big-headed cartoon man (head about 40% of his height, a bit over 2 heads tall), stubby legs and big round-toed brown boots. Wild spiky messy brown hair with loose pointy strands. ENORMOUS round glasses with thick black rims covering half the face, big white eyes with small black pupils. Big round bulbous pinkish-red nose, thick bushy brown moustache, open talking smile, rosy cheeks, big round ears. Short-sleeved teal t-shirt, red neckerchief knotted at the front, khaki-olive safari vest with buttoned flap pockets, olive-green cargo shorts with side pockets. Cheerful and curious, pointing up with his index finger. Paper cut-out sticker look: thin dark outline, thin cream paper border around the figure, paper/felt texture, soft drop shadow."*
+
+**Para o fundo:** o cenário enche o quadro inteiro, até embaixo. O chão continua por baixo da legenda; não deixar a faixa de baixo como papel em branco. A referência termina num cartão creme vazio, e isso não é para copiar.
 
 ---
 
