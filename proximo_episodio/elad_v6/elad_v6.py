@@ -36,19 +36,21 @@ E.update(lens_u=0.50, lens_r=(0.45, 0.44), eye_vy=0.02, brow_vy=0.55, brow_w=1.4
 ES.STYLE['elad'].update(W=1.02)
 ES.STYLE['elad']['c'].update(vest='#b9ae7c', vest_sh='#988c5e', btn='#c9a24a')
 ES.STYLE['elad']['shorts'] = '#76803f'
-E.update(hair='#7a4a26', hair_dk='#553218', hair_lt='#9c6a3e', stache='#7a4a26')
+E.update(hair='#6e4a2e', hair_dk='#3e2615', hair_lt='#94704c', stache='#704120')
 
 # ---------------------------------------------------------------- cabelo espetado
-CB.SPEC['elad'] = dict(hl=0.86, temple=0.18, nape=-0.40, vol=1.16, part=0.10, whorl=(2.95, 0.62), skew=0.6,
+CB.SPEC['elad'] = dict(hl=0.86, temple=0.05, nape=-0.40, vol=1.08, part=0.10, whorl=(2.95, 0.62), skew=0.6,
                        front=[CB.lk(-1.05, 0.22, 0.26), CB.lk(-0.62, 0.12, 0.22), CB.lk(-0.22, 0.16, 0.20), CB.lk(0.20, 0.10, 0.20),
                               CB.lk(0.60, 0.14, 0.22), CB.lk(1.05, 0.24, 0.26)],          # franja curta: a testa aparece (referência)
                        back=[CB.lk(1.75, 0.16, 0.30), CB.lk(2.22, 0.24, 0.34), CB.lk(2.62, 0.18, 0.30), CB.lk(3.05, 0.28, 0.36),
                              CB.lk(-2.70, 0.20, 0.34), CB.lk(-2.28, 0.26, 0.34), CB.lk(-1.80, 0.14, 0.30)])
 
 # pontas que saem da silhueta (ângulo na tela a partir do centro da cabeça, comprimento, largura), em unidades do raio
-SPIKES = [(-172, 0.24, 0.16), (-155, 0.36, 0.19), (-137, 0.30, 0.16), (-121, 0.46, 0.20), (-104, 0.34, 0.17), (-88, 0.50, 0.20),
-          (-71, 0.34, 0.17), (-55, 0.44, 0.19), (-38, 0.28, 0.16), (-20, 0.22, 0.15)]               # tufos irregulares, largos, em chama
+SPIKES = [(-176, 0.20, 0.13), (-158, 0.26, 0.14), (-138, 0.34, 0.15), (-121, 0.50, 0.17), (-104, 0.40, 0.16), (-88, 0.58, 0.18),
+          (-72, 0.42, 0.16), (-56, 0.48, 0.16), (-40, 0.30, 0.14), (-22, 0.24, 0.13), (-4, 0.18, 0.12)]    # alto: tufos grandes pra cima; lados: curtos
 LOOSE = []
+# curvatura de cada tufo (rad): nos lados as pontas CAEM (para baixo), no alto viram de um lado pro outro
+BEND = (-0.55, -0.45, -0.20, 0.22, -0.18, 0.12, -0.20, 0.26, 0.20, 0.45, 0.55)
 
 
 def _spikes(head_c, hth, htilt, bo, P):
@@ -92,7 +94,7 @@ def _spikes(head_c, hth, htilt, bo, P):
     poly = bo.wob(poly, 0.5, True)
     out = [_rx(poly, ES2.HAIR, desc='coroa_cabelo'), _ox(bo.wob(edge, 0.5), HAIR_LINE, 0.008 * S)]
     for i, (ang, ln, w) in enumerate(SPIKES):                    # fenda escura no meio de cada tufo
-        am = math.radians(ang); bend = (0.22, -0.18, 0.30, -0.10, 0.16, -0.26, 0.12, -0.22, 0.20, -0.14)[i % 10]
+        am = math.radians(ang); bend = BEND[i % len(BEND)]
         q = [PG.rot_about((cx + (rv - 0.10 * R) * math.cos(am - 0.05), cy + (rv - 0.10 * R) * math.sin(am - 0.05)), head_c, htilt),
              PG.rot_about((cx + (rv + 0.30 * ln * R * k) * math.cos(am + 0.45 * bend), cy + (rv + 0.30 * ln * R * k) * math.sin(am + 0.45 * bend)), head_c, htilt),
              PG.rot_about((cx + (rv + 0.55 * ln * R * k) * math.cos(am + 0.80 * bend), cy + (rv + 0.55 * ln * R * k) * math.sin(am + 0.80 * bend)), head_c, htilt)]
@@ -277,7 +279,7 @@ PG._shoe_local, PG.shoe_shape = _shoe_local_v6, shoe_shape_v6
 # ---------------------------------------------------------------- lente transparente: pele atrás do vidro, olho branco oval dentro
 import re as _re
 _face_v6a = PG.face_layers
-SKIN_GLASS = (0.99, 0.86, 0.76, 1.0)
+SKIN_GLASS = (0.98, 0.82, 0.71, 1.0)          # pele vista pelo vidro (aparece em volta do olho)
 
 
 def _col(c):
@@ -307,7 +309,7 @@ def face_v6b(head_c, hth, htilt, P, bo):
                 xs = [float(a) * 60 + 540 for a, _ in m]; ys = [960 - float(b) * 60 for _, b in m]
                 cx_, cy_ = (max(xs) + min(xs)) / 2, (max(ys) + min(ys)) / 2
                 rx_, ry_ = (max(xs) - min(xs)) / 2, (max(ys) - min(ys)) / 2
-                e = bo.wob(ell(cx_, cy_ + 0.03 * ry_, rx_ * 0.84, ry_ * 0.88, 30), 0.3, True)
+                e = bo.wob(ell(cx_, cy_ + 0.04 * ry_, rx_ * 0.62, ry_ * 0.72, 30), 0.3, True)
                 res += [_rx(e, '#fdfbf5'), _ox(e, (0.42, 0.30, 0.24, 0.9), 0.008 * S, loop=True)]
             continue
         res.append(L)
@@ -315,7 +317,7 @@ def face_v6b(head_c, hth, htilt, P, bo):
 
 
 PG.face_layers = face_v6b
-E['pose'] = dict(pupil=2.10)
+E['pose'] = dict(pupil=1.75)
 
 # ---------------------------------------------------------------- traço mais fino (a referência tem linha fina e firme)
 _draw_v6 = PG.draw
@@ -405,3 +407,32 @@ def face_v6c(head_c, hth, htilt, P, bo):
 
 
 PG.face_layers = face_v6c
+
+
+# ---------------------------------------------------------------- mechas caindo nas laterais (por cima das orelhas), como na referência
+_hair_v6_prev = ES2._hair_cap
+
+
+def hair_cap_v6b(head_c, hth, htilt, bo, P):
+    out = _hair_v6_prev(head_c, hth, htilt, bo, P)
+    if CURP.get('style') != 'elad' or (bool(CC.get('hat_on')) and not P.get('noHat')):
+        return out
+    R = PG.R
+    cx, cy = head_c
+    yaw = PG.face_yaw(hth)
+    for side in (-1, 1):
+        if math.cos(yaw + side * math.pi / 2) < -0.35:             # lado escondido: não desenha
+            continue
+        bx = cx + side * 0.92 * R
+        locks = []
+        for j, (dx, dy, ln) in enumerate(((0.00, -0.45, 0.42), (0.06, -0.30, 0.36), (0.12, -0.15, 0.26))):
+            r0 = (bx + side * dx * R, cy + dy * R)
+            tip = (r0[0] + side * (0.10 + 0.05 * j) * R, r0[1] + ln * R)
+            l = [r0, (r0[0] + side * 0.11 * R, r0[1] + 0.04 * R), (tip[0] + side * 0.02 * R, tip[1] - 0.10 * R), tip,
+                 (tip[0] - side * 0.06 * R, tip[1] - 0.16 * R), (r0[0] - side * 0.08 * R, r0[1] + 0.06 * R)]
+            l = bo.wob([PG.rot_about(q, head_c, htilt) for q in l], 0.4, True)
+            out += [_rx(l, ES2.HAIR), _ox(l[1:5], HAIR_LINE, 0.007 * S)]
+    return out
+
+
+ES2._hair_cap = hair_cap_v6b
