@@ -87,7 +87,7 @@ _c01c = B.fix_close(_c01f, -0.05, 0.6, -0.15)            # close do collie: ajus
 SH['c01'] = PGN.Shot('c01', 0, T0, T1, lambda tl: _c01c(tl) if tl + T0 >= CUT1 else _c01f(tl), main='elad', cuts=(int(round(CUT1 * 24)),),
                      pigs=[B.cao('collie', c01_cao)],
                      actors=[dict(name='elad', style='elad', XW=XE, ZW=ZE, fk=K01, feet=FEET, seed=1, talk=True, on=lambda tl: tl + T0 < CUT1,
-                                  extra=lambda tl, e: dict(smear_k=True) if int(round(tl * 12)) in (23, 24) else {},
+                                  extra=lambda tl, e: dict(smear_k=True) if int(round(tl * 12)) in (4, 5, 23, 24) else {},
                                   post=lambda lim, P, tl: B.gorro(lim, P, tl, 'L'))], overlay=c01_over)
 SH['c01'].main_t1 = CUT1
 E_LOOP = dict(E_INI)                                             # pose do 1º quadro (o c15 termina nela)
@@ -187,10 +187,10 @@ K04 = AT.filled([
     (tc - 0.2, dict(expr='neutral', lid=(0.35, 0.0, 0.0))),
     (tc, dict(mouth='O', lid=(0.6, 0.0, 0.0), arm_fk={'R': (-150.0, 30.0), 'L': (150.0, -30.0)}, hand_shape={'R': 'fist', 'L': 'fist'}, squash=1.05)),  # boceja e espreguiça
     (tc + 0.5, dict(mouth=None, lid=(0.55, 0.0, 0.0), arm_fk={'R': (20.0, 40.0), 'L': (20.0, 40.0)}, squash=1.0)),
-    (td, dict(hip=HIP0 * 0.80, head_dy=6.0, lean=6.0)),                                                    # "deitou": senta encolhido
-    (td + 0.4, dict(hip=HIP0 * 0.62, head_dy=12.0, lean=10.0, arm_fk={'R': (50.0, 90.0), 'L': (50.0, 90.0)})),
+    (td, dict(hip=HIP0 * 0.94, head_dy=6.0, lean=5.0)),                                                    # "deitou": encolhe de sono
+    (td + 0.4, dict(hip=HIP0 * 0.90, head_dy=12.0, lean=8.0, arm_fk={'R': (50.0, 90.0), 'L': (50.0, 90.0)}, hand_shape={'R': 'fist', 'L': 'fist'})),
     (tz - 0.2, dict(lid=(0.8, 0.0, 0.0), htilt=10.0)),
-    (tz, dict(blink=1.0, htilt=18.0, head_dy=16.0)),                                                       # "dormiu": a cabeça tomba
+    (tz, dict(lid=(1.0, 0.0, 0.0), blink=1.0, htilt=18.0, head_dy=16.0)),                                                       # "dormiu": a cabeça tomba
     (3.30, dict(htilt=20.0)),
 ])
 
@@ -203,7 +203,7 @@ def c04_cam(tl):
 def c04_over(im, tq, tf, shot, qd):
     t = tq + T0d
     if t >= W('dormiu') + 0.1:
-        B.zzz(im, 820, 300, t, 52)
+        B.zzz(im, 900, 230, t, 48)
     return im
 
 
@@ -216,7 +216,9 @@ T0e, T1e = 16.75, 19.20
 tv, ts = W('voltaram') - T0e, W('sumido') - T0e
 K05M = AT.filled([
     (0.0, B.base(60.0, expr='neutral', arm_fk={'R': (10.0, 30.0), 'L': (10.0, 30.0)}, hand_shape={'R': 'relax', 'L': 'relax'})),
-    (tv, dict(th=-20.0, hth=-30.0, look=(0.5, 0.2), expr='happy')),                                         # vira pra chamar o menino
+    (tv, dict(th=45.0, hth=25.0, look=(0.3, 0.2), arm_fk={'R': (4.0, 10.0), 'L': (4.0, 10.0)})),                # começa a virar (braços colados)
+    (tv + 0.33, dict(th=25.0, hth=5.0)), (tv + 0.67, dict(th=3.0, hth=-15.0)),
+    (tv + 1.0, dict(th=-20.0, hth=-30.0, look=(0.5, 0.2), expr='happy')),                                   # vira pra chamar o menino
     (ts - 0.25, dict(squash=0.95, head_dy=8.0, expr='neutral', brow_up=0.4)),                               # vê o capim vazio: antecipação
     (ts, dict(squash=1.07, head_dy=-8.0, expr='shock', mouth='O', arm_fk={'R': (-115.0, 135.0), 'L': (115.0, -135.0)}, hand_shape={'R': 'open', 'L': 'open'})),   # mãos no rosto
     (ts + 0.17, dict(squash=1.09)), (ts + 0.40, dict(squash=1.03)), (2.45, dict(squash=1.02)),
@@ -369,7 +371,8 @@ def c09_over(im, tq, tf, shot, qd):
 
 
 SH['c09'] = PGN.Shot('c09', 0, T0i, T1i, B.fix(c09_cam, 46, -0.06), main='robert', cuts=(int(round((CUT9 - T0i) * 24)),),
-                     pigs=[B.ovelha_('ov1', _ov9(2.8, -0.2, 0.0)), B.ovelha_('ov2', _ov9(3.4, 0.25, 0.6)), B.ovelha_('ov3', _ov9(4.0, -0.5, 1.1)),
+                     pigs=[B.ovelha_('ov1', _ov9(2.8, -0.2, 0.0), on=lambda tl: tl + T0i < CUT9), B.ovelha_('ov2', _ov9(3.4, 0.25, 0.6), on=lambda tl: tl + T0i < CUT9),
+                           B.ovelha_('ov3', _ov9(4.0, -0.5, 1.1), on=lambda tl: tl + T0i < CUT9),
                            B.cao('collie', c09_cao, on=lambda tl: tl + T0i >= CUT9)],
                      actors=[dict(name='robert', style='robert', XW=XR9, ZW=-0.35, fk=KR9, feet=FEETH, seed=91, on=lambda tl: tl + T0i < CUT9,
                                   post=lambda lim, P, tl: B.cajado(lim, P, tl, 'L'))], overlay=c09_over)
@@ -380,10 +383,10 @@ SH['c09'].main_t1 = CUT9 - T0i
 T0j, T1j = 31.50, 35.70
 ta_, tv_, te_, tn_, tp_ = (W('assobiou') - T0j, W('veio') - T0j, W('embora') - T0j, W('novo') - T0j, W('mesmo') - T0j)
 KR10 = AT.filled([
-    (0.0, B.base(70.0, expr='neutral', look=(0.6, 0.2), arm_fk={'R': (10.0, 30.0), 'L': (20.0, 60.0)})),
-    (ta_ - 0.15, dict(arm_fk={'R': (60.0, 120.0), 'L': (20.0, 60.0)}, hand_shape={'R': 'point', 'L': 'fist'})),
-    (ta_, dict(arm_fk={'R': (78.0, 150.0), 'L': (20.0, 60.0)}, mouth='U', squash=1.03, head_dy=-4.0)),       # dois dedos na boca: assobia
-    (ta_ + 0.6, dict(arm_fk={'R': (10.0, 30.0), 'L': (20.0, 60.0)}, hand_shape={'R': 'relax', 'L': 'fist'}, mouth=None, squash=1.0, head_dy=0.0)),
+    (0.0, B.base(70.0, expr='neutral', look=(0.6, 0.2), arm_fk={'R': (55.0, 110.0), 'L': (20.0, 60.0)}, hand_shape={'R': 'point', 'L': 'fist'})),   # já levando a mão à boca
+    (ta_, dict(arm_fk={'R': (75.0, 145.0), 'L': (20.0, 60.0)}, mouth='U', lean=-6.0)),       # dois dedos na boca: assobia (enche o peito)
+    (ta_ + 0.35, dict(arm_fk={'R': (60.0, 120.0), 'L': (20.0, 60.0)}, lean=2.0)),
+    (ta_ + 0.75, dict(arm_fk={'R': (10.0, 30.0), 'L': (20.0, 60.0)}, hand_shape={'R': 'relax', 'L': 'fist'}, mouth=None)),
     (tv_, dict(expr='happy')),
     (te_ + 0.2, dict(expr='neutral', brow_up=0.5, htilt=8.0)),                                              # "foi embora": estranha
     (tp_, dict(htilt=-6.0, look=(0.8, 0.0))), (4.20, dict()),
@@ -393,7 +396,9 @@ KR10 = AT.filled([
 def c10_cao(tl):
     t = tl + T0j
     if t < W('veio'):
-        return dict(X=2.75, Z=0.4, th=-80.0, pose='em_pe', olhar=(-0.6, 0.0))
+        ouv = t >= W('assobiou') + 0.15                            # ouve o assobio: orelhas em pé, pulinhos no lugar
+        return dict(X=2.75, Z=0.4, th=-80.0, pose='em_pe', olhar=(-0.6, 0.2 if ouv else -0.2), orelha=1.0 if ouv else 0.5,
+                    hy=0.05 * abs(math.sin((t - W('assobiou')) * 9)) if ouv else 0.0, rabo=tl * (3.0 if ouv else 1.0), sq=0.08 * math.sin(tl * 18) if ouv else 0.0)
     if t < W('veio') + 0.55:                                    # vem correndo
         k = (t - W('veio')) / 0.55
         return dict(X=lin(2.75, 1.45, ease(k)), Z=0.4, th=-80.0, pose='corre', fase=tl * 4.0, sq=-0.25 * abs(math.sin(tl * 12)), feliz=1.0, orelha=0.9, lingua=True)
@@ -410,7 +415,8 @@ def c10_cao(tl):
 def c10_cam(tl):
     cx = c10_cao(tl)['X']
     lo, hi = 0.15, cx + 0.75                                   # do Robert até o rabo do collie
-    mid = (lo + hi) / 2; d = max(4.4, (hi - lo) / 0.52 + 0.6)
+    mid = (lo + hi) / 2                                        # aproxima devagar e suave no começo (não pula com o collie)
+    d = 6.4 - 0.45 * ease(min(1.0, tl / 1.4)) + 0.45 * ease(max(0.0, min(1.0, (tl - 1.4) / 0.6)))
     return dict(pos=[mid, 1.0, -0.2 + d], look=[mid, 0.62, -0.2])
 
 
@@ -422,8 +428,9 @@ def c10_over(im, tq, tf, shot, qd):
     return im
 
 
-SH['c10'] = PGN.Shot('c10', 0, T0j, T1j, B.fix(c10_cam, 54, -0.10), main='robert', pigs=[B.cao('collie', c10_cao)],
+SH['c10'] = PGN.Shot('c10', 0, T0j, T1j, B.fix(c10_cam, 54, -0.17), main='robert', pigs=[B.cao('collie', c10_cao)],
                      actors=[dict(name='robert', style='robert', XW=0.45, ZW=-0.35, fk=KR10, feet=FEETH, seed=101,
+                                  extra=lambda tl, e: dict(smear_k=True) if int(round(tl * 12)) in (1, 2, 3, 6, 7, 8) else {},
                                   post=lambda lim, P, tl: B.cajado(lim, P, tl, 'L'))], overlay=c10_over)
 
 
@@ -431,8 +438,8 @@ SH['c10'] = PGN.Shot('c10', 0, T0j, T1j, B.fix(c10_cam, 54, -0.10), main='robert
 T0k, T1k = 35.70, 37.70
 EXR11, XWR11 = B.andar('robert', 90.0, 0.45)
 tent = W('entendeu') - T0k
-EX11 = lambda tl, e: EXR11(max(0.0, tl - 1.05), e) if tl >= 1.05 else {}
-XW11 = lambda tl: XWR11(max(0.0, tl - 1.05))
+EX11 = EXR11                                                   # anda o plano todo (acena que sim andando): sem troca brusca parado->andando
+XW11 = XWR11
 KR11 = AT.filled([(0.0, B.base(70.0, expr='neutral', look=(0.6, 0.2), arm_fk={'R': (10.0, 30.0), 'L': (20.0, 60.0)})),
                   (tent, dict(head_dy=10.0, expr='happy')), (tent + 0.17, dict(head_dy=-4.0)), (tent + 0.33, dict(head_dy=8.0)), (tent + 0.5, dict(head_dy=0.0)),   # acena que sim
                   (2.0, dict())])
@@ -444,21 +451,21 @@ def c11_cao(tl):
 
 def c11_cam(tl):
     lo = XW11(tl) - 0.35; hi = c11_cao(tl)['X'] + 0.75
-    mid = (lo + hi) / 2; d = max(4.4, (hi - lo) / 0.50 + 0.6)
-    return dict(pos=[mid, 1.0, -0.3 + d], look=[mid, 0.66, -0.3])
+    mid = (lo + hi) / 2                                        # distância FIXA (zoom variando fazia o pé medir 3,6 px)
+    return dict(pos=[mid, 1.0, -0.3 + 5.6], look=[mid, 0.66, -0.3])
 
 
-SH['c11'] = PGN.Shot('c11', 0, T0k, T1k, B.fix(c11_cam, 52, -0.10), main='robert', pigs=[B.cao('collie', c11_cao)],
+SH['c11'] = PGN.Shot('c11', 0, T0k, T1k, B.fix(c11_cam, 52, -0.16), main='robert', pigs=[B.cao('collie', c11_cao)],
                      actors=[dict(name='robert', style='robert', XW=XW11, ZW=-0.35, fk=KR11, feet=FEETH, seed=111, extra=EX11,
                                   post=lambda lim, P, tl: B.cajado(lim, P, tl, 'L'))])
 
 
 # ====================================================================== c12 CLÍMAX EM CLOSE: NO MEIO DO JUNCO... O MENINO. VIVO. (37,70-42,60)
 T0l, T1l = 37.70, 42.60
-XBz, ZBz = 0.65, -0.55                                          # o menino, encolhido no junco (lado de cá do muro)
+XBz, ZBz = 0.80, -0.55                                          # o menino, encolhido no junco (lado de cá do muro)
 tv12 = W('vivo') - T0l
 K12B = AT.filled([
-    (0.0, B.base(-40.0, expr='sad', blink=1.0, hip=HIP0 * 0.60, head_dy=16.0, htilt=18.0, lean=10.0, arm_fk={'R': (50.0, 95.0), 'L': (50.0, 95.0)}, hand_shape={'R': 'fist', 'L': 'fist'})),
+    (0.0, B.base(-40.0, expr='sad', blink=1.0, hip=HIP0 * 0.78, head_dy=16.0, htilt=18.0, lean=8.0, arm_fk={'R': (35.0, 110.0), 'L': (35.0, 110.0)}, hand_shape={'R': 'fist', 'L': 'fist'})),   # encolhido, abraçado de frio
     (W('fraco') - T0l, dict(shrug=10.0)), (W('fraco') - T0l + 0.17, dict(shrug=0.0)), (W('fraco') - T0l + 0.33, dict(shrug=10.0)),   # treme de frio
     (W('gelado') - T0l, dict(shrug=0.0)), (W('gelado') - T0l + 0.17, dict(shrug=10.0)), (W('gelado') - T0l + 0.33, dict(shrug=0.0)),
     (tv12 - 0.3, dict(blink=0.5, htilt=8.0, head_dy=8.0)),
@@ -471,15 +478,18 @@ def c12_cao(tl):
     t = tl + T0l
     if t < W('menino', 1) - 0.2:                                # chega devagar, focinho no chão
         k = (t - T0l) / (W('menino', 1) - 0.2 - T0l)
-        return dict(X=lin(2.3, 1.25, ease(k)), Z=-0.35, th=-80.0, pose='trote', fase=tl * 2.0, orelha=0.9, olhar=(-0.6, -0.4))
-    lam = W('dormindo') <= t < W('dormindo') + 0.6 or W('vivo') - 0.2 <= t < W('vivo') + 0.5
-    return dict(X=1.25, Z=-0.35, th=-80.0, pose='sentado', lingua=lam, boca=0.5 if lam else 0.0, feliz=1.0 if t >= W('vivo') else 0.0,
-                olhar=(-0.7, -0.3), orelha=0.9, sq=0.05 * math.sin(tl * 20) if lam else 0.0)
+        return dict(X=lin(2.1, 1.30, ease(k)), Z=-0.35, th=-80.0, pose='trote', fase=tl * 2.0, orelha=0.9, olhar=(-0.6, -0.4))
+    lam = (int((t - T0l) * 3.0) % 2 == 0)                         # lambe sem parar (cada desenho a língua num lugar)
+    return dict(X=1.30, Z=-0.35, th=-80.0, pose='sentado', lingua=lam, boca=0.5 if lam else 0.0, feliz=1.0 if t >= W('vivo') else 0.0,
+                olhar=(-0.7, -0.3), orelha=0.9 + 0.1 * math.sin(tl * 9), sq=0.06 * math.sin(tl * 20), rabo=tl * 3.0, hy=0.012 * abs(math.sin(tl * 7)))
+
+
+CX12, CY12, CD12, CL12 = 1.15, 1.20, 3.9, 0.0          # achado pelo _fit: os dois inteiros, rosto no terço de cima
 
 
 def c12_cam(tl):
     k = ease(tl / 4.9)
-    return dict(pos=[1.10, 0.58, ZBz + 3.5 - 0.25 * k], look=[1.10, 0.42, ZBz])
+    return dict(pos=[CX12 + 0.03 * math.sin(tl * 0.8), CY12, ZBz + CD12 - 0.22 * k], look=[CX12 + 0.02 * math.sin(tl * 0.8), CL12, ZBz])   # de cima pra baixo; aproxima e balança
 
 
 def c12_over(im, tq, tf, shot, qd):
@@ -488,32 +498,64 @@ def c12_over(im, tq, tf, shot, qd):
     return im
 
 
-SH['c12'] = PGN.Shot('c12', 3, T0l, T1l, B.fix(c12_cam, 46, 0.0), main='menino', pigs=[B.cao('collie', c12_cao)],
+SH['c12'] = PGN.Shot('c12', 3, T0l, T1l, c12_cam, main='menino', pigs=[B.cao('collie', c12_cao)],
                      actors=[dict(name='menino', style='menino', XW=XBz, ZW=ZBz, fk=K12B, feet=FEETH, seed=121)], overlay=c12_over)
 
 
 # ====================================================================== c13 POR QUE NINGUÉM ACHOU: O MURO DE 1,5 m (42,60-49,20)
 T0m, T1m = 42.60, 49.20
-K13B = AT.filled([(0.0, B.base(-30.0, expr='neutral', arm_fk={'R': (-120.0, 40.0), 'L': (120.0, -40.0)}, hand_shape={'R': 'open', 'L': 'open'}, look=(0.0, 0.8))),   # mãos no muro
-                  (1.0, dict(squash=1.04)), (1.5, dict(squash=0.98)), (2.0, dict(squash=1.04)), (3.0, dict(look=(0.6, 0.3))), (6.6, dict())])
+_k13 = [(0.0, B.base(-30.0, expr='neutral', arm_fk={'R': (-120.0, 40.0), 'L': (120.0, -40.0)}, hand_shape={'R': 'open', 'L': 'open'}, look=(0.0, 0.8)))]   # mãos no muro
+for _i in range(12):                                          # tenta escalar: encolhe e estica (pulinhos), cada vez diferente
+    _a = 0.25 + _i * 0.5
+    _k13 += [(_a, dict(squash=0.93, head_dy=8.0, arm_fk={'R': (-110.0, 60.0), 'L': (110.0, -60.0)})),
+             (_a + 0.17, dict(squash=1.08 - 0.01 * (_i % 3), head_dy=-10.0, arm_fk={'R': (-150.0, 20.0), 'L': (150.0, -20.0)}, look=(0.2 * ((-1) ** _i), 0.9)))]
+K13B = AT.filled(_k13 + [(6.6, dict(squash=1.0))])
 LENTO = dict(adj='busca: passo lento, olhando pro chão', step=0.50, T=18, bob=1.2, sway=0.010, tilt=2.0, lift=1.5, arm=14, elbow=0.6, lean=3.0, twist=5)
-EXP13, XWP13 = B.andar('vizinho', 90.0, 0.0, perfil=LENTO)
-EXM13, XWM13 = B.andar('mae', 90.0, -0.6, perfil=LENTO)
-t_in = W('ninguém', 1) - T0m + 0.2
+EXP13, XWP13 = B.andar('vizinho', -90.0, 1.60, dirx=-1, perfil=LENTO)        # entram pela direita e andam pra esquerda,
+EXM13, XWM13 = B.andar('mae', -90.0, 2.25, dirx=-1, perfil=LENTO)            # sem chegar no menino (ele fica do lado de cá)
+t_in = W('ninguém', 1) - T0m + 1.2
 EXP13b = lambda tl, e: EXP13(max(0.0, tl - t_in), e)
 XWP13b = lambda tl: XWP13(max(0.0, tl - t_in))
 EXM13b = lambda tl, e: EXM13(max(0.0, tl - t_in), e)
 XWM13b = lambda tl: XWM13(max(0.0, tl - t_in))
-KP13 = AT.filled([(0.0, B.base(90.0, expr='neutral', look=(0.6, 0.0))), (6.6, dict())])
+KP13 = AT.filled([(0.0, B.base(-90.0, expr='neutral', look=(-0.6, 0.0))), (6.6, dict())])
 
 
 def c13_cam(tl):
     k = ease(tl / 6.6)
-    return dict(pos=[0.45, 1.05, 5.2 - 0.2 * k], look=[0.45, 0.80, -1.2])
+    return dict(pos=[0.45 + 0.35 * math.sin(tl * 0.9), 1.05, 5.2 - 0.5 * k], look=[0.45 + 0.20 * math.sin(tl * 0.9), 0.80, -1.2])
+
+
+def muro_na_frente(im, shot, qd, z_muro=-1.7, h=1.5, x0=-9.0, x1=9.0, menos=('menino',)):
+    """Quem anda ATRÁS do muro aparece só da cintura pra cima: devolve os pixels do cenário (o muro) por cima dos atores,
+    menos onde está quem fica do lado de cá (o menino)."""
+    import os
+    from PIL import Image as _I, ImageDraw as _D
+    f = qd['f']
+    if not hasattr(shot, 'BGD'):                                 # medida a seco: sem cenário renderizado
+        return im
+    bg = _I.open(os.path.join(shot.BGD, '%04d.jpg' % f)).convert('RGB')
+    pts = [shot.proj(f, x0, 0.0, z_muro), shot.proj(f, x1, 0.0, z_muro), shot.proj(f, x1, h, z_muro), shot.proj(f, x0, h, z_muro)]
+    m = _I.new('L', im.size, 0); d = _D.Draw(m); d.polygon([tuple(p) for p in pts], fill=255)
+    for nm in menos:
+        ai = qd['actors'].get(nm)
+        if not ai: continue
+        hx, hy = shot.to_screen(f, dict(XW=ai['XW'], ZW=ai['ZW']), ai['head'])
+        gx, gy = shot.to_screen(f, dict(XW=ai['XW'], ZW=ai['ZW']), (540.0, PGN.G))
+        w = 0.24 * PGN.PPM * ai['z']
+        d.rectangle((min(hx, gx) - w, hy - 1.9 * w, max(hx, gx) + w, gy + 10), fill=0)
+    im.paste(bg, (0, 0), m)
+    return im
 
 
 def c13_over(im, tq, tf, shot, qd):
     t = tq + T0m
+    if tq >= t_in - 0.05:
+        im = muro_na_frente(im, shot, qd)
+    tb = []                                                     # caixas de TEXTO de verdade (o muro devolvido não é texto)
+    if W('muro') <= t < W('ninguém', 1) - 0.7: tb.append((60, 560, 330, 1190))
+    if t >= W('ninguém', 2): tb.append((150, 1640, 930, 1900))
+    qd['ov_txt'] = tb
     from PIL import ImageDraw
     if W('muro') <= t < W('ninguém', 1) - 0.7:                    # régua do muro: 1,5 m (some antes dos vizinhos passarem)
         k = min(1.0, (t - W('muro')) / 0.4)
@@ -532,7 +574,7 @@ SH['c13'] = PGN.Shot('c13', 3, T0m, T1m, B.fix(c13_cam, 46, -0.05), main='menino
                      actors=[dict(name='menino', style='menino', XW=0.3, ZW=-1.40, fk=K13B, feet=FEETH, seed=131),
                              dict(name='vizinho', style='vizinho', XW=XWP13b, ZW=-2.5, fk=KP13, feet=FEETH, seed=132, extra=EXP13b, no_foot=True,
                                   on=lambda tl: tl >= t_in, post=lambda lim, P, tl: B.lanterna(lim, P, tl, 'R', luz=False)),
-                             dict(name='mae', style='mae', XW=XWM13b, ZW=-2.7, fk=KP13, feet=FEETH, seed=133, extra=EXM13b, no_foot=True, on=lambda tl: tl >= t_in)],
+                             ],
                      overlay=c13_over)
 
 
@@ -561,7 +603,9 @@ K15 = AT.filled([
     (0.00, B.elad_base(th=20.0, hth=16.0, arm_fk={'R': (-40.0, 60.0), 'L': (35.0, 85.0)}, hand_shape={'R': 'point', 'L': 'fist'}, expr='happy', look=(0.6, 0.0))),   # aponta o collie
     (0.50, dict(arm_fk={'R': (-35.0, 55.0), 'L': (35.0, 85.0)}, htilt=6.0)),
     (1.30, dict(arm_fk={'R': (40.0, 130.0), 'L': (35.0, 85.0)}, hand_shape={'R': 'fist', 'L': 'fist'}, look=(0.0, 0.0), htilt=-6.0, expr='suspicious')),   # mão no queixo: "perigo?"
+    (1.55, dict(htilt=8.0, lean=4.0, head_dy=-4.0)), (1.80, dict(htilt=-8.0, lean=-2.0, head_dy=4.0)), (2.05, dict(htilt=6.0, lean=3.0, head_dy=-3.0)), (2.30, dict(htilt=-4.0, lean=0.0, head_dy=2.0)),
     (tsim - 0.15, dict(squash=0.96)),
+    (tsim - 0.07, dict(arm_fk={'R': (-20.0, 60.0), 'L': (35.0, 85.0)}, hand_shape={'R': 'open', 'L': 'fist'})),           # breakdown
     (tsim, dict(squash=1.04, arm_fk={'R': (-70.0, -10.0), 'L': (35.0, 85.0)}, hand_shape={'R': 'open', 'L': 'fist'}, expr='happy')),
     (tnao, dict(arm_fk={'R': (20.0, 40.0), 'L': (-10.0, 60.0)}, hand_shape={'R': 'relax', 'L': 'open'}, htilt=8.0)),
     (tporq, dict(squash=1.0, htilt=0.0, look=(0.0, 0.0))),
@@ -571,8 +615,8 @@ K15 = AT.filled([
 
 def c15_cao(tl):
     t = tl + T0o
-    return dict(X=XC, Z=ZC, th=-75.0, pose='sentado', feliz=0.6 if t < W('sim') else 1.0, orelha=0.8, olhar=(-0.6, 0.4),
-                lingua=W('sim') <= t < W('porque'))
+    return dict(X=XC, Z=ZC, th=-75.0, pose='sentado', feliz=0.6 if t < W('sim') else 1.0, orelha=0.8 + 0.15 * math.sin(tl * 6), olhar=(-0.6, 0.4),
+                lingua=W('sim') <= t < W('porque'), rabo=tl * 3.2, hy=0.01 * abs(math.sin(tl * 6)))
 
 
 def c15_cam(tl):
@@ -591,6 +635,7 @@ def c15_over(im, tq, tf, shot, qd):
 
 SH['c15'] = PGN.Shot('c15', 0, T0o, T1o, B.fix(c15_cam, 49, -0.10), main='elad', pigs=[B.cao('collie', c15_cao)],
                      actors=[dict(name='elad', style='elad', XW=XE, ZW=ZE, fk=K15, feet=FEET, seed=1, talk=True,
+                                  extra=lambda tl, e: dict(smear_k=True) if int(round(tl * 12)) in (30, 31, 32) else {},
                                   post=lambda lim, P, tl: B.gorro(lim, P, tl, 'L'))], overlay=c15_over)
 
 ORDEM = ['c01', 'c02', 'c03', 'c04', 'c05', 'c06', 'c07', 'c08', 'c09', 'c10', 'c11', 'c12', 'c13', 'c14', 'c15']
