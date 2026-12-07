@@ -19,7 +19,7 @@ novo('mae', 'cutlar', 'none', 'blouse', 0.94, pb=0.02, body=dict(R=0.098, TH=0.2
      style_extra=dict(hair_style='bun', lashes=True, saia_longa=True, saia='#3e4a5a', saia_dk='#323c4a', avental='#d8cdb4'))
 EC.C5.BELT['mae'] = ('#d8cdb4', '#d8cdb4')
 # A IRMÃ (5 anos): cabeça grande, vestidinho, tranças
-novo('irma', 'cutlar', 'none', 'blouse', 0.80, pb=0.0, body=dict(R=0.112, TH=0.18, LL=0.14),
+novo('irma', 'cutlar', 'none', 'blouse', 0.80, pb=0.0, body=dict(R=0.112, TH=0.18, LL=0.14, LA=0.10, AW=0.020),
      c=dict(skin='#f8cfae', skin_sh='#dcac8a', vest='#c86a5a', vest_sh='#a85446', leg='#c86a5a', leg_far='#a85446', hair='#a86a3a'),
      skin='#f8cfae', skin_sh='#dcac8a', sleeve='#c86a5a', sleeve_dk='#a85446', sleeve_f=0.55, sleeve_w=1.40,
      hair='#a86a3a', hair_dk='#7a4a26', hair_lt='#c88a58', stache_kind='none', beard=None, glasses=False, hairdo='cap', lashes=True, freckles=True,
@@ -27,7 +27,7 @@ novo('irma', 'cutlar', 'none', 'blouse', 0.80, pb=0.0, body=dict(R=0.112, TH=0.1
      style_extra=dict(hair_style='bun', lashes=True, saia_longa=True, saia='#c86a5a', saia_dk='#a85446', avental='#f6efe0'))
 EC.C5.BELT['irma'] = ('#f6efe0', '#f6efe0')
 # O MENINO (2 anos e meio): cabeçudo, macacão, gorrinho de lã amarelo
-novo('menino', 'cutlar', 'cap', 'shirt', 0.78, pb=0.06, body=dict(R=0.112, TH=0.11, LL=0.075),
+novo('menino', 'cutlar', 'cap', 'shirt', 0.78, pb=0.06, body=dict(R=0.112, TH=0.11, LL=0.075, LA=0.068, AW=0.020),
      c=dict(skin='#f8d2b4', skin_sh='#dcb090', vest='#4a6a8a', vest_sh='#3a566e', leg='#4a6a8a', leg_far='#3a566e', hair='#c89a5a', hatCol='#e0b040', capW='#e0b040', cap='#e0b040', cap_sh='#c09030', stripe='#c89a30', brim='#c09030'),
      skin='#f8d2b4', skin_sh='#dcb090', sleeve='#e8dcc4', sleeve_dk='#ccbea4', sleeve_f=0.92, sleeve_w=1.40,
      hair='#c89a5a', hair_dk='#9a7038', hair_lt='#e8ba78', stache_kind='none', beard=None, glasses=False, hairdo='cap',
