@@ -269,7 +269,7 @@ def Wt(word, n=0):
             k += 1
 STAMPS = [Wt('três'), Wt('desobedeceu'), Wt('ovelhas'), Wt('sumido'), Wt('nada'), Wt('congelava'), Wt('não'), Wt('novo'), Wt('vivo'), Wt('ninguém', 2), Wt('sim'), Wt('não', 1), Wt('porque') + 0.4]
 POPS = [Wt('escócia'), Wt('turfa'), Wt('três', 1), Wt('quarto'), Wt('robert'), Wt('muro')]
-CUTS = [3.583, 6.30, 10.70, 13.45, 16.75, 19.20, 20.583, 22.45, 24.50, 28.80, 30.13, 31.50, 35.70, 37.70, 42.60, 49.20, 50.40]
+CUTS = [3.583, 6.30, 10.70, 13.45, 16.75, 19.20, 20.583, 21.94, 22.45, 23.45, 24.50, 28.80, 30.13, 31.50, 34.70, 35.70, 36.80, 37.70, 42.60, 49.20, 50.40]
 EV = [(0.05, pop(), 0.4)] + [(t, stamp(), 0.8) for t in STAMPS] + [(t, pop(), 0.45) for t in POPS] + [(t, whoosh(0.25), 0.35) for t in CUTS]
 EV += [(Wt('desobedeceu') + 0.05, whimper(0.4), 0.35), (9.7, baa(), 0.5), (10.35, baa(), 0.4), (29.3, baa(), 0.45), (29.8, baa(), 0.4),
        (Wt('assobiou'), shepherd_whistle(), 0.7), (Wt('veio') + 0.1, bark(560), 0.6), (Wt('novo') + 0.1, bark(600), 0.6), (Wt('mesmo') + 0.3, bark(620, 0.2), 0.7),
@@ -280,8 +280,10 @@ for t, s_, v in EV:
 put(0.0, wind(22.4) / 6.0, 0.10); put(22.45, wind(2.1) / 4.0, 0.18); put(24.5, wind(18.0) / 6.0, 0.08)     # vento no morro
 for t in np.arange(10.85, 13.4, 0.5):                                                  # a pá na turfa
     put(t, thump(), 0.12)
-for t in list(np.arange(24.6, 28.7, 0.5)) + list(np.arange(36.8, 37.6, 0.5)) + list(np.arange(46.0, 49.0, 0.6)):    # passos
+for t in list(np.arange(24.6, 28.7, 0.5)) + list(np.arange(36.8, 37.6, 0.35)) + list(np.arange(46.0, 49.0, 0.6)) + list(np.arange(20.62, 21.9, 0.55)) + list(np.arange(22.5, 23.4, 0.6)):    # passos (busca de dia e de noite)
     put(t, step_(), 0.16)
+for t in np.arange(34.72, 35.65, 0.13):                                  # patinhas do collie correndo pro muro
+    put(t, step_(), 0.10)
 for t in list(np.arange(24.6, 28.7, 0.18)) + list(np.arange(Wt('veio'), Wt('veio') + 0.55, 0.09)) + list(np.arange(Wt('embora'), Wt('mesmo'), 0.09)) + list(np.arange(35.7, 37.7, 0.18)):   # patas
     put(t, patter(), 0.10)
 # ---- sons dos memes (sintetizados aqui; grilo do Mixkit, licença livre) ----

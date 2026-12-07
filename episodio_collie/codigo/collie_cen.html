@@ -93,6 +93,12 @@ function cottage(seed){return ptx(1100,800,seed,(c,w,h,R)=>{inked(c,()=>{c.begin
   inked(c,()=>{c.beginPath();c.rect(800,120,90,150)},'#8a8680',7);inked(c,()=>{c.beginPath();c.rect(460,520,170,260)},'#3a4a3a',7);
   for(const x of [170,780])inked(c,()=>{c.beginPath();c.rect(x,440,160,130)},'#e8d89a',7),c.strokeStyle=INK,c.lineWidth=5,c.beginPath(),c.moveTo(x+80,440),c.lineTo(x+80,570),c.stroke();
   c.fillStyle='rgba(235,235,235,.75)';for(let i=0;i<5;i++){c.beginPath();c.arc(845+i*30,90-i*22,26+i*8,0,7);c.fill()}})}
+function glow(seed,col='255,214,120'){return ptx(256,256,seed,(c,w,h,R)=>{const g=c.createRadialGradient(128,128,4,128,128,124);g.addColorStop(0,`rgba(${col},1)`);g.addColorStop(0.18,`rgba(${col},.85)`);g.addColorStop(1,`rgba(${col},0)`);c.fillStyle=g;c.fillRect(0,0,w,h)})}
+function cottageNight(seed){return ptx(900,620,seed,(c,w,h,R)=>{inked(c,()=>{c.beginPath();c.rect(50,250,800,350)},'#2e3440',8);inked(c,()=>{c.beginPath();c.moveTo(20,260);c.lineTo(450,40);c.lineTo(880,260);c.closePath()},'#1e222c',8);
+ inked(c,()=>{c.beginPath();c.rect(640,70,60,120)},'#2a2e38',6);for(const x of [150,560]){inked(c,()=>{c.beginPath();c.rect(x,330,150,120)},'#ffd27a',7);c.strokeStyle=INK;c.lineWidth=6;c.beginPath();c.moveTo(x+75,330);c.lineTo(x+75,450);c.moveTo(x,390);c.lineTo(x+150,390);c.stroke()}
+ inked(c,()=>{c.beginPath();c.rect(380,380,120,220)},'#3a2a1c',7);for(let i=0;i<60;i++)brush(c,R,60+R()*780,260+R()*330,30,8,'rgba(255,255,255,.05)')})}
+function lonetree(seed){return ptx(520,700,seed,(c,w,h,R)=>{inked(c,()=>{c.beginPath();c.moveTo(240,700);c.quadraticCurveTo(250,520,200,380);c.lineTo(230,370);c.quadraticCurveTo(275,470,290,440);c.quadraticCurveTo(320,380,360,330);c.lineTo(380,345);c.quadraticCurveTo(300,470,300,700);c.closePath()},'#5a4232',7);
+ for(const [x,y,r] of [[260,250,150],[150,300,100],[370,290,110],[270,150,110]])inked(c,()=>{c.beginPath();c.arc(x,y,r,0,7)},'#5e7a44',7);for(let i=0;i<50;i++)brush(c,R,140+R()*260,130+R()*240,30,10,i%2?'rgba(255,255,255,.12)':'rgba(0,0,0,.12)',R()*3)})}
 function peat(seed){return ptx(520,300,seed,(c,w,h,R)=>{for(let r=0;r<4;r++)for(let k=0;k<5-r;k++)inked(c,()=>{c.beginPath();c.roundRect(30+k*92+r*46,240-r*58,88,54,8)},['#4a3222','#5a3e2a','#3e2a1c'][(k+r)%3],5)})}
 function spade(seed){return ptx(120,520,seed,(c,w,h,R)=>{inked(c,()=>{c.beginPath();c.rect(52,20,16,380)},'#8a5a32',5);inked(c,()=>{c.beginPath();c.moveTo(30,390);c.lineTo(90,390);c.lineTo(84,500);c.lineTo(36,500);c.closePath()},'#7a7a80',5);inked(c,()=>{c.beginPath();c.rect(30,10,60,18)},'#8a5a32',4)})}
 function rushes(seed,s=1){return ptx(600,500,seed,(c,w,h,R)=>{for(let k=0;k<70;k++){c.strokeStyle=['#4e6e34','#6a8a44','#3e5a2a','#7a9a50'][k%4];c.lineWidth=7+R()*4;c.lineCap='round';const x=60+R()*480;c.beginPath();c.moveTo(x,500);c.quadraticCurveTo(x+(R()-0.5)*60,250,x+(R()-0.5)*120,20+R()*140);c.stroke()}
@@ -110,7 +116,8 @@ function stars(G,seed){card(G,ptx(1024,1024,seed,(c,w,h,R)=>{for(let i=0;i<160;i
  stand(G,drywall(2050,10,1.1),10,1.1,-8.5,-3.2);stand(G,drywall(2051,10,1.1),10,1.1,7.5,-3.4);
  for(let i=0;i<8;i++)stand(G,heather(2060+i),1.2,0.64,-7+i*2.1,-2.2-((i*3)%3)*0.6);
  for(let i=0;i<7;i++)stand(G,sheepFar(2080+i),0.55,0.39,-12+i*4.2,-14-((i*5)%3)*3);
- grassTufts(G,2090,10,-6,6,-1.0,0.5);
+ grassTufts(G,2090,10,-6,6,-1.0,0.5);stand(G,lonetree(2095),3.0,4.0,6.5,-9);stand(G,lonetree(2096),2.2,2.9,-9.5,-12);
+ for(let i=0;i<6;i++)stand(G,sheepFar(2097+i),0.7,0.49,-5+i*2.6,-7.5-((i*2)%3)*1.2);stand(G,rock(2099),1.2,0.75,4.2,-2.6);
  SC_.push({g:G,name:'0_morro_chale',pos:[0,1.5,7],look:[0,1.2,-2]});}
 // ================= 1) CAMPO DE TURFA =================
 {const G=new THREE.Group();scene.add(G);
@@ -127,15 +134,19 @@ function stars(G,seed){card(G,ptx(1024,1024,seed,(c,w,h,R)=>{for(let i=0;i<160;i
  hills(G,2220,'#2a3a4a',3,-58,160,1.2);hills(G,2221,'#223040',0.5,-34,120,1.0);hills(G,2222,'#3a4a5a',-0.5,-18,90,0.7);
  frostGround(G,2230,12,-30);
  stand(G,drywall(2250,12,1.1),12,1.1,-4,-3.2);for(let i=0;i<10;i++)stand(G,heather(2260+i),1.2,0.64,-8+i*1.8,-2.4-((i*3)%3)*0.5);
+ stand(G,cottageNight(2270),4.2,2.9,-3.5,-14);card(G,glow(2271),3.0,3.0,-3.5,1.3,-13.9);
+ [[3.5,1.6,-16],[6.0,2.4,-22],[-2.0,2.8,-26],[9.5,3.2,-28]].forEach(([x,y,z],i)=>card(G,glow(2280+i),1.2,1.2,x,y,z));
+ stand(G,rushes(2290),2.0,1.2,2.6,-1.4);stand(G,rushes(2291),1.6,1.0,-1.2,-1.8);
  SC_.push({g:G,name:'2_noite',pos:[0,1.5,7],look:[0,1.2,-2]});}
 // ================= 3) A MANHÃ: o muro de pedra (1,5 m) e o junco atrás =================
 {const G=new THREE.Group();scene.add(G);
- sky(G,2301,'#d2d8d6','#efebe2',null);
- hills(G,2320,'#a8b4a0',3,-55,160,1.0);hills(G,2321,'#94a68a',0.5,-30,110,0.8);fog(G,2330,3,2.5,-12);
+ sky(G,2301,'#6f9cc4','#cfe0e6',null);clouds(G,2310,5,13,-56);
+ hills(G,2320,'#8a9c7a',3,-55,160,1.1);hills(G,2321,'#7a9a5a',0.5,-30,110,0.9);hills(G,2322,'#6e8c50',-0.4,-16,80,0.6);
+ stand(G,lonetree(2335),3.4,4.6,2.8,-11);stand(G,lonetree(2334),2.4,3.2,-3.0,-15);for(let i=0;i<5;i++)stand(G,sheepFar(2336+i),0.6,0.42,-9+i*4.5,-10-((i*3)%3)*1.5);
  grassGround(G,2340,12,-30,'#8fa66e',['#7e9660','#a8bc86','#6e8a52','#c4d0a8']);
  stand(G,drywall(2350,18,1.5),18,1.5,0,-1.7);                       // o MURO (dyke) de 1,5 m
  stand(G,rushes(2360),2.2,1.30,1.1,-0.95);stand(G,rushes(2361),1.4,0.90,-2.4,-0.7);stand(G,rushes(2362),1.6,1.0,3.8,-0.8);   // junco do LADO DE CÁ do muro (onde o menino dorme)
- grassTufts(G,2370,12,-7,7,0.6,0.55);fog(G,2380,2,1.2,-4,0.4);
+ grassTufts(G,2370,12,-7,7,0.6,0.55);
  SC_.push({g:G,name:'3_muro_junco',pos:[0,1.5,7],look:[0,1.2,-2]});}
 // ---------- papel por cima (vinheta igual ao aprovado) ----------
 {const c=$('pp').getContext('2d');c.fillStyle='#ffffff';c.fillRect(0,0,W,H);paperT(c,W,H,99,30);const g=c.createRadialGradient(W/2,H*0.45,H*0.3,W/2,H*0.45,H*0.75);g.addColorStop(0,'rgba(255,255,255,0)');g.addColorStop(1,'rgba(150,120,90,.45)');c.fillStyle=g;c.fillRect(0,0,W,H)}

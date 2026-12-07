@@ -166,6 +166,15 @@ def draw(P):
         body.append(T(cxb + x * cr - y * sr, cyb + x * sr + y * cr))
     out += [sif.region(body, PRETO)]
     out.append(sif.outline(body + [body[0]], LINHA, LW))
+    # pelo: tufinhos claros no dorso e na anca (brilho do pelo preto), curvados pra trás
+    for j in range(6):
+        u = -0.75 + 0.27 * j
+        a0 = math.pi * (0.40 + 0.06 * (j % 2))
+        px_, py_ = erx * u * 0.95, ery * (0.55 - 0.10 * (j % 3))
+        X0, Y0 = cxb + px_ * cr - py_ * sr, cyb + px_ * sr + py_ * cr
+        L_ = 0.06 + 0.015 * (j % 2)
+        pts_f = [(X0, Y0), (X0 - L_ * 0.5 * cr + 0.012 * sr, Y0 - L_ * 0.5 * sr - 0.012 * cr), (X0 - L_ * cr, Y0 - L_ * sr - 0.004)]
+        out.append(sif.outline([T(*q) for q in pts_f], '#57504f', LW * 0.55))
     if sent:                                                          # coxa de perto + pata de trás branca à frente
         hz = _ell(*T(hip[0] + 0.05, hip[1] - 0.01), 0.15 * U, 0.13 * U, 24, rot=0.25 * fs)
         out += [sif.region(hz, PRETO), sif.outline(hz[6:26] if False else hz + [hz[0]], LINHA, LW)]

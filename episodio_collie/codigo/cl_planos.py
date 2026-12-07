@@ -261,11 +261,24 @@ K06M = AT.filled([
 ])
 
 
+TB6 = CUT6 - T0f                                                # B: busca no morro
+TC6 = W('nada') - 0.05 - T0f                                    # C: "Nada." a mãe de perto
+LENTO6 = dict(adj='busca: passo lento, olhando o chão', step=0.55, T=18, bob=1.2, sway=0.010, tilt=2.0, lift=1.5, arm=12, elbow=0.6, lean=4.0, twist=5)
+EXV6, XWV6_ = B.andar('vizinho', -90.0, 4.6, dirx=-1, perfil=LENTO6)
+EXQ6, XWQ6_ = B.andar('policial_annan', -90.0, 3.5, dirx=-1)
+XWV6 = lambda tl: XWV6_(max(0.0, tl - TB6)); XWQ6 = lambda tl: XWQ6_(max(0.0, tl - TB6))
+KV6 = AT.filled([(0.0, B.base(-90.0, expr='sad', look=(-0.4, -0.7), brow_up=0.3)), (0.7, dict(look=(-0.6, 0.2))), (1.4, dict(look=(-0.3, -0.8))), (3.25, dict())])
+KQ6 = AT.filled([(0.0, B.base(-90.0, expr='neutral', look=(-0.6, -0.5))), (0.8, dict(look=(-0.2, -0.9))), (3.25, dict())])
+
+
 def c06_cam(tl):
     t = tl + T0f
-    if t >= CUT6:                                               # corte: a mãe de perto ("três dias. Nada.")
-        k = ease((t - CUT6) / (T1f - CUT6))
+    if tl >= TC6:                                               # corte: a mãe de perto ("Nada.")
+        k = ease((tl - TC6) / (T1f - T0f - TC6))
         return dict(pos=[0.95, 1.10, -0.3 + 2.4 - 0.2 * k], look=[0.95, 0.95, -0.3])
+    if t >= CUT6:                                               # a busca: acompanha os dois andando no morro, olhando o chão
+        mx = (XWV6(tl) + XWQ6(tl)) / 2 + 0.1
+        return dict(pos=[mx, 1.10, -2.0 + 5.3], look=[mx, 0.82, -2.0])
     x = 0.20 + 0.15 * ease(tl / 1.4)
     return dict(pos=[x, 1.05, 4.0], look=[x, 0.78, -0.6])
 
@@ -277,36 +290,86 @@ def c06_over(im, tq, tf, shot, qd):
     return im
 
 
-SH['c06'] = PGN.Shot('c06', 0, T0f, T1f, B.fix(c06_cam, 54, -0.10), main='mae', cuts=(int(round((CUT6 - T0f) * 24)),),
+_inB6 = lambda tl: TB6 <= tl < TC6
+SH['c06'] = PGN.Shot('c06', 0, T0f, T1f, B.fix(c06_cam, 54, -0.10), main='mae', cuts=(int(round(TB6 * 24)), int(round(TC6 * 24))),
                      actors=[dict(name='policial', style='policial_annan', XW=XWP, ZW=-1.2, fk=KP, feet=FEETH, seed=61, extra=EXP, on=lambda tl: tl + T0f < CUT6,
                                   post=lambda lim, P, tl: B.lanterna(lim, P, tl, 'R', luz=False)),
-                             dict(name='mae', style='mae', XW=0.95, ZW=-0.3, fk=K06M, feet=FEETH, seed=62)], overlay=c06_over)
+                             dict(name='mae', style='mae', XW=0.95, ZW=-0.3, fk=K06M, feet=FEETH, seed=62, on=lambda tl: not _inB6(tl)),
+                             dict(name='vizinho', style='vizinho', XW=XWV6, ZW=-1.7, fk=KV6, feet=FEETH, seed=63, extra=lambda tl, e: EXV6(max(0.0, tl - TB6), e), on=_inB6,
+                                  post=lambda lim, P, tl: B.cajado(lim, P, tl, 'L')),
+                             dict(name='policial2', style='policial_annan', XW=XWQ6, ZW=-2.5, fk=KQ6, feet=FEETH, seed=64, extra=lambda tl, e: EXQ6(max(0.0, tl - TB6), e), on=_inB6,
+                                  post=lambda lim, P, tl: B.lanterna(lim, P, tl, 'R', luz=False))], overlay=c06_over)
+SH['c06'].main_t0 = 0.0
+
+
+def noite(im, qd, k=(0.62, 0.70, 0.95)):
+    """personagens no escuro: só os pixels dos atores ficam azulados e mais escuros (o fundo já é de noite)"""
+    import numpy as _np
+    from PIL import Image as _I
+    a = _np.asarray(_I.open(qd['png']).convert('RGBA'))[..., 3:4].astype(_np.float32) / 255.0
+    x = _np.asarray(im, _np.float32)
+    x = x * (1 - a) + x * _np.array(k, _np.float32) * a
+    return _I.fromarray(_np.uint8(_np.clip(x, 0, 255)))
 
 
 # ====================================================================== c07 E DE NOITE, O MORRO CONGELAVA (22,45-24,50)
 T0g, T1g = 22.45, 24.50
 
 
+TB7 = W('morro') - 0.05 - T0g
+EXV7, XWV7_ = B.andar('robert', 90.0, -1.9, perfil=LENTO6)       # (rosto escondido no escuro: um buscador de boina)
+XWV7 = XWV7_
+EXQ7, XWQ7_ = B.andar('vizinho', 90.0, -0.7)
+K7A = AT.filled([(0.0, B.base(90.0, expr='sad', look=(0.6, -0.4), arm_fk={'R': (-60.0, 60.0), 'L': (20.0, 60.0)})), (2.05, dict())])
+XB7, ZB7 = 2.35, -0.85
+K7B = AT.filled([
+    (0.0, B.base(-40.0, expr='sad', blink=1.0, hip=HIP0 * 0.78, head_dy=16.0, htilt=18.0, lean=8.0, arm_fk={'R': (35.0, 110.0), 'L': (35.0, 110.0)}, hand_shape={'R': 'fist', 'L': 'fist'})),
+    (0.17, dict(shrug=10.0)), (0.33, dict(shrug=0.0)), (0.5, dict(shrug=10.0)), (0.67, dict(shrug=0.0, htilt=22.0)), (1.0, dict(shrug=8.0)),
+    (2.05, dict(shrug=0.0, htilt=18.0)),
+])
+
+
 def c07_cam(tl):
-    k = ease(max(0.0, (tl - 0.8) / 1.25))                       # geral 0,8 s, depois desce até a geada do chão
-    return dict(pos=[lin(0.0, 0.4, k), lin(2.2, 0.55, k), lin(8.0, 2.2, k)], look=[lin(0.0, 0.5, k), lin(1.6, 0.15, k), lin(-6.0, -0.6, k)])
+    if tl < TB7:                                                # a busca de noite: duas lanternas andando perto do muro
+        mx = (XWV7(tl) + XWQ7_(tl)) / 2 + 0.2
+        return dict(pos=[mx, 1.15, -2.6 + 4.4], look=[mx, 0.85, -2.6])
+    k = ease((tl - TB7) / (T1g - T0g - TB7))                    # o menino sozinho no junco, na geada: aproxima devagar
+    return dict(pos=[XB7 - 0.05, 0.95, ZB7 + 2.7 - 0.35 * k], look=[XB7, 0.30, ZB7])
 
 
 def c07_over(im, tq, tf, shot, qd):
     t = tq + T0g
+    im = noite(im, qd)
+    qd['ov_txt'] = [(150, 1640, 930, 1900)] if t >= W('congelava') else []      # texto de verdade: só o carimbo (a cor de noite não é texto)
     from PIL import ImageDraw
-    d = ImageDraw.Draw(im)
+    d = ImageDraw.Draw(im, 'RGBA')
     for j in range(46):                                         # cristais de geada brilhando (cada desenho piscam diferente)
         x = (j * 157) % 1080; y = 380 + (j * 271) % 1100
         on = ((j * 7 + int(tq * 12)) % 5) < 2
         if on:
             r = 6 + (j % 3) * 3
             d.line((x - r, y, x + r, y), fill=(240, 248, 255), width=3); d.line((x, y - r, x, y + r), fill=(240, 248, 255), width=3)
+    if 'menino' in qd['actors']:                                # bafo de frio saindo da boca, em ciclos de respiração
+        a = qd['actors']['menino']
+        hx, hy = shot.to_screen(qd['f'], a, a['head'])
+        ph = (tq * 0.9) % 1.0
+        if ph < 0.6:
+            for i in range(3):
+                r = (30 + 60 * ph + 16 * i) * a['z']
+                cx = hx - (90 + 160 * ph + 45 * i) * a['z']; cy = hy + (50 - 70 * ph - 14 * i) * a['z']
+                al = int(200 * (1 - ph / 0.6) * (1 - 0.22 * i))
+                d.ellipse((cx - r, cy - r * 0.7, cx + r, cy + r * 0.7), fill=(235, 242, 250, al))
     stamp(im, 'GEADA', t, W('congelava'), 120, rot=-4, col=(40, 90, 150))
     return im
 
 
-SH['c07'] = PGN.Shot('c07', 2, T0g, T1g, c07_cam, overlay=c07_over)
+_inA7 = lambda tl: tl < TB7
+SH['c07'] = PGN.Shot('c07', 2, T0g, T1g, B.fix(c07_cam, 50, -0.08), main='menino', main_t0=TB7, cuts=(int(round(TB7 * 24)),),
+                     actors=[dict(name='buscador', style='robert', XW=XWV7, ZW=-2.3, fk=K7A, feet=FEETH, seed=71, extra=EXV7, on=_inA7,
+                                  post=lambda lim, P, tl: B.lanterna(lim, P, tl, 'R', luz=True)),
+                             dict(name='vizinho', style='vizinho', XW=XWQ7_, ZW=-2.8, fk=K7A, feet=FEETH, seed=72, extra=EXQ7, on=_inA7,
+                                  post=lambda lim, P, tl: B.lanterna(lim, P, tl, 'R', luz=True)),
+                             dict(name='menino', style='menino', XW=XB7, ZW=ZB7, fk=K7B, feet=FEETH, seed=73, on=lambda tl: not _inA7(tl))], overlay=c07_over)
 
 
 # ====================================================================== c08 NO QUARTO DIA, O SEU ROBERT (24,50-28,80)
@@ -380,7 +443,7 @@ SH['c09'].main_t1 = CUT9 - T0i
 
 
 # ====================================================================== c10 ELE ASSOBIOU... E FOI EMBORA DE NOVO (31,50-35,70)
-T0j, T1j = 31.50, 35.70
+T0j, T1j = 31.50, 34.70
 ta_, tv_, te_, tn_, tp_ = (W('assobiou') - T0j, W('veio') - T0j, W('embora') - T0j, W('novo') - T0j, W('mesmo') - T0j)
 KR10 = AT.filled([
     (0.0, B.base(70.0, expr='neutral', look=(0.6, 0.2), arm_fk={'R': (55.0, 110.0), 'L': (20.0, 60.0)}, hand_shape={'R': 'point', 'L': 'fist'})),   # já levando a mão à boca
@@ -435,7 +498,7 @@ SH['c10'] = PGN.Shot('c10', 0, T0j, T1j, B.fix(c10_cam, 54, -0.17), main='robert
 
 
 # ====================================================================== c11 O PASTOR ENTENDEU. E FOI ATRÁS. (35,70-37,70)
-T0k, T1k = 35.70, 37.70
+T0k, T1k = 35.70, 36.80
 EXR11, XWR11 = B.andar('robert', 90.0, 0.45)
 tent = W('entendeu') - T0k
 EX11 = EXR11                                                   # anda o plano todo (acena que sim andando): sem troca brusca parado->andando
@@ -638,6 +701,51 @@ SH['c15'] = PGN.Shot('c15', 0, T0o, T1o, B.fix(c15_cam, 49, -0.10), main='elad',
                                   extra=lambda tl, e: dict(smear_k=True) if int(round(tl * 12)) in (30, 31, 32) else {},
                                   post=lambda lim, P, tl: B.gorro(lim, P, tl, 'L'))], overlay=c15_over)
 
-ORDEM = ['c01', 'c02', 'c03', 'c04', 'c05', 'c06', 'c07', 'c08', 'c09', 'c10', 'c11', 'c12', 'c13', 'c14', 'c15']
-INICIO = dict(c01=0.0, c02=6.30, c03=10.70, c04=13.45, c05=16.75, c06=19.20, c07=22.45, c08=24.50, c09=28.80, c10=31.50, c11=35.70, c12=37.70,
+
+# ====================================================================== c10b PRO MESMO LADO: o collie corre até o muro (34,70-35,70)  [NOVO]
+T0j2, T1j2 = 34.70, 35.70
+
+
+def c10b_cao(tl):
+    x = -1.6 + 1.9 * tl
+    return dict(X=x, Z=-0.15, th=80.0, pose='corre', fase=tl * 4.2, sq=-0.22 * abs(math.sin(tl * 13)), orelha=0.9, feliz=0.3,
+                hy=0.05 * abs(math.sin(tl * 13)), olhar=(0.6, 0.1) if tl < 0.6 else (-1.0, 0.3))
+
+
+def c10b_cam(tl):
+    x = c10b_cao(tl)['X']
+    return dict(pos=[x - 0.05, 0.62, -0.15 + 3.7], look=[x - 0.12, 0.40, -0.15])
+
+
+def c10b_over(im, tq, tf, shot, qd):
+    stamp(im, 'DE NOVO', tq + T0j2, W('novo'), 120, rot=5)
+    return im
+
+
+SH['c10b'] = PGN.Shot('c10b', 3, T0j2, T1j2, c10b_cam, pigs=[B.cao('collie', c10b_cao)], overlay=c10b_over)
+
+
+# ====================================================================== c11b E FOI ATRÁS: o pastor atravessa o campo atrás do collie (36,80-37,70)  [NOVO]
+T0k2, T1k2 = 36.80, 37.70
+RAPIDO = dict(adj='pastor apressado', step=0.85, T=12, bob=1.8, sway=0.012, tilt=3.0, lift=2.4, arm=24, elbow=0.8, lean=7.0, twist=7)
+EXR11b, XWR11b = B.andar('robert', 90.0, -1.4, perfil=RAPIDO)
+KR11b = AT.filled([(0.0, B.base(90.0, expr='neutral', brow_up=0.5, look=(0.7, -0.2))), (0.5, dict(look=(0.8, 0.0))), (0.9, dict())])
+
+
+def c11b_cao(tl):
+    return dict(X=XWR11b(tl) + 1.15, Z=0.15, th=80.0, pose='trote', fase=tl * 3.0, olhar=(-1.0, 0.3), orelha=1.0, feliz=0.4)
+
+
+def c11b_cam(tl):
+    mx = XWR11b(tl) + 0.55
+    return dict(pos=[mx, 1.0, -0.35 + 5.2], look=[mx, 0.68, -0.35])
+
+
+SH['c11b'] = PGN.Shot('c11b', 3, T0k2, T1k2, B.fix(c11b_cam, 50, -0.12), main='robert', pigs=[B.cao('collie', c11b_cao)],
+                      actors=[dict(name='robert', style='robert', XW=XWR11b, ZW=-0.35, fk=KR11b, feet=FEETH, seed=112, extra=EXR11b,
+                                   post=lambda lim, P, tl: B.cajado(lim, P, tl, 'L'))])
+
+
+ORDEM = ['c01', 'c02', 'c03', 'c04', 'c05', 'c06', 'c07', 'c08', 'c09', 'c10', 'c10b', 'c11', 'c11b', 'c12', 'c13', 'c14', 'c15']
+INICIO = dict(c01=0.0, c02=6.30, c03=10.70, c04=13.45, c05=16.75, c06=19.20, c07=22.45, c08=24.50, c09=28.80, c10=31.50, c10b=34.70, c11=35.70, c11b=36.80, c12=37.70,
               c13=42.60, c14=49.20, c15=50.40)

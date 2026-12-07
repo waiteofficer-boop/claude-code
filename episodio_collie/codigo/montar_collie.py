@@ -5,7 +5,7 @@ from PIL import Image, ImageDraw, ImageFont
 import plano1 as P1
 FPS = 24; NT = int(round(55.92 * FPS))
 _SH = [('c01', 0.0), ('c02', 6.30), ('c03', 10.70), ('c04', 13.45), ('c05', 16.75), ('c06', 19.20), ('c07', 22.45), ('c08', 24.50), ('c09', 28.80),
-       ('c10', 31.50), ('c11', 35.70), ('c12', 37.70), ('c13', 42.60), ('c14', 49.20), ('c15', 50.40)]
+       ('c10', 31.50), ('c10b', 34.70), ('c11', 35.70), ('c11b', 36.80), ('c12', 37.70), ('c13', 42.60), ('c14', 49.20), ('c15', 50.40)]
 SEG = [('saida_' + n, int(round(t * FPS)), -int(round(t * FPS))) for n, t in _SH]
 FIX = {}
 W = json.load(open('vo_collie/palavras.json'))
