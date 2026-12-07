@@ -27,7 +27,7 @@ novo('irma', 'cutlar', 'none', 'blouse', 0.80, pb=0.0, body=dict(R=0.112, TH=0.1
      style_extra=dict(hair_style='bun', lashes=True, saia_longa=True, saia='#c86a5a', saia_dk='#a85446', avental='#f6efe0'))
 EC.C5.BELT['irma'] = ('#f6efe0', '#f6efe0')
 # O MENINO (2 anos e meio): cabeçudo, macacão, gorrinho de lã amarelo
-novo('menino', 'cutlar', 'cap', 'shirt', 0.78, pb=0.06, body=dict(R=0.112, TH=0.11, LL=0.075, LA=0.068, AW=0.020),
+novo('menino', 'cutlar', 'cap', 'shirt', 0.78, pb=0.06, body=dict(R=0.112, TH=0.11, LL=0.075, LA=0.056, AW=0.018),
      c=dict(skin='#f8d2b4', skin_sh='#dcb090', vest='#4a6a8a', vest_sh='#3a566e', leg='#4a6a8a', leg_far='#3a566e', hair='#c89a5a', hatCol='#e0b040', capW='#e0b040', cap='#e0b040', cap_sh='#c09030', stripe='#c89a30', brim='#c09030'),
      skin='#f8d2b4', skin_sh='#dcb090', sleeve='#e8dcc4', sleeve_dk='#ccbea4', sleeve_f=0.92, sleeve_w=1.40,
      hair='#c89a5a', hair_dk='#9a7038', hair_lt='#e8ba78', stache_kind='none', beard=None, glasses=False, hairdo='cap',
@@ -47,3 +47,10 @@ novo('vizinho', 'pickett', 'flatcap', 'shirt', 1.10, pb=0.06, body=dict(R=0.100,
 for st, bc in (('vizinho', '#3e4440'), ('robert', '#3a2a1c'), ('menino', '#3a566e'), ('policial_annan', '#141826')):
     EC.C5.BELT[st] = (bc, bc)
 ELENCO = ['robert', 'mae', 'irma', 'menino', 'policial_annan', 'vizinho']
+
+# ---- correções (Waite: "personagens estranhos"): sem fivela/braguilha em vestido, avental e macacão; sem vincos soltos nas mangas;
+# mãos de criança menores
+EC.C5.SEM_CINTO.update({'mae', 'irma', 'menino'})
+EC.C5.SEM_VINCO.update(ELENCO)
+for _n, _k in (('menino', 0.78), ('irma', 0.86)):
+    EC.ES2.CAST[_n]['hand_k'] = _k
