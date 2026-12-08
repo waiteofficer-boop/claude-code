@@ -8,7 +8,7 @@ novo = EC.novo
 novo('carregador', 'griffin', 'flatcap', 'vest', 1.55, pb=0.26, body=dict(R=0.104, TH=0.28, LL=0.21, AW=0.032),
      c=dict(skin='#f0b890', skin_sh='#d29670', vest='#3a322c', vest_sh='#28221e', leg='#2e3240', leg_far='#232632', hair='#9a948a', hatCol='#262c3e', capW='#2a3044', cap_sh='#1c2030', stripe='#1c2030', brim='#1a1e2c'),
      skin='#f0b890', skin_sh='#d29670', sleeve='#efe6d2', sleeve_dk='#d2c6ac', sleeve_f=0.50, sleeve_w=1.55,
-     hair='#6a4426', hair_dk='#45291a', hair_lt='#94673e', stache='#6a4426', stache_kind='walrus', beard=None, beard_col='#6a4426', beard_dk='#45291a',
+     hair='#9a948a', hair_dk='#6e6a62', hair_lt='#c4beb4', stache='#8a6a50', stache_kind='walrus', beard=None, beard_col='#8a6a50', beard_dk='#5e4634',
      glasses=False, hairdo='cap', hat_on=True, shorts=False, sock=False, laces=False, boot='#1e1814', boot_dk='#100c0a',
      nose=(0.22, 0.20), nose_col='#e8926c', eye=(0.30, 0.34), belt=None)
 EC.ES2.CAST['carregador']['hand_k'] = EC.ES2.CAST['carregador']['hand_k'] * 1.30          # mãos grandes
@@ -58,6 +58,12 @@ EC.C5.SEM_VINCO.update({'dama', 'touca', 'menino1', 'menino2', 'cartola'})
 for _n in ('dama', 'touca'):
     EC.C5.BELT[_n] = (__import__('estilos').STYLE[_n]['c']['vest'], __import__('estilos').STYLE[_n]['c']['vest'])
 ELENCO = ['carregador', 'guarda']
+for _n, _hd, _ey in (('dama', dict(sx=0.92, sy_top=1.02, sy_bot=1.30), (0.15, 0.20)), ('touca', dict(sx=1.10, sy_top=0.96, sy_bot=1.10), (0.13, 0.15)),
+                     ('cartola', dict(sx=0.95, sy_top=1.00, sy_bot=1.42), (0.13, 0.14)), ('menino1', dict(sx=1.06, sy_top=1.02, sy_bot=1.06), (0.20, 0.24)),
+                     ('menino2', dict(sx=0.98, sy_top=1.05, sy_bot=1.14), (0.17, 0.21))):
+    EC.ES2.CAST[_n].update(head=_hd, eye=_ey, eye_u=0.34)
+EC.ES2.CAST['cartola'].update(brow='#d8d2ca', brow_w=1.4)
+EC.ES2.CAST['menino2'].update(brow='#4a2a14', brow_w=1.2)
 FIGURANTES = ['dama', 'menino1', 'menino2', 'cartola', 'touca']
 
 
@@ -111,4 +117,50 @@ def apito(lim, P, tl, mao='R'):
     return out
 
 
-PROPS = dict(dama=dict(post=plumas), touca=dict(pre=touca_tras, post=touca_frente), guarda=dict(post=apito))
+def bolsinha(lim, P, tl, mao='R'):
+    hx, hy = lim[mao]['hand']; R = _R()
+    alca = [(hx - 0.10 * R, hy), (hx, hy - 0.15 * R), (hx + 0.10 * R, hy)]
+    b = [(hx - 0.28 * R, hy + 0.10 * R), (hx + 0.28 * R, hy + 0.10 * R), (hx + 0.22 * R, hy + 0.55 * R), (hx - 0.22 * R, hy + 0.55 * R)]
+    return [_PG.outline(alca, '#1c1514', 0.05 * R), _PG.region(b, '#3a2030'), _PG.outline(b + [b[0]], '#1c1514', 0.04 * R),
+            _PG.region(_PG.ellipse(hx, hy + 0.14 * R, 0.05 * R, 0.05 * R, 10), '#d8b048')] + plumas(lim, P, tl)
+
+
+def cesta(lim, P, tl, mao='L'):
+    hx, hy = lim[mao]['hand']; R = _R() * 2.0
+    alca = [(hx - 0.30 * R, hy + 0.25 * R)] + [(hx + 0.30 * R * _m.cos(a), hy + 0.25 * R - 0.40 * R * _m.sin(a)) for a in [_m.pi * i / 10 for i in range(11)]][::-1]
+    b = [(hx - 0.42 * R, hy + 0.22 * R), (hx + 0.42 * R, hy + 0.22 * R), (hx + 0.32 * R, hy + 0.75 * R), (hx - 0.32 * R, hy + 0.75 * R)]
+    o = [_PG.outline(alca, '#1c1514', 0.07 * R), _PG.outline(alca, '#a07a44', 0.04 * R), _PG.region(b, '#b88a50'), _PG.outline(b + [b[0]], '#1c1514', 0.04 * R)]
+    for j in range(1, 4):
+        y = hy + 0.22 * R + j * 0.13 * R
+        o.append(_PG.outline([(hx - 0.40 * R + 0.02 * j * R, y), (hx + 0.40 * R - 0.02 * j * R, y)], '#7a5a30', 0.02 * R))
+    o.append(_PG.region([(hx - 0.30 * R, hy + 0.22 * R), (hx + 0.30 * R, hy + 0.22 * R), (hx, hy + 0.05 * R)], '#f2ece0'))
+    return o
+
+
+def sobrecasaca(lim, P, tl):
+    """aba da sobrecasaca até o joelho, por trás das pernas; colarinho alto branco; bengala na mão direita"""
+    R = _R()
+    hpR, hpL = lim['R']['hp'], lim['L']['hp']; knR, knL = lim['R']['kn'], lim['L']['kn']
+    xs = [hpR[0], hpL[0], knR[0], knL[0]]
+    x0, x1 = min(xs) - 0.95 * R, max(xs) + 0.95 * R
+    y0 = min(hpR[1], hpL[1]) - 0.60 * R; y1 = max(knR[1], knL[1]) + 0.25 * R
+    aba = [(x0 + 0.10 * R, y0), (x1 - 0.10 * R, y0), (x1, y1), ((x0 + x1) / 2 + 0.05 * R, y1 - 0.05 * R), (x0, y1)]
+    return [_PG.region(aba, '#2c2c3a'), _PG.outline(aba + [aba[0]], '#1c1514', 0.045 * R),
+            _PG.outline([((x0 + x1) / 2, y0 + 0.10 * R), ((x0 + x1) / 2 + 0.03 * R, y1 - 0.08 * R)], '#0e0e14', 0.03 * R)]
+
+
+def colarinho_bengala(lim, P, tl):
+    R = _R(); hx, hy = lim['head']
+    col = [(hx - 0.42 * R, hy + 1.42 * R), (hx + 0.42 * R, hy + 1.42 * R), (hx + 0.34 * R, hy + 1.68 * R), (hx - 0.34 * R, hy + 1.68 * R)]
+    h = lim['R']['hand']; G_ = max(lim['R']['foot'][1], lim['L']['foot'][1])
+    o = [_PG.region(col, '#f4f0e6'), _PG.outline(col + [col[0]], '#1c1514', 0.035 * R),
+         _PG.outline([(h[0], h[1] - 0.10 * R), (h[0] + 0.15 * R, G_)], '#1c1514', 0.12 * R), _PG.outline([(h[0], h[1] - 0.10 * R), (h[0] + 0.15 * R, G_)], '#5a3a22', 0.07 * R),
+         _PG.region(_PG.ellipse(h[0], h[1] - 0.12 * R, 0.10 * R, 0.07 * R, 12), '#d8b048')]
+    return o
+
+
+PROPS = dict(dama=dict(post=bolsinha), touca=dict(pre=touca_tras, post=lambda lim, P, tl: touca_frente(lim, P, tl) + cesta(lim, P, tl)), guarda=dict(post=apito),
+             cartola=dict(pre=sobrecasaca, post=colarinho_bengala))
+# poses próprias: onde vai cada mão (fração entre ombro e quadril; 'lado' = palma virada pra coxa)
+POSE_MAOS = dict(dama=dict(R=('cintura_frente', 'fist'), L=('lado', 'lado')), touca=dict(L=('frente', 'fist'), R=('lado', 'lado')),
+                 guarda=dict(R=('costas', 'fist'), L=('costas', 'fist')), cartola=dict(R=('bengala', 'fist'), L=('lado', 'lado')))

@@ -16,8 +16,32 @@ def cao(P):
 
 
 def gente(n, th, expr=None):
+    """2 passadas: 1ª acha ombro/quadril/joelho; 2ª põe cada mão no alvo da pose (braço dobra no cotovelo, palma pra coxa)"""
+    import math
     P = dict(pose_v3.stand(n, th)); P['style'] = n
     P['expr'] = expr or {'guarda': 'angry', 'carregador': 'happy'}.get(n, 'neutral')
+    lay, lim = PG.draw(dict(P), 4)
+    ct = math.cos(math.radians(th)); fs = 1 if math.sin(math.radians(th)) >= 0 else -1
+    cx_ = (lim['R']['sh'][0] + lim['L']['sh'][0]) / 2
+    spec = EL.POSE_MAOS.get(n, {})
+    hd, hs = {}, {}
+    for k in 'RL':
+        alvo, forma = spec.get(k, ('lado', 'lado'))
+        sx_ = lim[k]['sh'][0]; hpy = lim[k]['hp'][1]; kny = lim[k]['kn'][1]
+        sg = 1 if sx_ >= cx_ else -1
+        oy = lim[k]['hand'][1] - P['hands'][k][1]
+        if alvo == 'lado':
+            t = (sx_ + sg * 0.030 * PG.S * abs(ct) + 0.02 * PG.S * (1 - abs(ct)) * (1 if k == 'L' else 0), (hpy + kny) / 2)
+        elif alvo == 'cintura_frente':
+            t = (cx_ + sg * 0.02 * PG.S + fs * 0.05 * PG.S * (1 - abs(ct)), hpy - 0.05 * PG.S)
+        elif alvo == 'frente':
+            t = (sx_ + fs * 0.07 * PG.S * (1 - abs(ct)) - sg * 0.01 * PG.S, hpy - 0.01 * PG.S)
+        elif alvo == 'costas':
+            t = (cx_ + sg * 0.035 * PG.S * abs(ct) - fs * 0.06 * PG.S * (1 - abs(ct)), hpy - 0.02 * PG.S)
+        elif alvo == 'bengala':
+            t = (sx_ + sg * 0.06 * PG.S + fs * 0.06 * PG.S * (1 - abs(ct)), hpy + 0.02 * PG.S)
+        hd[k] = (t[0], t[1] - oy); hs[k] = forma
+    P['hands'] = hd; P['hand_shape'] = hs
     lay, lim = PG.draw(dict(P), 4)
     pr = EL.PROPS.get(n, {})
     if pr.get('post'): lay = lay + pr['post'](lim, P, 0.0)
@@ -34,20 +58,20 @@ ROWS.append(('JIM · poses', 'sentado de frente e 3/4 (cenas 1, 16, 17), pedindo
 F = dict(filhote=1, triste=0.6)
 ROWS.append(('JIM FILHOTE (3 semanas) · outro desenho', 'cabeça grande, patas grossas e curtas, barriguinha, costelas, orelhonas caídas, rabo ENTRE as pernas · tremor = 2 desenhos alternados',
              'cao', [('frente', dict(F, th=5)), ('3/4', dict(F, th=40, pose='sentado')), ('tremor · desenho 1', dict(F, th=90, tremor=1)), ('tremor · desenho 2', dict(F, th=90, tremor=2))]))
-ROWS.append(('JIM · olho e boca, 4 desenhos seguidos (prova de quadro a quadro)', 'olha → pisca e abre a boca → late "AU!" de olho fechado → abre o olhão de língua de fora',
-             'close', [('1', dict(th=60, pose='sentado')), ('2', dict(th=60, pose='sentado', blink=0.6, boca=0.3)), ('3', dict(th=60, pose='sentado', blink=1.0, boca=1.0, sq=0.3)), ('4', dict(th=60, pose='sentado', olhao=0.5, boca=0.6, lingua=True, feliz=0.6, sem_coracao=True))]))
+ROWS.append(('JIM · olho e boca, 4 desenhos seguidos (prova de quadro a quadro, exagerada)', '1 olha → 2 pálpebra desce em arco, boca abrindo → 3 "AU!": cabeça achata, bocão com dentes de cima, orelhas sobem → 4 OLHÃO salta da órbita cor de pelo',
+             'close', [('1', dict(th=60, pose='sentado')), ('2', dict(th=60, pose='sentado', blink=0.55, boca=0.35)), ('3', dict(th=60, pose='sentado', blink=1.0, boca=1.0, sq_cab=1.0, orelhas_sobem=1.0)), ('4', dict(th=60, pose='sentado', olhao=0.8, boca=0.5, lingua=True))]))
 ROWS.append(('CARREGADOR (sem nome nas fontes)', 'mais velho e largo, rosto quadrado, olhos pequenos, bigodão de morsa nas 4 vistas, boné de pala mole, colete, mangas arregaçadas, mãos grandes',
              'gente', [('frente', ('carregador', 5)), ('3/4', ('carregador', 40)), ('perfil', ('carregador', 90)), ('costas', ('carregador', 170))]))
-ROWS.append(('GUARDA DE PADDINGTON', 'alto e magro, rosto comprido, sobrancelha baixa e franzida, boca reta, quepe alto e duro com distintivo, apito na corrente',
+ROWS.append(('GUARDA DE PADDINGTON', 'alto e magro, rosto comprido, sobrancelha baixa e franzida, boca reta, quepe alto com distintivo, apito na corrente · mãos pra trás',
              'gente', [('frente', ('guarda', 5)), ('3/4', ('guarda', 40)), ('perfil', ('guarda', 90)), ('costas', ('guarda', 170))]))
 ROWS.append(('FIGURANTES (fundo)', 'dama de chapéu de plumas · meninos de suspensório e boné de jornaleiro · cavalheiro de cartola · senhora de touca',
-             'gente5', [('dama', ('dama', 30)), ('menino 1', ('menino1', 30)), ('menino 2', ('menino2', -30)), ('cartola', ('cartola', 30)), ('touca', ('touca', -30))]))
-REFS = ['REFERÊNCIAS indicadas pelo diretor (base de construção; os links ainda não foram abertos nesta sessão):',
-        '· Pluto, model sheet de "The Pointer" (1939) — vegalleries.com/node/27570: peito, cotovelo, pulso, jarrete',
-        '· Butch the Bulldog, "Bone Trouble" (1940) — vegalleries.com/node/27574: massas do tronco e pescoço',
-        '· model sheet de cachorro da MGM, anos 1940 — vegalleries.com/node/20774: vistas de frente e de costas',
-        '· Preston Blair, "Cartoon Animation", cap. de animais e quadrúpedes: construção por massas sólidas',
-        '· uniformes da Great Western Railway nos anos 1890: boné de pala do carregador, quepe do guarda']
+             'gente5', [('dama · bolsinha', ('dama', 30)), ('menino 1', ('menino1', 30)), ('menino 2', ('menino2', -30)), ('cartola · sobrecasaca e bengala', ('cartola', 30)), ('touca · cesta', ('touca', -30))]))
+REFS = ['REFERÊNCIAS ESTUDADAS (fichas abertas e copiadas em episodio_jim/elenco/referencias/):',
+        '· Pluto, "The Pointer" (1939): patas que afinam pouco, patinhas grandes de dedos carnudos (o do meio maior), pé de trás mais comprido, pescoço grosso',
+        '· Butch, "Bone Trouble" (1940): construção por bolas (peito grande, quadril menor) com as linhas de construção à vista',
+        '· Harman-Ising/MGM (1936): sentado de FRENTE = patas da frente juntas no meio, coxas grandes dos lados, pés de trás chatos pra fora',
+        '· Preston Blair, "Cartoon Animation": NÃO consultado (livro, sem acesso aqui)',
+        '· fotos de uniformes da GWR nos anos 1890: NÃO consultadas ainda (boné e quepe feitos de memória, conferir)']
 rend = []
 for nome, sub, tipo, items in ROWS:
     js = []
@@ -58,7 +82,7 @@ rr.finish()
 CW, CH, TH_ = 360, 470, 80
 H = 110 + len(rend) * (CH + TH_) + 40 * len(REFS) + 40
 W = Image.new('RGB', (CW * 5, H), BG); d = ImageDraw.Draw(W)
-d.text((24, 26), 'STATION JIM · folha do elenco · PROVA 2', fill=(60, 30, 20), font=F1)
+d.text((24, 26), 'STATION JIM · folha do elenco · PROVA 3', fill=(60, 30, 20), font=F1)
 y0 = 110
 for nome, sub, tipo, js in rend:
     d.text((24, y0), nome, fill=(170, 40, 30), font=F2); d.text((24, y0 + 32), sub, fill=(70, 55, 40), font=F3)

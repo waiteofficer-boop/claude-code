@@ -64,7 +64,7 @@ def blob(p, col, w=LW):
     return [sif.region(p, col), sif.outline(p + [p[0]], LINHA, w)]
 
 
-def tubo(pts, w0, w1, col, cap=True, out=True, wl=LW):
+def tubo(pts, w0, w1, col, cap=True, out=True, wl=LW, u_out=0.0):
     """traço de pincel 2D por pontos de tela (Catmull-Rom), largura w0 -> w1 em px"""
     if len(pts) == 2:
         pts = [pts[0], ((pts[0][0] + pts[1][0]) / 2, (pts[0][1] + pts[1][1]) / 2), pts[1]]
@@ -90,7 +90,8 @@ def tubo(pts, w0, w1, col, cap=True, out=True, wl=LW):
     poly = L + capE + R[::-1]
     o = [sif.region(poly, col)]
     if out:
-        o.append(sif.outline(L + capE + R[::-1], LINHA, wl))
+        i0 = int(u_out * (len(S) - 1))
+        o.append(sif.outline(L[i0:] + capE + R[::-1][:len(R) - i0], LINHA, wl))
     return o
 
 
@@ -143,7 +144,8 @@ def draw(P):
     if sent:
         up = 0.12 if pose == 'pedindo' else 0.0
         hip = (-0.10 * k, 0.12 * k, 0.0)
-        chest = (0.05 * k, (0.36 + up) * k + 0.03 + resp, 0.0) if not fil else (0.04, 0.20 + resp, 0.0)
+        chest = (0.06 * k, (0.29 + up) * k + 0.03 + resp, 0.0) if not fil else (0.04, 0.18 + resp, 0.0)
+        chR = (chR[0] * 1.05, chR[1], chR[2] * 1.18)                                   # peito largo tapa a barriga
         waist = lerp(hip, chest, 0.5)
         hpR = (0.13 * k, 0.13 * k, 0.11 * k)
     if sq:
@@ -176,8 +178,10 @@ def draw(P):
         tw = (0.030, 0.012)
     else:                                               # em pé: foice pra cima, abana de lado a lado (z)
         a = 0.35 * fe
-        sp = [t0, add(t0, (-0.06, 0.05 + 0.02 * a, 0.03 * wag)), add(t0, (-0.09, 0.13 + 0.03 * a, 0.08 * wag)), add(t0, (-0.07, 0.21 + 0.03 * a, 0.12 * wag)),
-              add(t0, (-0.03, 0.25 + 0.02 * a, 0.14 * wag))]
+        sp = [t0, add(t0, (-0.07, 0.04 + 0.02 * a, 0.03 * wag)), add(t0, (-0.12, 0.10 + 0.03 * a, 0.07 * wag)), add(t0, (-0.13, 0.16 + 0.03 * a, 0.10 * wag)),
+              add(t0, (-0.10, 0.19 + 0.02 * a, 0.11 * wag))]
+        if C.ct > 0.55:                                  # de frente: o rabo fica atrás do corpo (só a pontinha aparece)
+            sp = [add(p, (0.0, -0.09, 0.0)) for p in sp]
         tw = (0.030, 0.010)
     rd = sum(C.d(p) for p in sp) / len(sp)
     at(rd - 0.02 if not (fil or tr >= 0.5) else rd + 0.03, tubo([C.P(p) for p in sp], tw[0] * U * k * 1.25, tw[1] * U, MARROM))
@@ -185,7 +189,7 @@ def draw(P):
     # ---------------- PATAS
     ph = 2 * math.pi * fase
     amp = {'trote': 0.42, 'corre': 0.75}.get(pose, 0.0)
-    W1, W2 = (0.062 if not fil else 0.060), (0.040 if not fil else 0.046)          # filhote: patas grossas e curtas
+    W1, W2 = (0.078 if not fil else 0.085), (0.058 if not fil else 0.066)          # filhote: patas grossas e curtas
 
     def pata_frente(z, a, longe):
         side = 1 if z > 0 else -1
@@ -199,31 +203,38 @@ def draw(P):
             E = add(S, (-0.03 * k, -0.11 * k, 0.0))                                 # cotovelo junto ao peito
             Wr = (S[0] + 0.01 + 0.22 * math.sin(a) * k, 0.07 * k + lift, z)            # pulso
             if sent:
-                Wr = (S[0] + 0.02, 0.07 * k, z)
-            Pw = (Wr[0] + 0.035 * k + (0.03 * lift / 0.06 if lift else 0.0), 0.022 + lift * 0.5, z)
+                Wr = (S[0] + 0.02, 0.07 * k, z * 1.15)
+            Pw = (Wr[0] + 0.035 * k + (0.03 * lift / 0.06 if lift else 0.0), 0.022 + lift * 0.5, z * (1.25 if sent else 1.0))
         col = BRANCO_SH if longe else BRANCO
         pts = [C.P(S), C.P(E), C.P(Wr), C.P(Pw)]
         kk = k if not fil else 0.85
-        o = tubo(pts, W1 * U * kk * 1.15, W2 * U * kk, col, cap=False)
+        sc_ = 0.88 if longe else 1.0
+        o = tubo(pts, W1 * U * kk * 1.15 * sc_, W2 * U * kk * sc_, col, cap=False, u_out=0.30)
         o += patinha(Pw, col, side)
-        return (C.d(S) + 0.001 * side, o)
+        return ((-1.0 if longe else C.d(S) + 0.001 * side), o)
 
-    def patinha(p, col, side):
+    def patinha(p, col, side, tras=False):
         cx, cy = C.P(p)
-        rx, ry = C.rad(0.050 * k, 0.020 * k, 0.040 * k)
-        e = ell(cx + 0.012 * U * C.st * k, cy, max(rx, 0.03 * U * k), max(ry, 0.017 * U * k), 18)
-        o = blob(e, col, LW * 0.8)
-        for j in (-1, 1):                               # dedos
-            q = add(p, (0.035 * k, 0.0, 0.016 * j * k))
+        L_ = (0.075 if tras else 0.062) * k
+        rx, ry = C.rad(L_, 0.026 * k, 0.050 * k)
+        fwd = (0.020 if tras else 0.014) * U * C.st * k
+        e = ell(cx + fwd, cy, max(rx, 0.042 * U * k), max(ry, 0.024 * U * k), 22)
+        o = blob(e, col, LW * 0.85)
+        for j in (-1, 0, 1):                            # 3 dedos: risquinhos na frente da patinha (o do meio maior)
+            q = add(p, (L_ * 0.55, 0.0, 0.017 * j * k))
             qx, qy = C.P(q)
-            o.append(sif.outline([(qx, qy - 0.012 * U * k), (qx + 0.004 * U * C.st, qy + 0.006 * U)], LINHA, LW * 0.55))
+            hh = (0.020 if j == 0 else 0.015) * U * k
+            if abs(C.st) > 0.75 and j != 0: continue    # de perfil só se vê 1 divisão
+            if abs(C.st) > 0.75:
+                qx, qy = C.P(add(p, (L_ * 0.35, 0.0, 0.0)))
+            o.append(sif.outline([(qx, qy - hh), (qx + 0.004 * U * C.st, qy + 0.010 * U)], LINHA, LW * 0.6))
         return o
 
     def pata_tras(z, a, longe):
         side = 1 if z > 0 else -1
         Hj = add(hip, (0.02 * k, -0.02 * k, z * 0.9))
         if sent:                                        # sentado: coxa grande pra frente, pé no chão na frente
-            K = (hip[0] + 0.13 * k, 0.11 * k, z * 1.05); Hk = (hip[0] - 0.02, 0.04, z); Pw = (hip[0] + 0.12 * k, 0.02, z * 1.05)
+            K = (hip[0] + 0.13 * k, 0.11 * k, z * 1.45); Hk = (hip[0] + 0.02, 0.04, z * 1.6); Pw = (hip[0] + 0.15 * k, 0.02, z * 1.85)
         elif pose == 'deitado':
             K = (hip[0] + 0.10, 0.08, z * 1.1); Hk = (hip[0] - 0.03, 0.04, z); Pw = (hip[0] + 0.08, 0.02, z)
         else:
@@ -232,20 +243,10 @@ def draw(P):
             Hk = (Hj[0] - 0.07 * k + 0.16 * math.sin(a) * k, 0.12 * k + lift, z)     # jarrete dobrado pra trás
             Pw = (Hk[0] + 0.03 * k, 0.022 + lift * 0.5, z)
         col = BRANCO_SH if longe else BRANCO
-        # coxa grossa (massa)
-        cxk = lerp(Hj, K, 0.45)
-        cx, cy = C.P(cxk)
-        rx, ry = C.rad(0.085 * k, 0.10 * k, 0.05 * k)
-        rot = math.atan2(C.P(K)[1] - C.P(Hj)[1], C.P(K)[0] - C.P(Hj)[0]) - math.pi / 2
         kk = k if not fil else 0.85
-        o = tubo([C.P(K), C.P(Hk), C.P(Pw)], W2 * U * kk * 1.25, W2 * U * kk * 0.95, col, cap=False)
-        ce = ell(cx, cy, max(rx, 0.06 * U * k), max(ry, 0.07 * U * k), 26, rot=rot if abs(C.st) > 0.3 else 0.0)
-        o.append(sif.region(ce, col))
-        baixo = [q for q in ce if q[1] > cy - 0.2 * ry]                       # contorno só na metade de baixo: a coxa sai do corpo
-        baixo.sort(key=lambda q: math.atan2(q[1] - cy, q[0] - cx))
-        if len(baixo) > 2: o.append(sif.outline(baixo, LINHA, LW))
-        o += patinha(Pw, col, side)
-        return (C.d(Hj) + 0.001 * side, o)
+        o = tubo([(C.P(K)[0] * 0.75 + C.P(Hj)[0] * 0.25, C.P(K)[1] * 0.75 + C.P(Hj)[1] * 0.25), C.P(K), C.P(Hk), C.P(Pw)], W2 * U * kk * 1.35, W2 * U * kk * 0.95, col, cap=False, u_out=0.28)
+        o += patinha(Pw, col, side, tras=True)
+        return ((-1.0 if longe else C.d(Hj) + 0.001 * side), o)
 
     near = 1 if C.st >= 0 else -1                       # qual lado (z) está perto
     for z, ofs in ((0.075 * k, 0.0), (-0.075 * k, 0.5)):
@@ -256,7 +257,13 @@ def draw(P):
 
     # ---------------- TRONCO: peito grande, cintura, quadril (união das massas) + sela marrom
     els = []
-    for c, r in ((chest, chR), (waist, wsR), (hip, hpR)):
+    masses = [(chest, chR), (waist, wsR), (hip, hpR)]
+    for zz in (0.075 * k, -0.075 * k):
+        if sent:
+            masses.append(((hip[0] + 0.07 * k, 0.12 * k, zz * 1.45), (0.12 * k, 0.11 * k, 0.075 * k)))      # coxa sentada: ovo dos lados
+        elif pose != 'deitado':
+            masses.append(((hip[0] + 0.03 * k, hip[1] - 0.09 * k, zz * 1.1), (0.085 * k, 0.11 * k, 0.06 * k)))
+    for c, r in masses:
         cx, cy = C.P(c); rx, ry = C.rad(*r); els.append((cx, cy, rx, ry))
     top, bot = colunas(els)
     body = top + bot[::-1]
@@ -290,7 +297,7 @@ def draw(P):
 
     # ---------------- PESCOÇO
     nk0, nk1 = C.P(add(nb, (-0.02, -0.03, 0))), C.P(add(hd, (-0.03, -0.06, 0)))
-    nw = 0.23 * U * k * (1.0 if not fil else 1.15)
+    nw = 0.27 * U * k * (1.0 if not fil else 1.15)
     at(C.d(nb) + 0.01, tubo([nk0, nk1], nw, nw * 0.80, BRANCO, cap=False, out=False) + _lados(nk0, nk1, nw, nw * 0.8))
 
     # ---------------- CABEÇA
@@ -363,9 +370,13 @@ def arreio(C, chest, chR, waist, wsR, hip, hpR, k, P):
     if C.vis(norm((0.0, -0.35, 0.94 * zs))) > 0:
         fx, fy = C.P(fv); o += blob(ell(fx, fy, 0.020 * U * k, 0.020 * U * k, 10), OURO, LW * 0.5)
     # CAIXINHA de madeira: assenta no dorso, em cima da cinta
-    yb = max(c[1] + r[1] * math.sqrt(max(0.0, 1 - ((cb[0] - 0.01 - c[0]) / r[0]) ** 2)) for c, r in ((chest, chR), (waist, wsR), (hip, hpR)) if abs(cb[0] - 0.01 - c[0]) < r[0])
     L, H, Wd = 0.15 * k, 0.085 * k, 0.11 * k
-    b0 = (cb[0] - 0.01, yb - 0.012, 0.0)
+    def topo(x):
+        return max([c[1] + r[1] * math.sqrt(max(0.0, 1 - ((x - c[0]) / r[0]) ** 2)) for c, r in ((chest, chR), (waist, wsR), (hip, hpR)) if abs(x - c[0]) < r[0]] or [0.0])
+    yb = min(topo(cb[0] - 0.01 + dx) for dx in (-L / 2, 0.0, L / 2))
+    b0 = (cb[0] - 0.01, yb - 0.020, 0.0)
+    sx0, sy0 = C.P(add(b0, (0.0, 0.004, 0.0))); srx, sry = C.rad(L * 0.62, 0.012, Wd * 0.62)
+    o.append(sif.region(ell(sx0, sy0 + 4, srx, max(sry, 5), 20), (0.25, 0.15, 0.08, 0.35)))          # sombra de contato no dorso
     V = {}
     for i, sx in enumerate((-1, 1)):
         for j, sy in enumerate((0, 1)):
@@ -401,7 +412,7 @@ def cabeca(C, hd, hr, k, fil, P):
     # orelhas de trás primeiro (as que ficam atrás da cabeça nesta vista)
     def orelha_pe(side):                              # orelha ESQUERDA (z<0) em pé
         b = add(hd, norm((-0.15, 0.80, 0.55 * side)), hr * 0.92)
-        tip = add(b, (-0.03 + 0.02 * ore, 0.12 * (0.6 + 0.4 * ore) * (1.25 if fil else 1.0), 0.03 * side))
+        tip = add(b, (-0.03 + 0.02 * ore, 0.12 * (0.6 + 0.4 * ore) * (1.25 if fil else 1.0) * (1 + 0.35 * P.get('orelhas_sobem', 0.0)), 0.03 * side))
         w = add(b, (0.0, 0.0, -0.05 * side)); w2 = add(b, (0.0, -0.01, 0.05 * side))
         f1, f2 = add(b, (0.05, 0.0, 0.0)), add(b, (-0.05, 0.0, 0.0))
         pts = [C.P(f1), C.P(tip), C.P(f2)]
@@ -414,7 +425,7 @@ def cabeca(C, hd, hr, k, fil, P):
 
     def orelha_caida(side):                           # orelha DIREITA (z>0) caída, pendurada do lado da cabeça
         b = add(hd, norm((-0.62, 0.60, 0.50 * side)), hr * 0.97)
-        L = 0.12 * (1.45 if fil else 1.0)
+        L = 0.12 * (1.45 if fil else 1.0) * (1 - 0.45 * P.get('orelhas_sobem', 0.0))
         sw = 0.012 * math.sin(ore * 3.0) + (0.012 if P.get('tremor') == 1 else -0.012 if P.get('tremor') == 2 else 0.0)
         q = [add(b, (0.035, 0.0, 0.0)), add(b, (0.040, -L * 0.40, 0.035 * side)), add(b, (0.025 + sw, -L * 0.85, 0.05 * side)), add(b, (0.0 + sw, -L, 0.055 * side)),
              add(b, (-0.025 + sw, -L * 0.90, 0.05 * side)), add(b, (-0.040, -L * 0.40, 0.03 * side)), add(b, (-0.035, 0.0, 0.0))]
@@ -427,9 +438,10 @@ def cabeca(C, hd, hr, k, fil, P):
     hdd = C.d(hd)
     for d, ol in ears:
         if d < hdd: o += ol
-    # crânio
+    # crânio (squash/stretch: sq>0 achata no latido)
     cx, cy = C.P(hd)
-    rx, ry = C.rad(hr * 1.02, hr * 0.96, hr * 0.98)
+    hsq = P.get('sq_cab', 0.0)
+    rx, ry = C.rad(hr * 1.02 * (1 + 0.18 * hsq), hr * 0.96 * (1 - 0.16 * hsq), hr * 0.98 * (1 + 0.18 * hsq))
     o += [sif.region(ell(cx, cy, rx, ry, 36), BRANCO)]
     # mancha marrom em volta do olho DIREITO (z>0)
     eye_dirs = {1: norm((0.72, 0.30, 0.55)), -1: norm((0.72, 0.30, -0.55))}
@@ -442,8 +454,8 @@ def cabeca(C, hd, hr, k, fil, P):
     # sela marrom na nuca (liga com a orelha em pé)
     o.append(sif.outline(ell(cx, cy, rx, ry, 36) + [ell(cx, cy, rx, ry, 36)[0]], LINHA, LW))
     # focinho (elipsoide pra frente), nariz, boca
-    mz = add(hd, (hr * 0.85, -hr * 0.30, 0.0))
-    mR = (0.085 * (0.85 if fil else 1.0), 0.058, 0.066)
+    mz = add(hd, (hr * (0.78 if fil else 0.85), -hr * (0.36 if fil else 0.30), 0.0))
+    mR = (0.085 * (0.62 if fil else 1.0), 0.058 * (0.85 if fil else 1.0), 0.066 * (0.9 if fil else 1.0))
     mzd = C.d(mz)
     mx, my = C.P(mz); mrx, mry = C.rad(*mR)
     focinho = blob(ell(mx, my, mrx, mry, 28), BRANCO, LW * 0.9)
@@ -458,12 +470,20 @@ def cabeca(C, hd, hr, k, fil, P):
     if bo > 0.05 or P.get('lingua'):
         bb = max(bo, 0.35)
         q = [C.P(cL), C.P(c0), C.P(cR), C.P(add(c0, (-0.02, -0.06 * bb, 0.0)))]
-        if abs(C.st) > 0.7:                             # de perfil: boca aberta é um triângulo
-            q = [C.P(add(mz, (-mR[0] * 0.30, -mR[1] * 0.35, 0))), C.P(c0), C.P(add(c0, (-0.03, -0.07 * bb, 0.0)))]
+        if abs(C.st) > 0.7:                             # de perfil: a mandíbula desce e abre a boca inteira
+            jaw = 0.10 * bb
+            a0 = C.P(add(mz, (-mR[0] * 0.45, -mR[1] * 0.30, 0))); a1 = C.P(add(c0, (0.03, 0.01, 0)))
+            a2 = C.P(add(c0, (0.0, -jaw, 0))); a3 = C.P(add(mz, (-mR[0] * 0.35, -mR[1] * 0.40 - jaw * 0.8, 0)))
+            q = [a0, a1, a2, a3]
+            mand = [a3, a2, C.P(add(c0, (-0.02, -jaw - 0.025, 0))), C.P(add(mz, (-mR[0] * 0.40, -mR[1] * 0.45 - jaw * 0.8 - 0.02, 0)))]
+            boca += blob(mand, BRANCO, LW * 0.8)        # o queixo (mandíbula) que desceu
         boca += blob(q, '#5a1a1a', LW * 0.6)
+        if bo > 0.6:                                    # dentes de cima
+            t0_, t1_ = q[0], q[1]
+            boca += blob([t0_, t1_, (t1_[0] - 0.01 * U * C.st, t1_[1] + 0.022 * U), (t0_[0] + 0.01 * U * C.st, t0_[1] + 0.018 * U)], '#fbf8f2', LW * 0.45)
         if P.get('lingua'):
-            lg = add(c0, (-0.01, -0.06 * bb - 0.01, 0.0))
-            lx, ly = C.P(lg); boca += blob(ell(lx, ly, 0.026 * U, 0.036 * U, 14), LINGUA, LW * 0.6)
+            lg = add(c0, (-0.02, -0.07 * bb, 0.0))
+            lx, ly = C.P(lg); boca += blob(ell(lx, ly, 0.032 * U, 0.040 * U, 16), LINGUA, LW * 0.6)
     else:
         if abs(C.st) > 0.7:
             boca.append(sif.outline([C.P(add(mz, (-mR[0] * 0.25, -mR[1] * 0.40, 0))), C.P(add(c0, (-0.01, -0.012, 0))), C.P(add(c0, (0.012, 0.004, 0)))], LINHA, LW * 0.6))
@@ -473,7 +493,7 @@ def cabeca(C, hd, hr, k, fil, P):
     face = focinho + boca + nariz
     # olhos
     olhos = []
-    bl = max(P.get('blink', 0.0), 0.35 * tr)
+    bl = max(P.get('blink', 0.0), (0.12 if fil else 0.35) * tr)
     tk = P.get('olhao', 0.0)
     for side in (1, -1):
         nd = eye_dirs[side]
@@ -481,7 +501,10 @@ def cabeca(C, hd, hr, k, fil, P):
         if v < 0.05: continue
         ec = add(hd, nd, hr * 0.90)
         ex, ey = C.P(ec)
-        er = 0.040 * U * (1.25 if fil else 1.0) * (1 + 0.9 * tk)
+        er = 0.040 * U * (1.45 if fil else 1.0) * (1 + 1.1 * tk)
+        if tk > 0:                                      # TAKE: a órbita (cor do pelo) cresce junto, e o olho salta pra fora dela
+            orb = MARROM if side == 1 else BRANCO
+            olhos += blob(ell(ex, ey - 0.15 * er * tk, er * 1.25, er * 1.35, 24), orb, LW * 0.8)
         erx = er * max(0.35, min(1.0, v * 1.25)); ery = er * 1.12
         base_col = MARROM if side == 1 else BRANCO          # a órbita do olho tem a cor do pelo (no take o olho cresce DENTRO dela)
         olhos += blob(ell(ex, ey, erx, ery, 22), '#ffffff', LW * 0.7)
@@ -489,14 +512,18 @@ def cabeca(C, hd, hr, k, fil, P):
         px_, py_ = ex + (ox * 0.30 * erx + 0.10 * erx * C.st), ey - oy * 0.25 * ery
         olhos.append(sif.region(ell(px_, py_, pr * max(0.45, min(1.0, v * 1.3)), pr * 1.05, 16), '#2a1a12'))
         olhos.append(sif.region(ell(px_ + pr * 0.30, py_ - pr * 0.35, pr * 0.30, pr * 0.30, 10), '#ffffff'))
-        if bl > 0:
+        if fil:                                         # filhote: olho úmido, 2º brilho embaixo
+            olhos.append(sif.region(ell(px_ - pr * 0.35, py_ + pr * 0.40, pr * 0.16, pr * 0.12, 8), (1, 1, 1, 0.85)))
+        if bl > 0:                                      # pálpebra desce em ARCO (borda curva acompanhando o olho)
             yl = ey - ery + 2 * ery * bl
             top = [(ex + erx * math.cos(a), ey - ery * math.sin(a)) for a in [math.pi * i / 12 for i in range(13)]]
-            lid = top + [(ex - erx, yl), (ex + erx, yl)][::-1]
-            olhos += [sif.region(lid, base_col), sif.outline([(ex - erx, yl), (ex + erx, yl)], LINHA, LW * 0.7)]
+            borda = [(ex + erx * math.cos(a), yl + ery * 0.35 * min(1.0, bl * 1.5) * math.sin(a)) for a in [math.pi * i / 12 for i in range(13)]][::-1]
+            borda = [(x, min(y, ey + ery)) for x, y in borda]
+            lid = top + borda[::-1][::-1]
+            olhos += [sif.region(top[::-1] + borda[::-1], base_col), sif.outline(borda, LINHA, LW * 0.75)]
         sb = 0.035 * tr - 0.03 * fe
         b0, b1 = C.P(add(ec, (-0.01, 0.055 + sb * side * 0, -0.025 * side))), C.P(add(ec, (0.01, 0.060 - sb, 0.025 * side)))
-        olhos.append(sif.outline([b0, b1], '#5a4e46', LW * 0.75))
+        pass                                            # sem sobrancelha (ficava flutuando fora do crânio)
     if mzd >= hdd - 0.01:
         o += olhos + face
     else:                                               # de costas: o focinho fica ATRÁS do crânio
