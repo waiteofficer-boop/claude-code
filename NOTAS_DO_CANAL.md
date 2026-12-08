@@ -31,3 +31,27 @@ Ferramentas (código em `episodio_jack/codigo/`):
 - Nenhum vídeo gringo com mais de 50 mil visualizações.
 - Fontes primárias.
 - 5 candidatas com nota de 0 a 10 em curiosidade, emoção, originalidade e gancho.
+
+## Câmera que segue o olhar (padrão aprovado pelo Waite em 08/12, repassado pela sessão diretora)
+Vale para todos os episódios a partir do Station Jim: na abertura e nas viradas. Roda a 24 fps.
+1. **Gancho em contra-plongée.** Câmera na altura do peito, colada no rosto do principal, olhando para cima. Creep lento: FOV de 40° a 37° em ~4 s. Mostra QUEM.
+2. **Viagem seguindo o olhar.** Na palavra-chave, a câmera viaja de lado até o que o personagem olha: 0,5 s com ease-out, depois assenta com 0,5 s de creep. Mostra ONDE e O QUÊ.
+3. **Grua descendo.** Corte para um plano geral alto (~11 m) que desce em 0,85 s com ease-out até ~3 m e fica quase parado. Os personagens entram pela borda. Mostra ONDE e QUEM.
+4. **Contraplano por cima do ombro + snap.** Câmera a ~6 m de altura e 1,2 m atrás da cabeça do centro de interesse; a cabeça só emoldura a parte de baixo. Grupo em meia-lua olhando para cima. Na fala, snap-in de 0,35 s no rosto de quem fala, em 3/4. Nunca a pino.
+
+Regras:
+- Todo movimento rápido tem motivo (olhar, fala ou palavra amarela) e começa 3 a 6 quadros antes da palavra.
+- Depois de cada movimento rápido, a câmera assenta em creep quase parado.
+- Os personagens ficam em meia-lua, em profundidades diferentes. Conferir na projeção que ninguém tapa placa, rosto ou outro personagem.
+- No snap, deixar folga acima da cabeça e ninguém entre a câmera e quem fala.
+- Ninguém muda de lugar entre cortes: quem aparece depois entra andando pela borda.
+
+Luz do mesmo teste:
+- Sombra de sol de borda macia (PCFShadowMap, radius 2,5).
+- Sombra azulada pela HemisphereLight (céu #9fc0ff, chão #e8c79a).
+- Sol quente #ffdcab, baixo, para sombras compridas.
+- Mancha de contato justa sob os pés.
+- Sombra com o formato do desenho.
+  - No three.js: uma cópia invisível do cartão, virada para o sol, com alphaTest 0.5, colorWrite false e castShadow.
+  - No nosso motor, os personagens 2D são compostos POR CIMA do fundo 3D, então essa sombra precisa ser feita na composição: a silhueta do desenho projetada e achatada na direção do sol, escurecendo o chão.
+- Código das curvas e dos 4 movimentos: `episodio_jim/codigo/cam_olhar.py`.
