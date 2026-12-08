@@ -36,8 +36,8 @@ def gente(n, th, expr=None):
             t = (cx_ + sg * 0.02 * PG.S + fs * 0.05 * PG.S * (1 - abs(ct)), hpy - 0.05 * PG.S)
         elif alvo == 'frente':
             t = (sx_ + fs * 0.07 * PG.S * (1 - abs(ct)) - sg * 0.01 * PG.S, hpy - 0.01 * PG.S)
-        elif alvo == 'costas':
-            t = (cx_ + sg * 0.035 * PG.S * abs(ct) - fs * 0.06 * PG.S * (1 - abs(ct)), hpy - 0.02 * PG.S)
+        elif alvo == 'costas':                       # mão atrás do quadril: de frente o antebraço só chega na borda do corpo
+            t = (sx_ - sg * 0.025 * PG.S * abs(ct) - fs * 0.06 * PG.S * (1 - abs(ct)), hpy - 0.03 * PG.S)
         elif alvo == 'bengala':
             t = (sx_ + sg * 0.06 * PG.S + fs * 0.06 * PG.S * (1 - abs(ct)), hpy + 0.02 * PG.S)
         hd[k] = (t[0], t[1] - oy); hs[k] = forma

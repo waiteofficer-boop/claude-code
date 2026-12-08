@@ -16,7 +16,7 @@ EC.ES2.CAST['carregador']['hand_k'] = EC.ES2.CAST['carregador']['hand_k'] * 1.30
 EC.ES2.CAST['carregador'].update(head=dict(sx=1.22, sy_top=0.90, sy_bot=1.02), eye=(0.15, 0.16), eye_u=0.36, eye_vy0=0.02, stache_sc=1.30,
                                  brow='#8a8478', brow_w=1.35, brow_vy=0.30, nose=(0.24, 0.20), nose_col='#e0785a', hair='#9a948a', stache='#8a6a50')
 # O GUARDA de Paddington: alto e magro, farda azul-escura, quepe, apito, cara fechada
-novo('guarda', 'cutlar', 'officer', 'suit', 0.74, pb=0.0, body=dict(R=0.090, TH=0.35, LL=0.32),
+novo('guarda', 'cutlar', 'kepi', 'suit', 0.74, pb=0.0, body=dict(R=0.090, TH=0.35, LL=0.32),
      tipo=dict(glute=0.75, thigh=0.80, calf=0.85, waist=0.12, chest=0.00, lumbar=0.08),
      c=dict(skin='#eec0a0', skin_sh='#d09e7e', vest='#1e2440', vest_sh='#141a30', leg='#1e2440', leg_far='#141a30', hair='#2a1e14', hatCol='#1e2440'),
      skin='#eec0a0', skin_sh='#d09e7e', sleeve='#1e2440', sleeve_dk='#141a30', sleeve_f=0.92, sleeve_w=1.35,
@@ -45,7 +45,7 @@ for _i, (_n, _cap, _cam) in enumerate((('menino1', '#6a5a48', '#e8dcc4'), ('meni
 novo('cartola', 'griffin', 'tophat', 'suit', 1.05, pb=0.08, body=dict(R=0.100, TH=0.29, LL=0.24),
      c=dict(skin='#f0c0a0', skin_sh='#d29e7e', vest='#2a2a32', vest_sh='#1a1a22', leg='#3a3a44', leg_far='#2a2a34', hair='#b0aaa0', hatCol='#1a1a1e'),
      skin='#f0c0a0', skin_sh='#d29e7e', sleeve='#2a2a32', sleeve_dk='#1a1a22', sleeve_f=0.92, sleeve_w=1.40,
-     hair='#b0aaa0', hair_dk='#7a746c', hair_lt='#d8d2ca', stache='#b0aaa0', stache_kind='droop', beard='chops', beard_col='#b0aaa0', glasses=False, hairdo='cap',
+     hair='#b0aaa0', hair_dk='#7a746c', hair_lt='#d8d2ca', stache='#b0aaa0', stache_kind='droop', beard=None, beard_col='#b0aaa0', glasses=False, hairdo='cap',
      hat_on=True, shorts=False, sock=False, laces=False, boot='#141416', boot_dk='#08080a', nose=(0.20, 0.20), nose_col='#e89a7a', eye=(0.20, 0.22), belt=None)
 novo('touca', 'cutlar', 'none', 'blouse', 0.88, pb=0.0, body=dict(R=0.098, TH=0.28, LL=0.24),
      c=dict(skin='#f4c8a6', skin_sh='#d8a684', vest='#3e5a4a', vest_sh='#2e4438', leg='#3e5a4a', leg_far='#2e4438', hair='#8a8a8a'),
@@ -163,4 +163,4 @@ PROPS = dict(dama=dict(post=bolsinha), touca=dict(pre=touca_tras, post=lambda li
              cartola=dict(pre=sobrecasaca, post=colarinho_bengala))
 # poses próprias: onde vai cada mão (fração entre ombro e quadril; 'lado' = palma virada pra coxa)
 POSE_MAOS = dict(dama=dict(R=('cintura_frente', 'fist'), L=('lado', 'lado')), touca=dict(L=('frente', 'fist'), R=('lado', 'lado')),
-                 guarda=dict(R=('costas', 'fist'), L=('costas', 'fist')), cartola=dict(R=('bengala', 'fist'), L=('lado', 'lado')))
+                 guarda=dict(R=('costas', 'oculta'), L=('costas', 'oculta')), cartola=dict(R=('bengala', 'fist'), L=('lado', 'lado')))

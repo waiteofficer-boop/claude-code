@@ -126,8 +126,11 @@ def draw(P):
     fe = P.get('feliz', 0.0)
     sent = pose in ('sentado', 'pedindo')
     k = 1.0 - 0.38 * fil                                  # tudo menor no filhote (menos a cabeça)
+    k_ = k
     # ---------------- esqueleto (metros; x pra frente, y pra cima, z = lado direito do Jim)
     leg = (0.21 if not fil else 0.11)
+    vf = abs(math.cos(math.radians(th))) > 0.6           # de frente/costas: pata mais curta e grossa (leitura de frente, como nas fichas)
+    if vf: leg *= 0.85
     if pose in ('trote', 'corre'):
         bob = 0.025 * abs(math.sin(2 * math.pi * fase)) * (2 if pose == 'corre' else 1)
     else:
@@ -189,7 +192,8 @@ def draw(P):
     # ---------------- PATAS
     ph = 2 * math.pi * fase
     amp = {'trote': 0.42, 'corre': 0.75}.get(pose, 0.0)
-    W1, W2 = (0.078 if not fil else 0.085), (0.058 if not fil else 0.066)          # filhote: patas grossas e curtas
+    W1, W2 = (0.078 if not fil else 0.085), (0.058 if not fil else 0.066)
+    if vf: W1, W2 = W1 * 1.25, W2 * 1.30          # filhote: patas grossas e curtas
 
     def pata_frente(z, a, longe):
         side = 1 if z > 0 else -1
@@ -215,11 +219,12 @@ def draw(P):
 
     def patinha(p, col, side, tras=False):
         cx, cy = C.P(p)
+        k = max(k_, 0.90) if fil else k_                 # filhote: patinha grande e clara (da cor do pelo)
         L_ = (0.075 if tras else 0.062) * k
         rx, ry = C.rad(L_, 0.026 * k, 0.050 * k)
         fwd = (0.020 if tras else 0.014) * U * C.st * k
         e = ell(cx + fwd, cy, max(rx, 0.042 * U * k), max(ry, 0.024 * U * k), 22)
-        o = blob(e, col, LW * 0.85)
+        o = blob(e, col, LW * (0.6 if fil else 0.85))
         for j in (-1, 0, 1):                            # 3 dedos: risquinhos na frente da patinha (o do meio maior)
             q = add(p, (L_ * 0.55, 0.0, 0.017 * j * k))
             qx, qy = C.P(q)
@@ -424,6 +429,18 @@ def cabeca(C, hd, hr, k, fil, P):
         return (C.d(b), o_)
 
     def orelha_caida(side):                           # orelha DIREITA (z>0) caída, pendurada do lado da cabeça
+        if abs(C.st) < (0.80 if fil else 0.55):       # DE FRENTE/COSTAS: aba em gota pendurada do lado da cabeça, dentro rosado
+            hcx, hcy = C.P(hd); hrx, hry = C.rad(hr, hr, hr)
+            sg = -side * (1 if C.ct >= 0 else -1)
+            Lp = hry * (1.15 if fil else 0.85) * (1 - 0.45 * P.get('orelhas_sobem', 0.0))
+            wob = (3 if P.get('tremor') == 1 else -3 if P.get('tremor') == 2 else 0)
+            top = (hcx + sg * hrx * 0.72, hcy - hry * 0.62)
+            gota = [top, (top[0] + sg * hrx * 0.42, top[1] + Lp * 0.25), (top[0] + sg * hrx * 0.50 + wob, top[1] + Lp * 0.80),
+                    (top[0] + sg * hrx * 0.30 + wob, top[1] + Lp * 1.05), (top[0] + sg * hrx * 0.05 + wob, top[1] + Lp * 0.85), (top[0] - sg * hrx * 0.05, top[1] + Lp * 0.30)]
+            dentro = [(x * 0.55 + (top[0] + sg * hrx * 0.25) * 0.45, y * 0.70 + (top[1] + Lp * 0.45) * 0.30) for x, y in gota]
+            o_ = blob(gota, MARROM, LW * 0.8)
+            if C.ct >= 0: o_.append(sif.region(dentro, '#e8a0a0'))
+            return (hdd_ + 0.05, o_)
         b = add(hd, norm((-0.62, 0.60, 0.50 * side)), hr * 0.97)
         L = 0.12 * (1.45 if fil else 1.0) * (1 - 0.45 * P.get('orelhas_sobem', 0.0))
         sw = 0.012 * math.sin(ore * 3.0) + (0.012 if P.get('tremor') == 1 else -0.012 if P.get('tremor') == 2 else 0.0)
@@ -434,8 +451,8 @@ def cabeca(C, hd, hr, k, fil, P):
         o_.append(sif.outline([C.P(add(b, (0.0, -0.01, 0.01 * side))), C.P(add(b, (0.005, -L * 0.5, 0.04 * side)))], MARROM_SH, LW * 0.6))
         return (C.d(add(b, (0.0, -L * 0.5, 0.05 * side))), o_)
 
+    hdd = C.d(hd); hdd_ = hdd
     ears = [orelha_pe(-1), orelha_caida(1)] if not fil else [orelha_caida(-1), orelha_caida(1)]
-    hdd = C.d(hd)
     for d, ol in ears:
         if d < hdd: o += ol
     # crânio (squash/stretch: sq>0 achata no latido)
@@ -514,7 +531,7 @@ def cabeca(C, hd, hr, k, fil, P):
         olhos.append(sif.region(ell(px_ + pr * 0.30, py_ - pr * 0.35, pr * 0.30, pr * 0.30, 10), '#ffffff'))
         if fil:                                         # filhote: olho úmido, 2º brilho embaixo
             olhos.append(sif.region(ell(px_ - pr * 0.35, py_ + pr * 0.40, pr * 0.16, pr * 0.12, 8), (1, 1, 1, 0.85)))
-        if bl > 0:                                      # pálpebra desce em ARCO (borda curva acompanhando o olho)
+        if bl > 0.15:                                   # pálpebra desce em ARCO (borda curva acompanhando o olho)
             yl = ey - ery + 2 * ery * bl
             top = [(ex + erx * math.cos(a), ey - ery * math.sin(a)) for a in [math.pi * i / 12 for i in range(13)]]
             borda = [(ex + erx * math.cos(a), yl + ery * 0.35 * min(1.0, bl * 1.5) * math.sin(a)) for a in [math.pi * i / 12 for i in range(13)]][::-1]

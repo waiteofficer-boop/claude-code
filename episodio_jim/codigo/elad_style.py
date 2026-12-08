@@ -57,6 +57,8 @@ def _set_cast(st):
 
 
 def hand(cx, cy, ang, shape, k):
+    if shape == 'oculta':                                 # mão escondida atrás do quadril (só o antebraço chega na borda)
+        return ''
     """Mão no eixo do antebraço: u = para fora do pulso, v = de lado (polegar para o lado do corpo virado para a câmera)."""
     ca, sa = math.cos(ang), math.sin(ang)
     side = 1 if k == 'L' else -1
