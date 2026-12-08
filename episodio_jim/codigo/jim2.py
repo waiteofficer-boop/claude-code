@@ -303,7 +303,8 @@ def draw(P):
     # ---------------- PESCOÇO
     nk0, nk1 = C.P(add(nb, (-0.02, -0.03, 0))), C.P(add(hd, (-0.03, -0.06, 0)))
     nw = 0.27 * U * k * (1.0 if not fil else 1.15)
-    at(C.d(nb) + 0.01, tubo([nk0, nk1], nw, nw * 0.80, BRANCO, cap=False, out=False) + _lados(nk0, nk1, nw, nw * 0.8))
+    nd_ = C.d(nb) + 0.01 if not vf else -0.001          # de frente: o pescoço fica ATRÁS do tronco (não tapa a cinta nem o contorno do peito)
+    at(nd_, tubo([nk0, nk1], nw, nw * 0.80, BRANCO, cap=False, out=False) + _lados(nk0, nk1, nw, nw * 0.8))
 
     # ---------------- CABEÇA
     at(C.d(hd) + 0.02, cabeca(C, hd, hr, k, fil, P))
