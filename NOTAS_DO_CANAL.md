@@ -55,3 +55,15 @@ Luz do mesmo teste:
   - No three.js: uma cópia invisível do cartão, virada para o sol, com alphaTest 0.5, colorWrite false e castShadow.
   - No nosso motor, os personagens 2D são compostos POR CIMA do fundo 3D, então essa sombra precisa ser feita na composição: a silhueta do desenho projetada e achatada na direção do sol, escurecendo o chão.
 - Código das curvas e dos 4 movimentos: `episodio_jim/codigo/cam_olhar.py`.
+
+## Apontar: o CORPO INTEIRO vira pro alvo (correção do Waite no teste de francês da Gare de Paris, 09/12; vale pra todos os episódios)
+Quando o personagem aponta pra um lugar, não é só o braço: o corpo inteiro vira pra esse lado, nesta ordem (cada etapa começa um pouco depois da anterior, nunca tudo junto):
+1. **Antecipação**: encolhe e puxa o braço pro lado contrário (2-4 desenhos).
+2. **Olhos e cabeça** viram pro alvo primeiro (`look`, depois `hth`).
+3. **Tronco e quadril** acompanham (`twist` e depois `th`), virando o corpo de frente pro alvo.
+4. **Ajuste do pé**: um passinho ou pivô pra o pé acompanhar o quadril. O pé de apoio fica travado (≤ 2 px) e o outro se reposiciona, nada de pé deslizando na virada.
+5. **Braço** estica até o alvo por último, com overshoot (passa do ponto e volta).
+
+- Nunca apontar pra trás ou pra um canto com o corpo de frente ou de costas pro alvo.
+- Depois de apontar, o corpo volta pro interlocutor (cabeça, tronco, quadril, pé, nessa ordem), com overshoot e assentando.
+- No teste de Paris o guarda apontou "tout droit" e "à gauche" só girando o tronco (`twist`) com o quadril parado, para o pé não deslizar. Pela regra nova isso está errado: o quadril (`th`) tem que virar junto e o pé tem que dar o passinho de ajuste.
