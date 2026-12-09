@@ -1,29 +1,99 @@
-TÍTULO (Shorts)
-O Cachorro que Morreu em 1896 e Ainda Trabalha 🐕🚂 #shorts
+=====================================================================
+ O JIM: PACOTE DE POSTAGEM (YouTube Shorts) | canal Mr. Elad Oz
+ Nada foi publicado. Quem posta é o Waite.
+=====================================================================
 
-TÍTULOS ALTERNATIVOS (teste A/B)
-1) Esse Cachorro Pedia Moedas na Estação de Trem 🐕🪙
-2) Ele Latia a Cada Moeda 🐕
-3) Morreu em 1896... e AINDA arrecada dinheiro 😳
+ARQUIVOS DESTE PACOTE
+- O_JIM_1080p.mp4 ............ o vídeo (1080x1920, 67,9 s, -14 LUFS)
+- CAPA_O_JIM.jpg ............. capa (escolher no app do YouTube como "capa do Short")
+- O_JIM_legenda_PT-BR.srt .... legenda em português (opcional, ver passo 7)
+- SEO.txt .................... este arquivo
 
-DESCRIÇÃO
-Em 1894, um filhote doente apareceu na estação de Slough, na Inglaterra. O pessoal cuidou dele, e o Jim virou funcionário: pedia moedas pras viúvas e órfãos dos ferroviários e latia a cada moeda. Morreu em 1896, na plataforma, ainda de uniforme. E até hoje ele está lá, numa vitrine, arrecadando.
-✅ História real.
-🐾 Você deixaria uma moeda? 👇
+---------------------------------------------------------------------
+1) TÍTULO (copiar e colar, 56 caracteres)
+---------------------------------------------------------------------
+Esse Cachorro Morreu em 1896 e AINDA Trabalha 🐕 #shorts
 
-Fontes: IanVisits, "A glass case, a dead dog, and Slough train station" (14/10/2017); Berkshire Live (27/06/2022), que cita a placa da vitrine.
+Títulos reserva (se o primeiro travar em ~1 mil views, trocar depois de 48 h):
+A) Esse Cachorro Pedia MOEDAS na Estação de Trem 🐕🪙 #shorts
+B) Ele Morreu em 1896... e AINDA Arrecada Dinheiro 😳 #shorts
+C) O Cachorro Funcionário da Estação de Trem 🚂 #shorts
 
-#shorts #historia #cachorro #curiosidades #historiareal
+---------------------------------------------------------------------
+2) DESCRIÇÃO (copiar tudo entre as linhas)
+---------------------------------------------------------------------
+Esse cachorro morreu em 1896 e até hoje continua trabalhando numa estação de trem na Inglaterra. 🐕🚂
+A história real do Station Jim, o cachorro que pedia moedas pras viúvas e órfãos dos ferroviários.
 
-TAGS
-cachorro, história real, Station Jim, estação de trem, Inglaterra, curiosidades, cachorro herói, história emocionante, Mr Elad Oz, shorts
+✅ Filhote achado doente na estação de Slough em 1894
+✅ Ganhou uniforme: arreio com caixinha de moedas
+✅ Latia a cada moeda que caía
+✅ Sabia sentar, pedir, se fingir de morto e apagar fósforo
+✅ Juntou 40 libras em 2 anos (umas 5 mil libras de hoje)
+✅ Está numa vitrine na plataforma até hoje
 
-COMENTÁRIO PARA FIXAR
-Se você passasse por essa estação, deixava quantas moedas pro Jim? 🪙👇
+🪙 Você deixaria uma moeda pro Jim? Comenta aí 👇
 
-CAPA
-CAPA_O_JIM.jpg: o Jim na vitrine (olho de vidro brilhando) + o Elad do lado de fora com o olhão. Texto no topo: "MORREU EM 1896... E AINDA TRABALHA".
+Fontes:
+• IanVisits, "A glass case, a dead dog, and Slough train station" (14/10/2017)
+• Berkshire Live (27/06/2022), que cita a placa da vitrine na estação de Slough
 
-OBSERVAÇÃO PARA O WAITE
-Já existem 2 vídeos em PT sobre o Station Jim (Faro Curioso, 7 views; um Short de 935 views, os dois de nov/2026). Os prints estão em episodio_jim/originalidade/.
-Nada foi publicado: a publicação é com o Waite.
+#cachorro #historiareal #curiosidades
+---------------------------------------------------------------------
+
+---------------------------------------------------------------------
+3) TAGS (campo "Tags" no YouTube Studio, já separadas por vírgula)
+---------------------------------------------------------------------
+cachorro, história de cachorro, cachorro herói, cachorro trabalhador, cachorro que pedia moedas, Station Jim, Jim da estação, cachorro da estação de trem, estação de Slough, Slough, Inglaterra, história real, histórias reais, curiosidades, curiosidades históricas, curiosidades sobre cachorros, cachorro empalhado, cachorro famoso, história emocionante, história triste de cachorro, cachorro fiel, cão, pet, 1896, era vitoriana, trem, ferrovia, Mr Elad Oz, shorts, shorts curiosidades
+
+---------------------------------------------------------------------
+4) COMENTÁRIO PARA FIXAR (postar logo depois de publicar e fixar)
+---------------------------------------------------------------------
+Chuta aí: quantas moedas você deixaria pro Jim? 🪙👇
+
+---------------------------------------------------------------------
+5) CONFIGURAÇÕES NO YOUTUBE STUDIO
+---------------------------------------------------------------------
+- Público: "Não, não é conteúdo para crianças"
+- Categoria: Educação
+- Idioma do vídeo: Português (Brasil)
+- Idioma do título e da descrição: Português (Brasil)
+- Conteúdo alterado ou sintético: SIM (a voz do narrador é feita com IA)
+- Local do vídeo: Slough, Reino Unido (opcional)
+- Comentários: permitidos | Ordenar por: Principais
+- Playlist: "Histórias reais" (criar se não existir)
+- Vídeo relacionado (Shorts): ligar no episódio do Collie, se já estiver no ar
+
+---------------------------------------------------------------------
+6) HORÁRIO PARA POSTAR
+---------------------------------------------------------------------
+Melhor: 12h ou 19h (horário de Brasília), de terça a quinta.
+Postar no máximo 1 Short por dia para não dividir o teste do YouTube.
+
+---------------------------------------------------------------------
+7) LEGENDA (.srt), opcional
+---------------------------------------------------------------------
+O vídeo já tem legenda gravada na imagem. Se quiser mandar o .srt para ajudar a busca:
+Studio > Legendas > Português (Brasil) > Adicionar > Enviar arquivo > "Com tempo" > O_JIM_legenda_PT-BR.srt
+(Fica escondida até a pessoa ligar o CC, então não duplica na tela.)
+
+---------------------------------------------------------------------
+8) CHECAGEM ANTES DE APERTAR "PUBLICAR"
+---------------------------------------------------------------------
+[ ] Assistiu o vídeo inteiro com som
+[ ] Capa escolhida (CAPA_O_JIM.jpg)
+[ ] Título, descrição e tags colados
+[ ] "Conteúdo alterado ou sintético" marcado
+[ ] Comentário fixado logo após publicar
+[ ] Depois de 24 h: olhar "Visualizado x Deslizado" (meta: mais de 70% visualizado)
+
+---------------------------------------------------------------------
+ATENÇÃO (direitos autorais)
+---------------------------------------------------------------------
+- Os 5 memes são clipes curtos do Giphy (1,3 s cada). O playbook do canal avisa que Giphy pode gerar reivindicação de Content ID.
+  Se aparecer reivindicação no Studio, me avisa que eu troco o meme por um de licença livre.
+- Sons e música: Mixkit (licença livre) e efeitos sintetizados.
+
+ORIGINALIDADE
+Já existem 2 vídeos em PT sobre o Station Jim (Faro Curioso, 7 views; um Short de 935 views, os dois de nov/2026).
+Os prints estão em episodio_jim/originalidade/.

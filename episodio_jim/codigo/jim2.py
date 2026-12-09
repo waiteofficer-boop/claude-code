@@ -339,6 +339,9 @@ def _draw(P):
     at(nd_, tubo([nk0, nk1], nw, nw * 0.80, BRANCO, cap=False, out=False) + _lados(nk0, nk1, nw, nw * 0.8))
 
     # ---------------- CABEÇA
+    global ANC                                          # pontos de contato (pra mão dos personagens encostar): px locais
+    ANC = dict(cabeca=C.P((hd[0], hd[1] + 0.85 * hr, hd[2])), costas=C.P((waist[0], waist[1] + 0.9 * wsR[1], 0.0)),
+               caixa=C.P((chest[0] - 0.02, chest[1] + chR[1] + 0.06 * k, 0.0)), U=U)
     at(C.d(hd) + 0.02, cabeca(C, hd, hr, k, fil, P))
     if pose == 'pedindo':                               # pedindo: as patas da frente ficam na frente do peito/pescoço
         parts[:] = [(d + (0.5 if isinstance(o, list) and False else 0.0), o) for d, o in parts]

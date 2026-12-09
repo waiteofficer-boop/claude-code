@@ -134,7 +134,12 @@ SH['j02'].luz = LZ.HOJE
 # ====================================================================== j03 FLASHBACK 1894: grua na estação de Slough e o filhote no caixote (6,39-13,04)
 T0c, T1c = 6.39, 13.04
 CUT3 = W('filhotinho') - 0.04
-PX, PZ = 2.3, -1.4                                               # o caixote, perto da coluna
+PX, PZ = 2.3, -1.4
+def rampa(t, a, b, c, d):                                         # 0 antes de a, sobe até b, segura até c, desce até d
+    if t <= a or t >= d: return 0.0
+    if t < b: return ease((t - a) / (b - a))
+    if t <= c: return 1.0
+    return 1.0 - ease((t - c) / (d - c))                                               # o caixote, perto da coluna
 _grua3 = CO.grua((PX - 0.8, 0.4, PZ), 0.0, alto=11.0, baixo=3.0, dist=7.5)
 
 
@@ -200,10 +205,13 @@ T0d, T1d = 13.04, 16.98
 CUT4 = W('e', 2) if False else W('nome') - 0.55                 # contraplano: o carregador sorrindo com o bigode pingando
 XC4, ZC4 = PX + 0.62, PZ - 0.05
 K4 = AT.filled([
-    (0.0, B.base(-80.0, expr='happy', hip=HIP0 * 0.60, lean=18.0, head_dy=14.0, look=(-0.6, -0.7), hand_shape={'R': 'open', 'L': 'open'},
+    (0.0, B.base(-80.0, expr='happy', hip=HIP0 * 0.45, lean=30.0, head_dy=18.0, look=(-0.7, -0.9), hand_shape={'R': 'open', 'L': 'open'},
                  arm_fk={'R': (55.0, 60.0), 'L': (45.0, 70.0)})),                       # agachado, mãos pra frente (pires e colete)
     (0.5, dict(arm_fk={'R': (60.0, 55.0), 'L': (50.0, 65.0)})), (1.2, dict(arm_fk={'R': (55.0, 60.0), 'L': (45.0, 70.0)})),
-    (CUT4 - T0d, dict()), (CUT4 - T0d + 0.25, dict(htilt=-6.0, look=(0.2, 0.2), lean=4.0, head_dy=4.0, expr='happy')),
+    (W('cobertor') - T0d - 0.35, dict(hip=HIP0 * 0.45, lean=30.0, head_dy=18.0)),
+    (W('cobertor') - T0d, dict(hip=HIP0 * 0.36, lean=38.0, head_dy=24.0)),
+    (CUT4 - T0d - 0.05, dict(hip=HIP0 * 0.36, lean=38.0, head_dy=24.0)),
+    (CUT4 - T0d, dict(hip=HIP0 * 0.60, lean=18.0, head_dy=14.0)), (CUT4 - T0d + 0.25, dict(htilt=-6.0, look=(0.2, 0.2), lean=4.0, head_dy=4.0, expr='happy')),
     (3.94, dict(htilt=4.0)),
 ])
 
@@ -219,7 +227,7 @@ def j04_cam(tl):
     t = tl + T0d
     if t < CUT4:
         k = ease(tl / (CUT4 - T0d))
-        return dict(pos=[PX + 0.30, 0.72, PZ + 2.05 - 0.12 * k], look=[PX + 0.30, 0.42, PZ], fov=46.0)
+        return dict(pos=[PX + 0.20, 0.72, PZ + 2.05 - 0.12 * k], look=[PX + 0.20, 0.42, PZ], fov=46.0)
     k = ease((t - CUT4) / (T1d - CUT4))
     return dict(pos=[XC4 - 0.85, 1.12, ZC4 + 1.15 - 0.08 * k], look=[XC4, 1.06, ZC4], fov=40.0)
 
@@ -228,17 +236,20 @@ def j04_over(im, tq, tf, shot, qd):
     t = tq + T0d
     im = sepia(im, 0.50)
     d = ImageDraw.Draw(im, 'RGBA')
-    bx = B.pig_box(qd, 'jim')
-    if bx and t < CUT4:
-        x0, y0, x1, y1 = bx; w = x1 - x0
+    an = qd['pigs'].get('jim', {}).get('anc')
+    if an and t < CUT4:
+        u = an['U']; hx, hy = an['cabeca']; gx, gy = qd['pigs']['jim']['al']
         if t < W('cobertor') + 0.3:                               # pires de leite embaixo do focinho
-            cx, cy = x1 - 0.12 * w, y1 + 0.01 * w
-            d.ellipse((cx - 0.30 * w, cy - 0.07 * w, cx + 0.30 * w, cy + 0.07 * w), fill=(240, 236, 228, 255), outline=(28, 20, 18, 255), width=5)
-            d.ellipse((cx - 0.20 * w, cy - 0.04 * w, cx + 0.20 * w, cy + 0.04 * w), fill=(252, 250, 244, 255))
-        if t >= W('cobertor'):                                    # o colete do carregador enrolado no filhote (cobertor)
-            k = min(1.0, (t - W('cobertor')) / 0.3)
-            cy = y0 + 0.55 * (y1 - y0)
-            d.polygon([(x0 - 0.05 * w, cy), (x0 + 0.55 * w * k, cy - 0.12 * w), (x0 + 0.62 * w * k, y1 - 0.08 * w), (x0 - 0.02 * w, y1)], fill=(58, 50, 44, 255), outline=(28, 20, 18, 255))
+            cx, cy = hx + 0.10 * u, gy + 0.01 * u
+            d.ellipse((cx - 0.16 * u, cy - 0.04 * u, cx + 0.16 * u, cy + 0.04 * u), fill=(240, 236, 228, 255), outline=(28, 20, 18, 255), width=5)
+            d.ellipse((cx - 0.11 * u, cy - 0.022 * u, cx + 0.11 * u, cy + 0.022 * u), fill=(252, 250, 244, 255))
+        if t >= W('cobertor'):                                    # o colete do carregador enrolado no filhote (cobertor), seguro pelas mãos dele
+            k = ease(min(1.0, (t - W('cobertor')) / 0.3))
+            bx_, by_ = an['costas']
+            ex = hx + (bx_ - 0.16 * u - hx) * k
+            pts = [(hx - 0.02 * u, hy + 0.10 * u), (ex, by_ - 0.04 * u), (ex - 0.02 * u, gy - 0.03 * u), (hx + 0.02 * u, gy - 0.05 * u)]
+            d.polygon(pts, fill=(58, 50, 44, 255), outline=(28, 20, 18, 255))
+            d.line([(hx - 0.01 * u, hy + 0.14 * u), (hx + 0.01 * u, gy - 0.08 * u)], fill=(40, 34, 30, 255), width=4)
     if t >= CUT4:                                                 # bigode pingando leite
         hh = heads(shot, qd, 'carregador')
         if hh:
@@ -252,8 +263,30 @@ def j04_over(im, tq, tf, shot, qd):
     return im
 
 
+tCob4 = W('cobertor') - T0d
+
+
+def j04_toca(tl):
+    if tl >= CUT4 - T0d - 0.05:
+        return None
+    ph = math.sin(tl * 2 * math.pi * 1.4)
+    pet = dict(u=0.05 * ph, v=-0.07 + 0.02 * abs(ph))
+    cob = dict(u=0.02, v=-0.01)
+    k = min(1.0, max(0.0, (tl - (tCob4 - 0.30)) / 0.30))
+    w = rampa(tl, 0.0, 0.25, 99, 100)
+    if k < 0.5:
+        out = [('R', dict(pig='jim', parte='cabeca', dx=pet['u'], dy=pet['v'], w=w, mao='open'))]
+    else:
+        out = [('R', dict(pig='jim', parte='cabeca', dx=-0.05, dy=0.13, w=w, mao='fist'))]
+    if k > 0:
+        out.append(('L', dict(pig='jim', parte='cabeca', dx=-0.14, dy=0.15 + 0.01 * math.sin(tl * 9), w=ease(k), mao='fist')))
+    return out
+
+
+_a4 = B.gente('carregador', 'carregador', XC4, ZC4, K4)
+_a4.update(XW=lambda tl: (PX + 0.50 - 0.10 * ease(min(1.0, max(0.0, (tl - tCob4 + 0.35) / 0.35)))) if tl < CUT4 - T0d else XC4, toca=j04_toca)
 SH['j04'] = PGN.Shot('j04', 0, T0d, T1d, j04_cam, main=None, cuts=(int(round((CUT4 - T0d) * 24)),), pigs=[B.cao('jim', j04_pup)],
-                     actors=[B.gente('carregador', 'carregador', XC4, ZC4, K4)], overlay=j04_over)
+                     actors=[_a4], overlay=j04_over)
 SH['j04'].luz = LZ.PADRAO
 
 
@@ -332,14 +365,55 @@ def j06_cam(tl):
 
 def j06_over(im, tq, tf, shot, qd):
     t = tq + T0f
+    d = ImageDraw.Draw(im, 'RGBA')
+    an = qd['pigs'].get('jim', {}).get('anc')
+    for i in (1, 3):                                                # a moeda cai da mão do passageiro na caixinha
+        tc = PARADAS[i][0]; nm = PASS[i][0]
+        if an and nm in qd['actors'] and tc - 0.05 <= tq <= tc + 0.32:
+            ai = qd['actors'][nm]; hx, hy = shot.to_screen(qd['f'], ai, ai['lim']['L']['hand'])
+            cx, cy = an['caixa']
+            k = 0.0 if tq < tc + 0.12 else min(1.0, (tq - tc - 0.12) / 0.16)
+            B.moeda(d, hx + (cx - hx) * k, hy + (cy - hy) * k * k, 0.05 * an['U'], brilho=0.5 if k < 1 else 0.0)
     lab(im, 'FUNDO DAS VIÚVAS E ÓRFÃOS', t, W('viúvas'), x=540, y=170, size=44)
     qd['ov_txt'] = [(120, 110, 960, 230)] if t >= W('viúvas') else []
     return im
 
 
-K6 = {n: AT.filled([(0.0, B.base(th, expr='neutral', look=(0.0, -0.7))), (3.54, dict())]) for n, th in (('dama', 20.0), ('cartola', -20.0), ('touca', 15.0), ('menino1', -10.0))}
+def _k6(i, th):
+    tc = PARADAS[i][0]; ks = [(0.0, B.base(th, expr='neutral', look=(0.0, -0.7)))]
+    hp, ln, hd = (0.50, 44.0, 26.0) if i == 1 else (0.70, 34.0, 20.0)
+    if tc - 0.30 > 0.0: ks.append((tc - 0.30, dict()))
+    ks += [(max(0.02, tc - 0.02), dict(expr='happy', hip=HIP0 * hp, lean=ln, head_dy=hd, look=(0.4, -0.9))),
+           (tc + 0.40, dict(expr='happy', hip=HIP0 * hp, lean=ln, head_dy=hd, look=(0.4, -0.9))),
+           (min(3.50, tc + 0.70), dict(expr='happy', look=(0.3, -0.6)))]
+    if tc + 0.70 < 3.54: ks.append((3.54, dict()))
+    return AT.filled(ks)
+
+
+K6 = {n: _k6(i, th) for i, (n, th) in enumerate((('dama', 20.0), ('cartola', -20.0), ('touca', 15.0), ('menino1', -10.0)))}
+def j06_toca_de(i):
+    tc = PARADAS[i][0]
+    def f(tl):
+        w = rampa(tl, tc - 0.12, tc + 0.12, tc + 0.38, tc + 0.62)
+        if w <= 0: return None
+        if i % 2 == 0:                                              # carinho na cabeça
+            ph = math.sin((tl - tc) * 2 * math.pi * 2.2)
+            return [('L', dict(pig='jim', parte='cabeca', dx=0.04 * ph, dy=-0.03, w=w, mao='open'))]
+        return [('L', dict(pig='jim', parte='caixa', dy=-0.30 if i == 1 else -0.12, w=w, mao='fist' if tl < tc + 0.12 else 'open'))]   # solta a moeda na caixinha
+    return f
+
+
+def j06_atores():
+    out = []
+    for i, (n, st, x, z) in enumerate(PASS):
+        a = B.gente(n, st, x, z, K6[n]); tc = PARADAS[i][0]
+        a.update(toca=j06_toca_de(i), zs=(lambda tl, tc=tc, z=z: -0.54 if tc - 0.15 <= tl <= tc + 0.65 else z))
+        out.append(a)
+    return out
+
+
 SH['j06'] = PGN.Shot('j06', 0, T0f, T1f, j06_cam, main=None, pigs=[B.cao('jim', j06_jim)],
-                     actors=[B.gente(n, st, x, z, K6[n]) for n, st, x, z in PASS], overlay=j06_over)
+                     actors=j06_atores(), overlay=j06_over)
 SH['j06'].luz = LZ.PADRAO
 
 
@@ -842,10 +916,11 @@ T0o, T1o = 56.63, 61.00
 tD = W('deitou') - T0o
 tN = W('levantou') - T0o
 K15 = AT.filled([(0.0, B.base(-70.0, expr='neutral', look=(-0.5, -0.6))),
-                 (tN - 0.3, dict()),
-                 (tN + 0.2, dict(expr='sad', hip=HIP0 * 0.80, lean=12.0, head_dy=14.0, look=(-0.6, -0.9), arm_fk={'R': (30.0, 40.0), 'L': (-6.0, -14.0)})),   # ajoelha
-                 (tN + 0.9, dict(arm_fk={'R': (-150.0, 30.0), 'L': (-6.0, -14.0)}, hand_shape={'R': 'fist', 'L': 'relax'})),                              # tira o boné
-                 (4.37, dict())])
+                 (tD + 0.15, dict(expr='sad', look=(-0.6, -0.9), brow_up=0.5)),
+                 (tD + 0.85, dict(expr='sad', hip=HIP0 * 0.36, lean=34.0, head_dy=24.0, look=(-0.6, -0.9), arm_fk={'R': (30.0, 40.0), 'L': (-6.0, -14.0)})),   # ajoelha do lado
+                 (tN - 0.05, dict(expr='sad', hip=HIP0 * 0.36, lean=34.0, head_dy=24.0)),
+                 (tN + 0.30, dict(arm_fk={'R': (-150.0, 30.0), 'L': (-6.0, -14.0)}, hand_shape={'R': 'fist', 'L': 'open'}, head_dy=20.0)),         # tira o boné
+                 (4.37, dict(head_dy=22.0))])
 
 
 def j15_jim(tl):
@@ -873,13 +948,20 @@ def j15_over(im, tq, tf, shot, qd):
             r = 16
             sq = 0.35 + 0.65 * abs(math.cos(k * 10 * (1 - k)))
             d.ellipse((cx - r * sq, cy - r, cx + r * sq, cy + r), fill=(196, 140, 64, 255), outline=(28, 20, 18, 255), width=3)
-    lab(im, '19 DE NOVEMBRO DE 1896', t, W('novembro'), x=540, y=170, size=48)
-    qd['ov_txt'] = [(100, 110, 980, 240)] if t >= W('novembro') else []
+    lab(im, '19 DE NOVEMBRO DE 1896', t, W('novembro'), x=540, y=430, size=48)
+    qd['ov_txt'] = [(100, 370, 980, 500)] if t >= W('novembro') else []
     return im
 
 
+def j15_toca(tl):
+    w = rampa(tl, tD + 0.55, tD + 1.0, 99, 100)
+    if w <= 0: return None
+    ph = math.sin((tl - tD) * 2 * math.pi * 0.6)
+    return [('L', dict(pig='jim', parte='cabeca', dx=-0.06 + 0.05 * ph, dy=-0.08, w=w, mao='open'))]
+
+
 SH['j15'] = PGN.Shot('j15', 1, T0o, T1o, j15_cam, main=None, pigs=[B.cao('jim', j15_jim)],
-                     actors=[B.gente('carregador', 'carregador', -2.40, -2.25, K15, extra=lambda tl, e: dict(noHat=tl >= tN + 1.0))], overlay=j15_over)
+                     actors=[dict(B.gente('carregador', 'carregador', -2.62, -1.62, K15, extra=lambda tl, e: dict(noHat=tl >= tN + 0.40)), toca=j15_toca)], overlay=j15_over)
 SH['j15'].luz = dict(LZ.NOITE, sol=(-0.9, -0.4))
 
 

@@ -111,32 +111,73 @@ class Shot:
         P['style'] = a['style']
         return P
 
+    def aplica_toque(self, a, P, tl, f, XW, info, seed):
+        sp = a['toca'](tl)
+        if not sp:
+            return
+        for lado, alvo in (sp if isinstance(sp, list) else [sp]):
+            pi = info['pigs'].get(alvo['pig'], {}); w = alvo.get('w', 1.0)
+            if w <= 0:
+                continue
+            if 'parte' in alvo:                          # ponto do corpo do bicho (cabeça, costas, caixinha) + desvio em metros do bicho
+                an = pi.get('anc', {})
+                if alvo['parte'] not in an:
+                    continue
+                sx = an[alvo['parte']][0] + alvo.get('dx', 0.0) * an['U']; sy = an[alvo['parte']][1] + alvo.get('dy', 0.0) * an['U']
+            else:
+                pb = pi.get('box')
+                if not pb:
+                    continue
+                sx = pb[0] + alvo['u'] * (pb[2] - pb[0]); sy = pb[1] + alvo['v'] * (pb[3] - pb[1])
+            al, ppm = self.place(f, XW, a['ZW'], a.get('YW', 0.0)); z = ppm / PPM
+            tx, ty = (sx - al[0]) / z + 540.0, (sy - al[1]) / z + G
+            P['arm_fk'] = dict(P['arm_fk']); a0 = tuple(P['arm_fk'][lado]); x = list(a0)
+            def mao(v):
+                Q = dict(P); Q['arm_fk'] = dict(P['arm_fk']); Q['arm_fk'][lado] = (v[0], v[1])
+                return PG.draw(Q, seed)[1][lado]['hand']
+            def newton(x):
+                x = list(x)
+                for _ in range(12):
+                    h = mao(x); ex, ey = tx - h[0], ty - h[1]
+                    if math.hypot(ex, ey) < 2.0:
+                        break
+                    J = []
+                    for k in (0, 1):
+                        v = list(x); v[k] += 2.0; hk = mao(v); J.append(((hk[0] - h[0]) / 2.0, (hk[1] - h[1]) / 2.0))
+                    A = np.array([[J[0][0], J[1][0]], [J[0][1], J[1][1]]])
+                    dx = np.linalg.solve(A.T @ A + 4.0 * np.eye(2), A.T @ np.array([ex, ey]))
+                    n = float(np.hypot(*dx))
+                    if n > 25.0:
+                        dx = dx * 25.0 / n
+                    x = [x[0] + float(dx[0]), min(160.0, max(-20.0, x[1] + float(dx[1])))]
+                h = mao(x)
+                return math.hypot(tx - h[0], ty - h[1]), x
+            chave = (a['name'], lado)
+            cands = [a0] + ([self._ik_ult[chave]] if chave in getattr(self, '_ik_ult', {}) else [])
+            best = min((newton(c) for c in cands), key=lambda r: r[0])
+            if best[0] > 8.0:                            # preso num mínimo local: varre o braço inteiro e refina o melhor
+                grid = []
+                for g1 in range(-180, 181, 30):
+                    for g2 in range(-20, 161, 30):
+                        h = mao((g1, g2)); grid.append((math.hypot(tx - h[0], ty - h[1]), (g1, g2)))
+                grid.sort(key=lambda r: r[0])
+                for _, c in grid[:2]:
+                    r = newton(c)
+                    if r[0] < best[0]:
+                        best = r
+            x = best[1]
+            if not hasattr(self, '_ik_ult'):
+                self._ik_ult = {}
+            self._ik_ult[chave] = tuple(x)
+            P['arm_fk'][lado] = (a0[0] + w * (x[0] - a0[0]), a0[1] + w * (x[1] - a0[1]))
+            if alvo.get('mao'):
+                P['hand_shape'] = dict(P.get('hand_shape', {})); P['hand_shape'][lado] = alvo['mao']
+
     def layers_at(self, f):
         q = f - f % 2
         tl = q / FPS
         groups, info = [], {'f': f, 'q': q, 'actors': {}, 'pigs': {}}
         items = []
-        for a in self.actors:
-            if a.get('on') and not a['on'](tl):
-                continue
-            XW = a['XW'](tl) if callable(a['XW']) else a['XW']
-            P = self.actor_pose(a, tl)
-            ov = a.get('cast', lambda t: {})(tl)
-            saved = {k: ES2.CAST[a['style']].get(k) for k in ov}
-            ES2.CAST[a['style']].update(ov)
-            lay, lim = PG.draw(dict(P), a.get('seed', 0) * 1000 + 700 + q // 2)
-            if P.get('smear_k') and 'fk' in a:       # smear do braço desenhado no motor (só no desenho mais rápido)
-                lay = lay + smear_arm(lim, P, self.actor_pose(a, max(0.0, tl - 1 / 12)))
-            if a.get('post'):
-                lay = lay + a['post'](lim, P, tl)
-            if a.get('pre'):
-                lay = a['pre'](lim, P, tl) + lay
-            ES2.CAST[a['style']].update(saved)
-            al, ppm = self.place(f, XW, a['ZW'], a.get('YW', 0.0))
-            z = ppm / PPM
-            items.append((a['ZW'], sif.group(lay, desc=a['name'], scale=z, dx_px=al[0] - 540.0, dy_px=al[1] - 960.0 - z * (G - 960.0))))
-            info['actors'][a['name']] = dict(lim={k: {j: lim[k][j] for j in ('sh', 'el', 'hand', 'hp', 'foot')} for k in 'RL'}, head=lim['head'],
-                                             feet=P['feet'], style=a['style'], XW=XW, ZW=a['ZW'], YW=a.get('YW', 0.0), no_foot=a.get('no_foot', False), al=al, z=z, smear=bool(P.get('smear_k')))
         for pg in self.pigs:
             if pg.get('on') and not pg['on'](tl):
                 continue
@@ -160,7 +201,34 @@ class Shot:
             if _pts:
                 _xs = [al[0] + (540 + u * 60 - 540) * zp for u, _ in _pts]; _ys = [al[1] + (960 - v * 60 - MOD.GVR) * zp for _, v in _pts]
                 _m = 8 * zp; _bx = (min(_xs) - _m, min(_ys) - _m, max(_xs) + _m, max(_ys) + _m)
-            info['pigs'][pg['name']] = dict(X=X, Z=Z, Y=Y, al=gal, box=_bx)
+            _anc = {}
+            if getattr(MOD, 'ANC', None) and P.get('pose') != 'morto':
+                _anc = {n: (al[0] + (p[0] - 540.0) * zp, al[1] + (p[1] - MOD.GVR) * zp) for n, p in MOD.ANC.items() if n != 'U'}
+                _anc['U'] = MOD.ANC['U'] * zp
+            info['pigs'][pg['name']] = dict(X=X, Z=Z, Y=Y, al=gal, box=_bx, anc=_anc)
+        for a in self.actors:
+            if a.get('on') and not a['on'](tl):
+                continue
+            XW = a['XW'](tl) if callable(a['XW']) else a['XW']
+            P = self.actor_pose(a, tl)
+            if a.get('toca'):                         # mão que encosta de verdade no bicho (IK de 2 ossos no motor)
+                self.aplica_toque(a, P, tl, f, XW, info, a.get('seed', 0) * 1000 + 700 + q // 2)
+            ov = a.get('cast', lambda t: {})(tl)
+            saved = {k: ES2.CAST[a['style']].get(k) for k in ov}
+            ES2.CAST[a['style']].update(ov)
+            lay, lim = PG.draw(dict(P), a.get('seed', 0) * 1000 + 700 + q // 2)
+            if P.get('smear_k') and 'fk' in a:       # smear do braço desenhado no motor (só no desenho mais rápido)
+                lay = lay + smear_arm(lim, P, self.actor_pose(a, max(0.0, tl - 1 / 12)))
+            if a.get('post'):
+                lay = lay + a['post'](lim, P, tl)
+            if a.get('pre'):
+                lay = a['pre'](lim, P, tl) + lay
+            ES2.CAST[a['style']].update(saved)
+            al, ppm = self.place(f, XW, a['ZW'], a.get('YW', 0.0))
+            z = ppm / PPM
+            items.append(((a['zs'](tl) if callable(a.get('zs')) else a.get('zs', a['ZW'])), sif.group(lay, desc=a['name'], scale=z, dx_px=al[0] - 540.0, dy_px=al[1] - 960.0 - z * (G - 960.0))))
+            info['actors'][a['name']] = dict(lim={k: {j: lim[k][j] for j in ('sh', 'el', 'hand', 'hp', 'foot')} for k in 'RL'}, head=lim['head'],
+                                             feet=P['feet'], style=a['style'], XW=XW, ZW=a['ZW'], YW=a.get('YW', 0.0), no_foot=a.get('no_foot', False), al=al, z=z, smear=bool(P.get('smear_k')))
         if self.zfx:
             items += list(self.zfx(f, tl, self))
         items.sort(key=lambda it: it[0])
