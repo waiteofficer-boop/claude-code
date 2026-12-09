@@ -112,9 +112,33 @@ def colunas(els, n=70):
 
 
 def draw(P):
+    if P.get('pose') == 'morto':
+        return _morto(P)
+    return _draw(P)
+
+
+def _morto(P):
+    """se finge de MORTO: de barriga pra cima, cabeça pra baixo, as 4 patas duras pro alto com as almofadinhas rosadas,
+    X nos olhos, língua caída pro lado, orelhas caídas no chão, rabo mole. Feito desenhando o Jim em pé (de patas duras)
+    virado pro outro lado e girando o desenho inteiro 180° em volta do tronco, assentado no chão."""
+    Q = dict(P); Q['pose'] = 'em_pe'; Q['th'] = -P.get('th', 80.0); Q['arreio'] = False; Q['olho_x'] = True; Q['almofadas'] = True
+    Q['lingua_morto'] = True; Q['orelhas_caidas'] = True; Q['sem_sela'] = True; Q['rabo'] = 0.25; Q['triste'] = 0.0; Q['feliz'] = 0.0; Q['blink'] = 0.0; Q['sem_coracao'] = True
+    Q['boca'] = 0.5; Q['lingua'] = False; Q['estufa'] = 0.0
+    lay = _draw(Q)
+    k = 1.0 - 0.38 * P.get('filhote', 0.0)
+    yc = GVR - (0.21 + 0.13 * k + 0.02) * U * math.cos(ELEV)       # centro do tronco em pé (px)
+    yt = GVR - 0.165 * U * k                                        # de costas: o tronco encosta no chão
+    dy = yt - (1920.0 - yc)
+    sw = 1.5 * math.sin(P.get('fase', 0.0) * 6.0)                   # o corpo balança um tiquinho (respira escondido)
+    return [sif.group(lay, desc='jim_morto', angle=180.0 + sw, dx_px=0.0, dy_px=dy)]
+
+
+def _draw(P):
     th = P.get('th', 90.0)
     C = Cam(th, P.get('hy', 0.0))
     pose = P.get('pose', 'em_pe')
+    morto = pose == 'morto'                              # truque: se finge de morto (barriga pra cima, 4 patas duras pro alto)
+    if morto: pose = 'deitado'
     fil = P.get('filhote', 0.0)
     fase = P.get('fase', 0.0)
     sq = P.get('sq', 0.0)
@@ -157,7 +181,7 @@ def draw(P):
     # pescoço e cabeça
     hr = (0.125 if not fil else 0.115)
     nb = add(chest, (chR[0] * 0.55, chR[1] * 0.70, 0.0))                       # base do pescoço (alto e na frente do peito)
-    hl = -0.05 * tr
+    hl = -0.05 * tr - 0.13 * P.get('cabeca_chao', 0.0)           # cabeça encostando no chão (deitado, cansado)
     if pose == 'deitado':
         hd = add(nb, (0.10 * k, 0.12 + hl, 0.0))
     elif pose == 'pedindo':
@@ -200,6 +224,8 @@ def draw(P):
         S = add(chest, (chR[0] * 0.25, -chR[1] * 0.25, z))
         if pose == 'pedindo':                          # pedindo: patas dobradas na frente do peito
             E = add(S, (0.08 * k, -0.02, 0.0)); Wr = add(E, (0.02, 0.07 * k, 0.0)); Pw = add(Wr, (0.04 * k, 0.0, 0.0))
+        elif morto:
+            S = add(chest, (0.0, chR[1] * 0.55, z)); E = add(S, (0.03, 0.10, 0.0)); Wr = add(S, (0.04, 0.19, 0.0)); Pw = add(S, (0.06, 0.23, 0.0))
         elif pose == 'deitado':
             E = add(S, (0.02, -0.07, 0.0)); Wr = (S[0] + 0.15 * k, 0.03, z); Pw = (S[0] + 0.25 * k, 0.02, z)
         else:
@@ -215,7 +241,7 @@ def draw(P):
         sc_ = 0.88 if longe else 1.0
         o = tubo(pts, W1 * U * kk * 1.15 * sc_, W2 * U * kk * sc_, col, cap=False, u_out=0.30)
         o += patinha(Pw, col, side)
-        return ((-1.0 if longe else C.d(S) + 0.001 * side), o)
+        return ((-1.0 if (longe or vf) else C.d(S) + 0.001 * side), o)          # de frente: patas da frente ATRÁS do contorno do peito
 
     def patinha(p, col, side, tras=False):
         cx, cy = C.P(p)
@@ -225,6 +251,10 @@ def draw(P):
         fwd = (0.020 if tras else 0.014) * U * C.st * k
         e = ell(cx + fwd, cy, max(rx, 0.042 * U * k), max(ry, 0.024 * U * k), 22)
         o = blob(e, col, LW * (0.6 if fil else 0.85))
+        if P.get('almofadas'):
+            o.append(sif.region(ell(cx + fwd, cy + 0.012 * U * k, max(rx, 0.042 * U * k) * 0.55, max(ry, 0.024 * U * k) * 0.45, 14), '#e89aa0'))
+            for j in (-1, 0, 1):
+                o.append(sif.region(ell(cx + fwd + j * 0.022 * U * k, cy - 0.010 * U * k, 0.009 * U * k, 0.008 * U * k, 8), '#e89aa0'))
         for j in (-1, 0, 1):                            # 3 dedos: risquinhos na frente da patinha (o do meio maior)
             q = add(p, (L_ * 0.55, 0.0, 0.017 * j * k))
             qx, qy = C.P(q)
@@ -240,6 +270,8 @@ def draw(P):
         Hj = add(hip, (0.02 * k, -0.02 * k, z * 0.9))
         if sent:                                        # sentado: coxa grande pra frente, pé no chão na frente
             K = (hip[0] + 0.13 * k, 0.11 * k, z * 1.45); Hk = (hip[0] + 0.02, 0.04, z * 1.6); Pw = (hip[0] + 0.15 * k, 0.02, z * 1.85)
+        elif morto:
+            Hj = add(hip, (0.0, hpR[1] * 0.5, z)); K = add(Hj, (-0.02, 0.10, 0.0)); Hk = add(Hj, (0.0, 0.18, 0.0)); Pw = add(Hj, (0.03, 0.22, 0.0))
         elif pose == 'deitado':
             K = (hip[0] + 0.10, 0.08, z * 1.1); Hk = (hip[0] - 0.03, 0.04, z); Pw = (hip[0] + 0.08, 0.02, z)
         else:
@@ -285,7 +317,7 @@ def draw(P):
         else:                                           # de frente/costas: a sela aparece como faixa de cima
             f = 0.45 if C.ct < 0 else 0.10
         sela_t.append((x, t)); sela_b.append((x, t + (b - t) * f))
-    if len(sela_t) > 2:
+    if len(sela_t) > 2 and not P.get('sem_sela'):
         lay.append(sif.region(sela_t + sela_b[::-1], MARROM))
     lay.append(sif.region([(x, y + 0.02 * U) for x, y in bot[len(bot) // 3:]] + [(x, y - 0.03 * U) for x, y in bot[len(bot) // 3:]][::-1], (0, 0, 0, 0.10)))
     lay.append(sif.outline(body + [body[0]], LINHA, LW))
@@ -453,7 +485,7 @@ def cabeca(C, hd, hr, k, fil, P):
         return (C.d(add(b, (0.0, -L * 0.5, 0.05 * side))), o_)
 
     hdd = C.d(hd); hdd_ = hdd
-    ears = [orelha_pe(-1), orelha_caida(1)] if not fil else [orelha_caida(-1), orelha_caida(1)]
+    ears = [orelha_pe(-1), orelha_caida(1)] if not (fil or P.get('orelhas_caidas')) else [orelha_caida(-1), orelha_caida(1)]
     for d, ol in ears:
         if d < hdd: o += ol
     # crânio (squash/stretch: sq>0 achata no latido)
@@ -499,6 +531,10 @@ def cabeca(C, hd, hr, k, fil, P):
         if bo > 0.6:                                    # dentes de cima
             t0_, t1_ = q[0], q[1]
             boca += blob([t0_, t1_, (t1_[0] - 0.01 * U * C.st, t1_[1] + 0.022 * U), (t0_[0] + 0.01 * U * C.st, t0_[1] + 0.018 * U)], '#fbf8f2', LW * 0.45)
+        if P.get('lingua_morto'):
+            l0 = C.P(add(c0, (-0.01, 0.0, 0.0)))
+            lg = [l0, (l0[0] + 0.02 * U, l0[1] - 0.04 * U), (l0[0] + 0.05 * U, l0[1] - 0.08 * U), (l0[0] + 0.09 * U, l0[1] - 0.07 * U), (l0[0] + 0.06 * U, l0[1] - 0.02 * U)]
+            boca += blob(lg, LINGUA, LW * 0.6) + [sif.outline([(l0[0] + 0.02 * U, l0[1] - 0.03 * U), (l0[0] + 0.05 * U, l0[1] - 0.06 * U)], '#c04a58', LW * 0.5)]
         if P.get('lingua'):
             lg = add(c0, (-0.02, -0.07 * bb, 0.0))
             lx, ly = C.P(lg); boca += blob(ell(lx, ly, 0.032 * U, 0.040 * U, 16), LINGUA, LW * 0.6)
@@ -525,6 +561,10 @@ def cabeca(C, hd, hr, k, fil, P):
             olhos += blob(ell(ex, ey - 0.15 * er * tk, er * 1.25, er * 1.35, 24), orb, LW * 0.8)
         erx = er * max(0.35, min(1.0, v * 1.25)); ery = er * 1.12
         base_col = MARROM if side == 1 else BRANCO          # a órbita do olho tem a cor do pelo (no take o olho cresce DENTRO dela)
+        if P.get('olho_x'):                             # X nos olhinhos (fingindo de morto)
+            r_ = er * 0.95
+            olhos += [sif.outline([(ex - r_, ey - r_), (ex + r_, ey + r_)], LINHA, LW * 1.1), sif.outline([(ex - r_, ey + r_), (ex + r_, ey - r_)], LINHA, LW * 1.1)]
+            continue
         olhos += blob(ell(ex, ey, erx, ery, 22), '#ffffff', LW * 0.7)
         pr = er * (0.55 if fe < 0.5 else 0.62) * (0.75 if tk else 1.0)
         px_, py_ = ex + (ox * 0.30 * erx + 0.10 * erx * C.st), ey - oy * 0.25 * ery
