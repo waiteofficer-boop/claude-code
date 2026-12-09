@@ -63,7 +63,7 @@ def frame(g):
 
 # ---------- MEMES (regra do canal: meme real do Giphy, tela cheia, cru; flash de barras de TV + leve zoom + som) ----------
 MD = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'memes_jim')
-MEMES = [(m['t0'], m['t1'], m['fn'], m['ss'], m['cx'], m['diz']) for m in json.load(open('memes_jim.json'))]
+MEMES = [(m['t0'], m['t1'], m['card'], 0.0, 0.5, m['txt']) for m in json.load(open('memes_jim.json'))]
 _MC = {}
 
 
@@ -90,22 +90,36 @@ for i, c in enumerate([(192, 192, 192), (192, 192, 0), (0, 192, 192), (0, 192, 0
 BARS[1400:] = 20
 
 
+CD = os.path.join(MD, 'cards')
+_CC = {}
+
+
+def card_frames(fn):
+    """cartão de meme pronto (estilo do canal: borda branca, pop, tremida, flash, texto com a última palavra em verde)"""
+    if fn not in _CC:
+        raw = subprocess.run(['ffmpeg', '-v', 'error', '-i', os.path.join(CD, fn), '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-'], capture_output=True, check=True).stdout
+        _CC[fn] = np.frombuffer(raw, np.uint8).reshape(-1, 1920, 1080, 3)
+    return _CC[fn]
+
+
 def meme_at(g):
     t = g / FPS
     for t0, t1, fn, ss, cx, _ in MEMES:
         if t0 <= t < t1:
-            fr = meme_frames(fn, ss, cx)
+            fr = card_frames(fn)
             k = g - int(round(t0 * FPS))
-            if k < 2: return Image.fromarray(BARS)                     # barras de TV / sem sinal (0,08 s)
-            f = fr[min(k - 2, len(fr) - 1)]
-            im = Image.fromarray(f)
-            z = 1.0 + 0.08 * (t - t0) / (t1 - t0)                      # leve zoom
-            cw, ch = int(1080 / z), int(1920 / z)
-            im = im.crop(((1080 - cw) // 2, (1920 - ch) // 2, (1080 + cw) // 2, (1920 + ch) // 2)).resize((1080, 1920))
-            if k < 4:                                                  # flash branco curto
-                im = Image.blend(im, Image.new('RGB', im.size, (255, 255, 255)), 0.6 if k == 2 else 0.3)
-            return im
+            return Image.fromarray(fr[min(k, len(fr) - 1)])
     return None
+
+
+def punch(im, t):
+    """na volta do meme: punch de câmera (zoom rápido 1,10 -> 1 que assenta em 0,25 s)"""
+    for t0, t1, *_ in MEMES:
+        if t1 <= t < t1 + 0.25:
+            k = (t - t1) / 0.25; z = 1.0 + 0.10 * (1 - k) ** 2
+            cw, ch = int(1080 / z), int(1920 / z)
+            return im.crop(((1080 - cw) // 2, (1920 - ch) // 2, (1080 + cw) // 2, (1920 + ch) // 2)).resize((1080, 1920))
+    return im
 
 
 os.makedirs('entrega_jim', exist_ok=True)
@@ -133,7 +147,7 @@ def efeitos(im, t):
 
 
 for g in range(NT):
-    im = meme_at(g) or efeitos(frame(g), g / FPS); sub(im, g / FPS) if g / FPS < 67.0 else None
+    im = meme_at(g) or punch(efeitos(frame(g), g / FPS), g / FPS); sub(im, g / FPS) if g / FPS < 67.0 else None
     if g % 24 == 0: im.save('entrega_jim/fr/%04d.jpg' % g, quality=88)
     p.stdin.write(im.tobytes())
 p.stdin.close(); p.wait()

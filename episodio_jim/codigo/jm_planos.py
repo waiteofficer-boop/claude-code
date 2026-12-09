@@ -96,14 +96,17 @@ def j02_XW(tl):
     return XWE(min(tl, tpara))
 
 
+tC2 = W('calma') - T0b
 KE2 = AT.filled([
     (0.00, B.elad_base(th=70.0, hth=22.0, expr='happy')),
-    (tpara, dict(th=45.0, hth=14.0, lean=3.0)),
-    (tpara + 0.17, dict(arm_fk={'R': (-4.0, 12.0), 'L': (40.0, 95.0)}, hand_shape={'R': 'lado', 'L': 'point'}, htilt=-6.0, look=(0.7, 0.0))),   # antecipação: dobra o braço
-    (tpara + 0.29, dict(arm_fk={'R': (-4.0, 12.0), 'L': (68.0, 38.0)}, htilt=4.0)),                                                          # toc no vidro
-    (tpara + 0.41, dict(arm_fk={'R': (-4.0, 12.0), 'L': (60.0, 50.0)})),
-    (tpara + 0.53, dict(arm_fk={'R': (-4.0, 12.0), 'L': (70.0, 35.0)}, expr='smug')),                                                        # toc de novo
-    (1.25, dict(arm_fk={'R': (-4.0, 12.0), 'L': (65.0, 45.0)})),
+    (max(0.05, tC2 - 0.12), dict(th=55.0, hth=14.0, lean=-3.0, brow_up=0.6, arm_fk={'R': (-60.0, 60.0), 'L': (4.0, 12.0)}, hand_shape={'R': 'open', 'L': 'lado'})),   # "CALMA": mão aberta pra baixo
+    (tC2 + 0.10, dict(head_dy=8.0, squash=0.96, arm_fk={'R': (-50.0, 75.0), 'L': (4.0, 12.0)})),
+    (tC2 + 0.24, dict(head_dy=-4.0, squash=1.03, arm_fk={'R': (-60.0, 60.0), 'L': (4.0, 12.0)})),
+    (tpara + 0.17, dict(th=45.0, hth=14.0, lean=3.0, arm_fk={'R': (-4.0, 12.0), 'L': (40.0, 95.0)}, hand_shape={'R': 'lado', 'L': 'point'}, htilt=-6.0, look=(0.7, 0.0), brow_up=0.2)),
+    (tpara + 0.29, dict(arm_fk={'R': (-4.0, 12.0), 'L': (68.0, 38.0)}, htilt=4.0, head_dy=6.0)),                                     # toc no vidro (cabeça acompanha)
+    (tpara + 0.41, dict(arm_fk={'R': (-4.0, 12.0), 'L': (60.0, 50.0)}, head_dy=-2.0)),
+    (tpara + 0.53, dict(arm_fk={'R': (-4.0, 12.0), 'L': (70.0, 35.0)}, expr='smug', head_dy=5.0)),
+    (1.25, dict(arm_fk={'R': (-4.0, 12.0), 'L': (65.0, 45.0)}, head_dy=0.0)),
 ])
 
 
@@ -352,9 +355,20 @@ K7 = AT.filled([(0.0, B.base(-30.0, expr='neutral', look=(0.0, -0.8), arm_fk={'R
 
 def j07_jim(tl):
     t = tl + T0g
-    au = W('latia') - 0.05 <= t < W('latia') + 0.40
-    return dict(X=0.55, Z=-0.55, th=-70.0, pose='sentado', boca=1.0 if au else 0.0, sq_cab=1.0 if au else 0.0, orelhas_sobem=1.0 if au else 0.0,
-                blink=1.0 if au else None, feliz=0.6 if t > W('latia') + 0.4 else 0.0, sem_coracao=True, olhar=(-0.5, 0.6))
+    L = W('latia') - 0.05
+    d = dict(X=0.55, Z=-0.55, th=-70.0, pose='sentado', sem_coracao=True, olhar=(-0.5, 0.6), feliz=0.0)
+    if L - 0.17 <= t < L:                                         # antecipação: encolhe a cabeça e fecha o olho, puxa o ar
+        k = (t - (L - 0.17)) / 0.17
+        d.update(sq_cab=-0.5 * k, blink=0.6, sq=0.25 * k, boca=0.0)
+    elif L <= t < L + 0.20:                                       # AU!: cabeça achata pra frente, bocão com dentes, orelhas pro alto, pulinho
+        k = (t - L) / 0.20
+        d.update(boca=1.0, sq_cab=1.0, orelhas_sobem=1.0, blink=1.0, sq=-0.30, hy=0.06 * math.sin(math.pi * min(1.0, k * 1.4)), estufa=1.0)
+    elif L + 0.20 <= t < L + 0.42:                                # recuo (follow-through): a boca fecha devagar, orelhas balançam
+        k = (t - L - 0.20) / 0.22
+        d.update(boca=0.5 * (1 - k), sq_cab=0.3 * (1 - k), orelha=0.5 + 0.5 * math.cos(k * 9), olhar=(-0.4, 0.4), estufa=1.0)
+    elif t >= L + 0.42:                                           # orgulhoso com a moeda
+        d.update(feliz=0.6, estufa=1.0, olhar=(-0.4, 0.7))
+    return d
 
 
 def j07_cam(tl):
@@ -389,6 +403,16 @@ def j07_over(im, tq, tf, shot, qd):
             d.polygon(P_, fill=(26, 26, 30, 255), outline=(10, 10, 12, 255))
             b_ = [(cx + x * ca - y * sa, cy + x * sa + y * ca) for x, y in ((-w_ * 1.5, h_), (w_ * 1.5, h_), (w_ * 1.5, h_ + 14 * z), (-w_ * 1.5, h_ + 14 * z))]
             d.polygon(b_, fill=(26, 26, 30, 255))
+        L = W('latia') - 0.05
+        if L <= t < L + 0.45:                                     # ondas de som saindo da boca
+            bx = B.pig_box(qd, 'jim')
+            if bx:
+                mx, my = bx[0] + 0.02 * (bx[2] - bx[0]), bx[1] + 0.35 * (bx[3] - bx[1])
+                for j in range(3):
+                    r = 50 + 90 * j + 260 * (t - L)
+                    al = int(255 * max(0.0, 1 - (t - L) / 0.45))
+                    d.arc((mx - r, my - r, mx + r * 0.6, my + r), 120, 240, fill=(255, 255, 255, al), width=10)
+                    d.arc((mx - r, my - r, mx + r * 0.6, my + r), 120, 240, fill=(30, 20, 15, al), width=4)
         if W('latia') <= t < W('latia') + 0.7:
             bx = B.pig_box(qd, 'jim')
             if bx: PGN.comic(im, 'AU!', int(bx[0] - 40), int(bx[1] - 120), 120, t - W('latia'))
@@ -902,15 +926,24 @@ SH['j16'].luz = LZ.HOJE
 # ====================================================================== j17 "ELE TÁ LÁ ATÉ HOJE. AINDA ARRECADANDO. CÊ DEIXARIA UMA MOEDA?" (64,10-67,90) -> loop pro j01
 T0q, T1q = 64.10, 67.90
 tW = W('moeda', 1) - T0q
-K17 = AT.filled([(0.0, B.elad_base(th=30.0, hth=14.0, expr='happy', lean=-3.0, arm_fk={'R': (-4.0, 12.0), 'L': (60.0, 100.0)})),
-                 (1.2, dict(look=(0.6, 0.2))), (2.0, dict(look=(0.0, 0.0))),
-                 (tW, dict(blink=0.0)), (tW + 0.25, dict(expr='smug', blink=0.0, htilt=-6.0)),                # pisca pra câmera
+tL17 = W('lá') - T0q
+tA17 = W('arrecadando') - T0q
+tCe = W('cê') - T0q
+K17 = AT.filled([(0.0, B.elad_base(th=30.0, hth=14.0, expr='happy', lean=-3.0, arm_fk={'R': (-4.0, 12.0), 'L': (4.0, 12.0)})),
+                 (tL17 - 0.15, dict(arm_fk={'R': (-4.0, 12.0), 'L': (45.0, 70.0)}, hand_shape={'R': 'lado', 'L': 'point'})),         # antecipação
+                 (tL17, dict(arm_fk={'R': (-4.0, 12.0), 'L': (65.0, 40.0)}, look=(0.7, 0.1), head_dy=6.0, htilt=-5.0)),              # "LÁ": aponta a vitrine
+                 (tL17 + 0.25, dict(head_dy=-2.0)),
+                 (tA17, dict(head_dy=6.0, brow_up=0.5, squash=0.97)), (tA17 + 0.2, dict(head_dy=-3.0, squash=1.02)),                  # "arrecadando": balança a cabeça
+                 (tCe - 0.12, dict(arm_fk={'R': (-60.0, 70.0), 'L': (60.0, 70.0)}, hand_shape={'R': 'open', 'L': 'open'}, look=(0.0, 0.0), expr='happy')),
+                 (tCe + 0.05, dict(arm_fk={'R': (-80.0, 40.0), 'L': (80.0, 40.0)}, brow_up=0.8, shrug=10.0, head_dy=-6.0)),          # mãos abertas: "cê deixaria?"
+                 (tCe + 0.6, dict(shrug=0.0, head_dy=4.0)),
+                 (tW + 0.15, dict(expr='smug', blink=0.0, htilt=-8.0, arm_fk={'R': (-60.0, 70.0), 'L': (4.0, 12.0)}, hand_shape={'R': 'point', 'L': 'lado'})),   # pisca e aponta pra câmera
                  (3.80, dict(htilt=0.0))])
 
 
 def j17_cam(tl):                                                   # termina no MESMO enquadramento do começo do j01 (loop)
     k = ease(tl / 3.8)
-    c0 = dict(pos=[-0.55 + 0.05 * k, 1.12, 2.05 - 0.15 * k], look=[-0.42, 1.02, -1.4], fov=46.0)
+    c0 = dict(pos=[-0.68 + 0.05 * k, 1.12, 2.20 - 0.15 * k], look=[-0.58, 1.02, -1.4], fov=46.0)
     c1 = _g01(0.0)
     kk = CO.ease_out(max(0.0, (tl - 3.0) / 0.8))
     return dict(pos=[lin(c0['pos'][i], c1['pos'][i], kk) for i in range(3)], look=[lin(c0['look'][i], c1['look'][i], kk) for i in range(3)], fov=lin(44.0, c1['fov'], kk))

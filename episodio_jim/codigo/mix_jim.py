@@ -358,10 +358,10 @@ import jm_planos as _C
 CUTS = [_C.SH[k].t0 for k in _C.ORDEM[1:]] + [_C.SH[k].t0 + c / 24.0 for k in _C.ORDEM for c in _C.SH[k].cuts]
 EV = [(t, stamp(), 0.8) for t in STAMPS] + [(t, pop(), 0.45) for t in POPS] + [(t, whoosh(0.25), 0.35) for t in CUTS]
 EV += [(TC1, plim_moeda(), 0.9), (TC7, plim_moeda(), 0.9), (TC16, plim_moeda(), 0.9),
-       (Wt('latia') - 0.02, bark(560, 0.20), 0.8), (Wt('moeda', 1) + 0.25, bark(600, 0.18), 0.6),
+
        (5.14 + 0.42 + 0.29, click(), 0.6), (5.14 + 0.42 + 0.53, click(), 0.6),                    # toc toc no vidro
        (Wt('trem') - 0.2, train_whistle(), 0.6), (Wt('trem'), chuff(), 0.5), (Wt('trem') + 0.5, steam(1.5), 0.35),
-       (Wt('fósforo') - 0.1, match_strike(), 0.7), (Wt('rosnando') - 0.1, growl(0.7), 0.7), (Wt('rosnando') + 0.35, fsss(), 0.7),
+       (Wt('fósforo') - 0.1, match_strike(), 0.7), (Wt('rosnando') + 0.35, fsss(), 0.7),
        (Wt('caixinha', 1) - 0.1, coins(2.2), 0.5), (Wt('duzentas') + 1.2, register(), 0.6),
        (Wt('recusou') + 0.05, hmm(), 0.4), (Wt('jim', 1) + 0.6, bark(400, 0.12), 0.25)]
 for t, s_, v in EV:
@@ -375,9 +375,26 @@ for t in list(np.arange(5.14, 5.56, 0.2)) + list(np.arange(61.0, 62.3, 0.45)):  
 for t in list(np.arange(20.69, 23.9, 0.16)) + list(np.arange(43.83, 45.3, 0.2)) + list(np.arange(36.97, 38.8, 0.15)):   # patinhas do Jim
     put(t, patter(), 0.10)
 MEMES = _jw.load(open('memes_jim.json'))
-SOM = dict(hmm=hmm(), boom=vine_boom(), scratch=rec_scratch(), aww=aww(), fanfarra=fanfarra(), ding=ding(2093))
-for m in MEMES:
-    s_ = SOM[m['som']]; put(m['t0'] + 0.04, s_ / (np.abs(s_).max() + 1e-6), 0.32 * m.get('v', 0.8))
+SJ = '../sons_jim/'
+SOM = dict(aww=aww())
+for m_ in MEMES:                                                  # som do meme (licença livre: Mixkit) + scratch 0,05 s antes
+    if m_['som'] == 'aww':
+        s_ = SOM['aww']
+    else:
+        s_ = mp3(SJ + m_['som'] + '.mp3')[:int(SR * (m_['t1'] - m_['t0']))]
+        s_ = s_ * np.minimum(1, (len(s_) - np.arange(len(s_))) / (0.15 * SR))
+    put(m_['t0'] - 0.05, rec_scratch() / (np.abs(rec_scratch()).max() + 1e-6), 0.20)
+    put(m_['t0'] + 0.02, s_ / (np.abs(s_).max() + 1e-6), 0.55)
+# latido de verdade (Mixkit "Dog barking twice", só o 1º latido) no AU! e no cartão final; rosnado de verdade no fósforo; choro do filhote
+_lat = mp3(SJ + 'mk_1.mp3')[:int(0.6 * SR)]; _lat = _lat / (np.abs(_lat).max() + 1e-6)
+put(Wt('latia') - 0.07, _lat, 0.75); put(67.0 - 0.03, _lat, 0.75)
+_gr = mp3(SJ + 'mk_56.mp3')[int(0.28 * SR):int(1.25 * SR)]; _gr = _gr / (np.abs(_gr).max() + 1e-6) * np.minimum(1, (len(_gr) - np.arange(len(_gr))) / (0.15 * SR))
+put(Wt('rosnando') - 0.12, _gr, 0.55)
+_wh = mp3(SJ + 'mk_467.mp3')[:int(1.6 * SR)]; _wh = _wh / (np.abs(_wh).max() + 1e-6) * np.minimum(1, (len(_wh) - np.arange(len(_wh))) / (0.2 * SR))
+put(Wt('filhotinho') + 0.3, _wh, 0.30)
+_cn = mp3(SJ + 'mk_1993.mp3'); _cn = _cn / (np.abs(_cn).max() + 1e-6)
+for k_ in range(3): put(Wt('caixinha', 1) + 0.2 + 0.45 * k_, _cn, 0.35)
+
 mix = vo * 1.0 + mus + fx
 st = np.stack([mix, mix], 1)
 st /= max(1.0, np.abs(st).max() / 0.95)

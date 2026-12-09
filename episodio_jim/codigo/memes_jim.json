@@ -1,47 +1,47 @@
 [
  {
-  "t0": 14.95,
-  "t1": 15.4,
+  "t0": 15.1,
+  "t1": 16.4,
   "fn": "n1_enJSDTokllqKwkBZKa.mp4",
-  "ss": 0.2,
-  "cx": 0.5,
+  "ss": 0.0,
+  "txt": "QUE FOFURA",
   "som": "aww",
-  "diz": "awww: o filhote ganha leite e cobertor"
+  "card": "n1_enJSDTokllqKwkBZKa_card.mp4"
  },
  {
-  "t0": 18.7,
-  "t1": 19.05,
+  "t0": 19.95,
+  "t1": 21.25,
   "fn": "n2_vRuherflzu3NS.mp4",
-  "ss": 0.3,
-  "cx": 0.5,
-  "som": "fanfarra",
-  "diz": "orgulhoso: ganhou um uniforme"
+  "ss": 0.0,
+  "txt": "TODO ORGULHOSO",
+  "som": "mk_722",
+  "card": "n2_vRuherflzu3NS_card.mp4"
  },
  {
-  "t0": 33.95,
-  "t1": 34.45,
+  "t0": 33.55,
+  "t1": 34.85,
   "fn": "n4_wTYapEibp4r2YBs3TP.mp4",
-  "ss": 0.5,
-  "cx": 0.5,
-  "som": "hmm",
-  "diz": "cavalheiro de cachimbo: o Jim na cadeira de cachimbo e boné"
+  "ss": 0.3,
+  "txt": "UM CAVALHEIRO",
+  "som": "mk_226",
+  "card": "n4_wTYapEibp4r2YBs3TP_card.mp4"
  },
  {
-  "t0": 39.78,
-  "t1": 40.15,
+  "t0": 39.75,
+  "t1": 41.05,
   "fn": "n5_g01ZnwAUvutuK8GIQn.mp4",
-  "ss": 0.4,
-  "cx": 0.5,
-  "som": "scratch",
-  "diz": "Travolta confuso: foi parar em Paddington"
+  "ss": 0.0,
+  "txt": "CADÊ SLOUGH?",
+  "som": "mk_473",
+  "card": "n5_g01ZnwAUvutuK8GIQn_card.mp4"
  },
  {
-  "t0": 51.65,
-  "t1": 52.15,
+  "t0": 51.55,
+  "t1": 52.85,
   "fn": "n6_YnkMcHgNIMW4Yfmjxr.mp4",
-  "ss": 0.2,
-  "cx": 0.5,
-  "som": "ding",
-  "diz": "stonks: só cinco eram de prata"
+  "ss": 0.0,
+  "txt": "BOM INVESTIMENTO",
+  "som": "mk_1991",
+  "card": "n6_YnkMcHgNIMW4Yfmjxr_card.mp4"
  }
 ]
