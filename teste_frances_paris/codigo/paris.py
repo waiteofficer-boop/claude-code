@@ -22,7 +22,7 @@ T1 = 14.4
 ease = PGN.ease
 
 # ---------------------------------------------------------------- o guarda de Paris: quepe, bigode de GUIDÃO, peito estufado
-PGN.clone_style('guarda', 'gardien', stache_kind='handlebar', stache_sc=1.45, stache='#2a1e14', brow_w=1.9)
+PGN.clone_style('guarda', 'gardien', stache_kind='handlebar', stache_sc=2.3, stache='#2a1e14', brow_w=1.9)
 for mod in (EL.EC.C5.BELT,):
     mod['gardien'] = ('#141a30', '#d8b048')
 EL.EC.C5.SEM_VINCO.add('gardien')
@@ -50,7 +50,7 @@ def boca(nome, t):
         if a - 0.04 <= t < b:
             u = (t - a + 0.04) / (b - a + 0.04)
             v = vis[min(len(vis) - 1, int(u * len(vis)))]
-            if v == 'B': return 'BIG', 0.85
+            if v == 'B': return 'BIG', 1.0
             if v == 'M': return 'M', 0.0
             return v, {'A': 0.45, 'O': 0.35, 'E': 0.22, 'U': 0.12}[v]
     return None, 0.0
