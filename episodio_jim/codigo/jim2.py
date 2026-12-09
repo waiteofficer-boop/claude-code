@@ -130,7 +130,7 @@ def _morto(P):
     yt = GVR - 0.165 * U * k                                        # de costas: o tronco encosta no chão
     dy = yt - (1920.0 - yc)
     sw = 1.5 * math.sin(P.get('fase', 0.0) * 6.0)                   # o corpo balança um tiquinho (respira escondido)
-    return [sif.group(lay, desc='jim_morto', angle=180.0 + sw, dx_px=0.0, dy_px=dy)]
+    return [sif.group(lay, desc='jim_morto', angle=200.0 + sw, dx_px=0.0, dy_px=dy)]
 
 
 def _draw(P):

@@ -369,22 +369,19 @@ def j07_over(im, tq, tf, shot, qd):
     t = tq + T0g
     d = ImageDraw.Draw(im, 'RGBA')
     if t < CUT7:
-        bx = B.pig_box(qd, 'jim')
-        if bx:
-            x0, y0, x1, y1 = bx
-            sx = (x0 + x1) / 2 - 0.06 * (x1 - x0); sy = y0 + 0.25 * (y1 - y0)
-            k = min(1.0, max(0.0, (t - (W('moeda') + 0.1)) / 0.45))
-            if k < 1.0:
-                B.moeda(d, sx, sy - (1 - k * k) * 520, 34, brilho=0.5)
-            else:
-                B.plim(im, sx + 140, sy - 160, t - W('moeda') - 0.55)
+        sx, sy = 400, 560                                         # a fenda, no close (em cima da caixinha)
+        k = min(1.0, max(0.0, (t - (W('moeda') + 0.1)) / 0.45))
+        if k < 1.0:
+            B.moeda(d, sx, sy - (1 - k * k) * 520, 46, brilho=0.6)
+        else:
+            B.plim(im, sx + 260, sy - 180, t - W('moeda') - 0.55, size=110)
     else:                                                          # a cartola voando em arco (follow-through)
         hh = heads(shot, qd, 'cartola')
         if hh and t > CUT7 + 0.20:
             (hx, hy), z = hh
             k = min(1.0, (t - CUT7 - 0.20) / 0.9)
-            cx = hx + 900 * k * z; cy = hy - (120 + 1400 * k - 900 * k * k) * z
-            ang = 220 * k
+            cx = hx + 520 * k * z; cy = hy - (120 + 700 * k - 520 * k * k) * z
+            ang = 200 * k
             w_, h_ = 70 * z, 80 * z
             pts = [(-w_, h_), (w_, h_), (w_ * 0.8, -h_), (-w_ * 0.8, -h_)]
             ca, sa = math.cos(math.radians(ang)), math.sin(math.radians(ang))
@@ -427,6 +424,8 @@ def j08_cam(tl):
     if t < TR[0][0] - 0.06:                                       # o Jim orgulhoso, câmera de baixo assentando
         k = CO.ease_out(tl / 0.6)
         return dict(pos=[0.25, 0.30 + 0.05 * k, 0.85 - 0.10 * k], look=[0.05, 0.32, -0.6], fov=44.0)
+    if t >= W('morto') - 0.06:                                    # o morto é comprido: abre um pouco pra caber inteiro
+        return dict(pos=[-0.20, 0.62, 1.30], look=[-0.28, 0.20, -0.6], fov=44.0)
     return dict(pos=[0.20, 0.48, 0.95], look=[0.0, 0.25, -0.6], fov=44.0)      # os 3 truques no MESMO enquadramento (jump cuts)
 
 
@@ -460,7 +459,7 @@ SH['j08'].luz = LZ.PADRAO
 # ====================================================================== j09 "...E SENTAR NUMA CADEIRA, DE CACHIMBO NA BOCA E BONÉ NA CABEÇA." (31,28-34,51)
 T0i, T1i = 31.28, 34.51
 CX9 = 0.0
-K9 = AT.filled([(0.0, B.base(-40.0, expr='happy', look=(-0.6, 0.0), arm_fk={'R': (-110.0, 10.0), 'L': (-6.0, -14.0)}, hand_shape={'R': 'point', 'L': 'relax'})),
+K9 = AT.filled([(0.0, B.base(-40.0, expr='happy', look=(-0.6, -0.3), arm_fk={'R': (60.0, 40.0), 'L': (-6.0, -14.0)}, hand_shape={'R': 'point', 'L': 'relax'}, mouth='A')),
                 (0.3, dict(squash=0.96, head_dy=6.0)), (0.5, dict(squash=1.04, head_dy=-4.0)), (0.7, dict(squash=0.96, head_dy=6.0)), (0.9, dict(squash=1.03)),
                 (1.1, dict(squash=0.97, head_dy=5.0)), (1.3, dict(squash=1.02)), (3.23, dict())])
 
@@ -614,31 +613,31 @@ tF = W('paddington') + 0.15 - T0k2                                 # snap no Jim
 
 
 def j11b_jim(tl):
-    return dict(X=0.60, Z=-0.80, th=-70.0, pose='sentado', olhar=(-0.5, 0.9), feliz=0.0, sem_coracao=True, estufa=0.8)
+    return dict(X=0.55, Z=-0.80, th=-70.0 if tl < tF - CO.ANTES else -40.0, pose='sentado', olhar=(-0.5, 0.9), feliz=0.0, sem_coracao=True, estufa=0.8)
 
 
-def j11b_cam(tl):                                                   # contraplano alto por cima do ombro do guarda (a cabeça dele emoldura embaixo) + snap 3/4 no Jim
-    c0 = dict(pos=[-1.20, 2.15, -0.30], look=[0.62, 0.22, -0.82], fov=44.0)
+def j11b_cam(tl):                                                   # guarda × Jim se encarando (plano médio) + snap 3/4 no rosto do Jim
+    c0 = dict(pos=[0.10, 1.30, 2.70], look=[0.10, 1.00, -0.75], fov=46.0)
     if tl < tF - CO.ANTES:
         k = CO.ease_out(tl / 0.6)
-        return dict(pos=[c0['pos'][0], c0['pos'][1] + 0.05 * (1 - k), c0['pos'][2]], look=c0['look'], fov=44.0)
+        return dict(pos=[c0['pos'][0], c0['pos'][1], c0['pos'][2] + 0.10 * (1 - k)], look=c0['look'], fov=46.0)
     k = CO.ease_snap((tl - (tF - CO.ANTES)) / 0.35)
-    c1 = dict(pos=[-0.05, 0.50, -0.25], look=[0.60, 0.33, -0.80], fov=38.0)
-    return dict(pos=CO.lerp3(c0['pos'], c1['pos'], k), look=CO.lerp3(c0['look'], c1['look'], k), fov=44.0 - 6.0 * k)
+    c1 = dict(pos=[0.32, 0.55, 0.30], look=[0.55, 0.32, -0.80], fov=40.0)
+    return dict(pos=CO.lerp3(c0['pos'], c1['pos'], k), look=CO.lerp3(c0['look'], c1['look'], k), fov=46.0 - 6.0 * k)
 
 
 def j11b_over(im, tq, tf, shot, qd):
     t = tq + T0k2
-    lab(im, 'PADDINGTON', t, W('paddington'), x=540, y=170, size=60)
-    qd['ov_txt'] = [(240, 110, 840, 240)]
+    lab(im, 'PADDINGTON', t, W('paddington'), x=700, y=640, size=56)
+    qd['ov_txt'] = [(420, 580, 980, 700)] if t >= W('paddington') else []
     return im
 
 
-KG2 = AT.filled([(0.0, B.base(60.0, expr='angry', look=(0.6, -0.8))), (0.6, dict(htilt=-5.0)),
-                 (0.45, dict(arm_fk={'R': (-6.0, 14.0), 'L': (100.0, -10.0)}, hand_shape={'R': 'relax', 'L': 'point'}, look=(0.6, 0.0))),   # aponta o trem de volta
+KG2 = AT.filled([(0.0, B.base(55.0, expr='angry', look=(0.6, -0.8))), (0.6, dict(htilt=-5.0)),
+                 (0.45, dict(look=(0.6, 0.0), head_dy=4.0)),                                                                 # de costas: só balança a cabeça
                  (3.2, dict())])
 SH['j11b'] = PGN.Shot('j11b', 3, T0k2, T1k, j11b_cam, main=None, cuts=(), pigs=[B.cao('jim', j11b_jim)],
-                      actors=[B.gente('guarda', 'guarda', -0.35, -0.55, KG2)], overlay=j11b_over)
+                      actors=[B.gente('guarda', 'guarda', -0.30, -0.95, KG2)], overlay=j11b_over)
 SH['j11b'].luz = LZ.PADRAO
 
 

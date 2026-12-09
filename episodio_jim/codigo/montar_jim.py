@@ -119,7 +119,7 @@ TLAT = [w['s'] for w in W if ''.join(c for c in w['w'].lower() if c.isalpha()) =
 def efeitos(im, t):
     if TLAT - 0.02 <= t < TLAT + 0.45:                         # MEME 3: zoom dramático no Jim latindo (3 batidas de zoom)
         k = min(2, int((t - TLAT + 0.02) / 0.15)); z = 1.0 + 0.18 * (k + 1)
-        cw, ch = int(1080 / z), int(1920 / z); cx, cy = 420, 1000
+        cw, ch = int(1080 / z), int(1920 / z); cx, cy = 820, 1380
         x0 = int(min(max(0, cx - cw / 2), 1080 - cw)); y0 = int(min(max(0, cy - ch / 2), 1920 - ch))
         im = im.crop((x0, y0, x0 + cw, y0 + ch)).resize((1080, 1920))
     if t >= 67.0:                                              # MEME 7: cartão de cinema mudo "AU! (obrigado)"
