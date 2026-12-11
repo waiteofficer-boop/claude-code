@@ -1,0 +1,95 @@
+=====================================================================
+ E SE VOCÊ ACORDASSE NO BRASIL DE 2100? | PACOTE DE POSTAGEM (YouTube Shorts)
+ Canal Mr. Elad Oz. Nada foi publicado. Quem posta é o Waite.
+=====================================================================
+
+ARQUIVOS DESTE PACOTE
+- E_SE_2100_1080p.mp4 ........ o vídeo (1080x1920, 42,9 s, -14 LUFS)
+- CAPA_2100.jpg .............. capa (escolher no app do YouTube como "capa do Short")
+- E_SE_2100_legenda_PT-BR.srt  legenda em português (opcional, ver passo 7)
+- SEO.txt .................... este arquivo
+
+---------------------------------------------------------------------
+1) TÍTULO (copiar e colar, 50 caracteres)
+---------------------------------------------------------------------
+E se Você Acordasse no Brasil de 2100? 😳 #shorts
+
+Títulos reserva (se travar em ~1 mil views, trocar depois de 48 h):
+A) Você Dormiu e Acordou em 2100 no Brasil 😱 #shorts
+B) O Brasil de 2100 Vai Ter MAIS VOVÔ Que Criança 👴 #shorts
+C) Você Vai Estar VIVO em 2100? Faz a Conta 🧓 #shorts
+
+---------------------------------------------------------------------
+2) DESCRIÇÃO (copiar tudo entre as linhas)
+---------------------------------------------------------------------
+E se você dormisse hoje e acordasse no Brasil de 2100? 🇧🇷⏳
+Com números de verdade da ONU, do IBGE e de estudo sobre o mar na costa brasileira.
+
+✅ Uns 40 milhões de pessoas a menos (de 203 mi para ~163 mi)
+✅ Mais de 3 idosos pra cada criança
+✅ O mar até meio metro mais alto na costa (em Santos, até ~70 cm no pior cenário)
+✅ Se você tem 20 anos hoje, em 2100 vai ter 94
+
+👴 Você quer chegar em 2100? Comenta 2100 👇
+
+Fontes:
+• ONU, World Population Prospects 2024 (variante média): Brasil com ~163 milhões em 2100; 65,2 mi de idosos e 20,2 mi de jovens (0-14)
+• IBGE, Projeções da População (ago/2024): pico de 220,4 milhões em 2041
+• Agência FAPESP: elevação do nível do mar na costa brasileira de 40 a 65 cm até 2100; Santos até 72,85 cm no pior cenário
+São projeções: o futuro pode mudar.
+
+#2100 #curiosidades #brasil
+---------------------------------------------------------------------
+
+---------------------------------------------------------------------
+3) TAGS (campo "Tags" no YouTube Studio)
+---------------------------------------------------------------------
+e se, e se você acordasse, brasil 2100, ano 2100, futuro do brasil, como vai ser o brasil no futuro, brasil no futuro, população do brasil, envelhecimento da população, idosos no brasil, nível do mar, santos, mar subindo, aquecimento global, projeção onu, ibge, viagem no tempo, e se você viajasse no tempo, curiosidades, curiosidades do brasil, você sabia, futuro, mr elad oz, shorts, shorts curiosidades
+
+---------------------------------------------------------------------
+4) COMENTÁRIO PARA FIXAR (postar logo depois de publicar e fixar)
+---------------------------------------------------------------------
+Chuta aí: quantos anos VOCÊ vai ter em 2100? 👴👵👇
+
+---------------------------------------------------------------------
+5) CONFIGURAÇÕES NO YOUTUBE STUDIO
+---------------------------------------------------------------------
+- Público: "Não, não é conteúdo para crianças"
+- Categoria: Educação
+- Idioma do vídeo / título e descrição: Português (Brasil)
+- Conteúdo alterado ou sintético: SIM (voz do narrador feita com IA)
+- Comentários: permitidos | Ordenar por: Principais
+- Playlist: "E se...?" (criar se não existir)
+- Vídeo relacionado: o Short anterior do canal que estiver indo melhor
+
+---------------------------------------------------------------------
+6) HORÁRIO PARA POSTAR (ritmo do canal)
+---------------------------------------------------------------------
+Programar no Studio para 07h00, 12h00 ou 18h00 (horário de Brasília), no horário vago do dia.
+
+---------------------------------------------------------------------
+7) LEGENDA (.srt), opcional
+---------------------------------------------------------------------
+O vídeo já tem legenda na imagem. Para ajudar a busca:
+Studio > Legendas > Português (Brasil) > Adicionar > Enviar arquivo > "Com tempo" > E_SE_2100_legenda_PT-BR.srt
+
+---------------------------------------------------------------------
+8) CHECAGEM ANTES DE APERTAR "PUBLICAR"
+---------------------------------------------------------------------
+[ ] Assistiu o vídeo inteiro com som
+[ ] Capa escolhida (CAPA_2100.jpg)
+[ ] Título, descrição e tags colados
+[ ] "Conteúdo alterado ou sintético" marcado
+[ ] Comentário fixado logo após publicar
+[ ] Depois de 24 h: olhar "Visualizado x Deslizado" (meta: mais de 70%)
+
+---------------------------------------------------------------------
+ATENÇÃO (direitos autorais)
+---------------------------------------------------------------------
+- Os 5 memes são clipes curtos do Giphy (1,3 a 2,3 s). O playbook do canal avisa que Giphy pode gerar reivindicação de Content ID.
+  Se aparecer reivindicação no Studio, me avisa que eu troco o meme.
+- Trilha e efeitos: sintetizados (sem direitos). Vozes: ElevenLabs (narrador e voz de reação do canal).
+
+ORIGINALIDADE
+"E se você acordasse no Brasil de 1500" está em alta (437 mil e 1,26 milhão de views), mas já tem cópias toda semana.
+"Brasil de 2100" só tinha 3 ou 4 vídeos, de ~100 views, todos de IA, sem fonte. Este usa números reais (ONU, IBGE, FAPESP).
