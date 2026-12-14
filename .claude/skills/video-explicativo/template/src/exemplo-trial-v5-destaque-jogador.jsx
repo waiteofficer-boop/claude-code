@@ -261,6 +261,24 @@ const camAt = (p, local) => {
   });
   return {s, ox, oy};
 };
+// picture-in-picture: as duas bolhas deles por cima da facecam original
+const pillBox = (cam) => {
+  const W = 660, H = 340;
+  const left = Math.max(10, Math.min(1920 - W - 10, cam[0] + cam[2] / 2 - W / 2));
+  const top = Math.max(10, Math.min(1080 - H - 10, cam[1] + cam[3] / 2 - H / 2));
+  return {left, top, W, H};
+};
+const PipPill = ({p, f, cam}) => {
+  const b = pillBox(cam);
+  const e = sp(f - p.from - 2, 13, 170);
+  return (
+    <div style={{position: 'absolute', left: b.left, top: b.top, width: b.W, height: b.H, transform: `scale(${0.6 + 0.4 * e})`, opacity: Math.min(1, e * 1.5)}}>
+      <div style={{position: 'absolute', inset: 0, borderRadius: 170, background: `linear-gradient(135deg, ${NAVY}, #24407e)`, border: '7px solid #fff', boxShadow: '0 18px 40px rgba(0,0,0,.55)'}} />
+      <Bubble p={p} f={f} who={0} x={18} y={16} d={300} ring={SKY} />
+      <Bubble p={p} f={f} who={1} x={342} y={16} d={300} ring={YEL} />
+    </div>
+  );
+};
 const GamePanel = ({p, f, dim = 0}) => {
   const local = f - p.from;
   const dir = p.i % 2 ? 1 : -1;
@@ -273,7 +291,7 @@ const GamePanel = ({p, f, dim = 0}) => {
     <AbsoluteFill style={{overflow: 'hidden', background: '#000'}}>
       <AbsoluteFill style={{transform: `translateX(${inn * dir * -900}px) scale(${c0.s * (1 + inn * 0.25)})`, transformOrigin: `${c0.ox}% ${c0.oy}%`, filter: `blur(${Math.min(14, inn * 22 + vel)}px) brightness(${1 - dim * 0.55})`}}>
         <OffthreadVideo muted src={staticFile(`trial/clips/${p.c}.mp4`)} startFrom={Math.round(p.a * FPS)} style={{width: 1920, height: 1080}} />
-        {cam && <div style={{position: 'absolute', left: cam[0] + 6, top: cam[1] + 6, width: cam[2] - 12, height: cam[3] - 12, border: '7px solid #fff', borderRadius: 22, boxShadow: '0 0 0 4px rgba(0,0,0,.35), 0 18px 40px rgba(0,0,0,.5)'}} />}
+        {cam && <PipPill p={p} f={f} cam={cam} />}
       </AbsoluteFill>
       <AbsoluteFill style={{background: 'radial-gradient(ellipse at center, transparent 60%, rgba(0,0,0,.45) 100%)'}} />
       <SpeedLines local={local} len={9} strength={0.8} />
@@ -348,9 +366,9 @@ const Bubble = ({p, f, who, x, y, d, ring}) => {
   const cam = CAM[p.c] || [0, 0, 526, 296];
   const mw = Math.round(cam[2] * 4 / 3) - (Math.round(cam[2] * 4 / 3) % 2), mh = Math.round(cam[3] * 4 / 3) - (Math.round(cam[3] * 4 / 3) % 2);
   const sc = (d * 1.75) / mh, vw = mw * sc, vh = mh * sc;
-  const enter = sp(f - P('c02').from - who * 4, 13, 170);
+  const enter = sp(f - p.from - who * 4, 13, 170);
   return (
-    <div style={{position: 'absolute', left: x, top: y + Math.sin(f / 9 + who * 2) * 4 + (1 - enter) * 500, width: d, height: d, transform: `scale(${1 + lv * 0.05})`}}>
+    <div style={{position: 'absolute', left: x, top: y + Math.sin(f / 9 + who * 2) * 4 + (1 - enter) * 120, width: d, height: d, transform: `scale(${1 + lv * 0.05})`}}>
       <div style={{position: 'absolute', inset: -10, borderRadius: '50%', background: `conic-gradient(from ${f * 3}deg, ${ring}, #fff, ${ring})`, boxShadow: '0 18px 40px rgba(5,15,40,.5)'}} />
       <div style={{position: 'absolute', inset: 0, borderRadius: '50%', overflow: 'hidden', background: `radial-gradient(circle at 50% 35%, #9fd0f3, ${who ? '#2f5f9e' : NAVY})`}}>
         <OffthreadVideo transparent muted src={staticFile(`trial/matte/${p.c}.webm`)} startFrom={Math.round(p.a * FPS)} style={{position: 'absolute', left: d / 2 - (who ? 0.72 : 0.28) * vw, top: d * 0.5 - 0.34 * vh, width: vw, height: vh}} />
@@ -595,8 +613,10 @@ const SeasonBadge = ({f}) => {
   if (!done.length || m === 'final' || m === 'hosts') return null;
   const card = done[done.length - 1];
   const q = sp(f - card.from - CARD, 9, 240);
+  const cm = CAM[pieceAt(f).c];
+  const tr = m === 'panel' && cm && cm[0] > 900 && cm[1] < 100;
   return (
-    <div style={{position: 'absolute', right: 40, top: 26, width: 130, height: 130, borderRadius: 24, background: YEL, border: '6px solid #000', boxShadow: '0 9px 0 rgba(0,0,0,.45)', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', transform: `scale(${q}) rotate(${(1 - q) * 60}deg)`}}>
+    <div style={{position: 'absolute', right: tr ? 720 : 40, top: 26, width: 130, height: 130, borderRadius: 24, background: YEL, border: '6px solid #000', boxShadow: '0 9px 0 rgba(0,0,0,.45)', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', transform: `scale(${q}) rotate(${(1 - q) * 60}deg)`}}>
       <div style={{fontFamily: 'Montserrat, sans-serif', fontWeight: 900, fontSize: 20}}>SEASON</div>
       <div style={{fontFamily: 'Anton, sans-serif', fontSize: 72, lineHeight: 1}}>{done.length}</div>
     </div>
