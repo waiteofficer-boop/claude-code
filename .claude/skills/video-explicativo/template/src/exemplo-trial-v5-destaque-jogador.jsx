@@ -34,41 +34,39 @@ const CAM = {
 // modos: match (rajada de fotos), hosts (apresentadores com texto atrás), panel (jogo + PiP), stickers (figurinhas), counter (número gigante)
 const EDL = [
   {c: 'c01', a: 1.05, b: 5.95, mode: 'hosts'},
-  {c: 'c23', a: 6.75, b: 8.2, mode: 'match'},
-  {c: 'c02', a: 2.85, b: 5.75, mode: 'panel', fx: [['s', 3.05, 'scratch', 0.55], ['t', 3.45, 'BYE HAALAND 👋'], ['z', 3.0, 1.5, 22, 45, 1.9], ['split', 4.6, 1.1], ['s', 5.1, 'boom', 0.5], ['t', 5.1, 'SOLD ON A FREE 💀', 'y'], ['r', 5.05, 0.75]]},
-  {c: 'c03', a: 1.4, b: 4.95, mode: 'stickers'},
-  {c: 'c04', a: 1.6, b: 4.35, mode: 'panel', fx: [['timeline', 1.9]]},
+  {c: 'c23', a: 6.75, b: 8.25, mode: 'match'},
+  {c: 'c02', a: 2.88, b: 5.75, mode: 'panel', fx: [['s', 3.05, 'scratch', 0.55], ['t', 3.45, 'BYE HAALAND 👋'], ['z', 3.0, 1.5, 22, 45, 1.9], ['split', 4.6, 1.1], ['s', 5.1, 'boom', 0.5], ['t', 5.1, 'SOLD ON A FREE 💀', 'y'], ['r', 5.05, 0.75]]},
+  {c: 'c03', a: 1.15, b: 4.95, mode: 'stickers'},
+  {c: 'c04', a: 1.3, b: 4.95, mode: 'panel', fx: [['timeline', 1.9]]},
   {card: 'SEASON 1'},
-  {c: 'c05', a: 3.85, b: 7.0, mode: 'panel', fx: [['z', 3.9, 1.7, 25, 28, 1.7], ['t', 4.35, '2ND 😐'], ['split', 5.9, 1.0], ['t', 5.6, 'ARSENAL BACK TO BACK']]},
-  {c: 'c06', a: 1.1, b: 3.55, mode: 'panel', fx: [['s', 2.2, 'boom', 0.55], ['t', 2.25, 'SUNDERLAND?! 😳', 'y'], ['rx', 2.5, 1.0]]},
-  {c: 'c08', a: 4.85, b: 7.4, mode: 'panel', fx: [['t', 5.3, 'MOST IMPORTANTLY…'], ['lb', 6.3, 1.1], ['z', 6.3, 1.35, 50, 50, 1.1], ['d', 6.2], ['hero', 6.45, 1.6, 'h1']]},
-  {c: 'c09', a: 1.0, b: 5.2, mode: 'counter', n: 25, goalT: 2.02, gamesT: 3.16, games: 50, bg: 'ai4', seed: 7},
+  {c: 'c05', a: 3.2, b: 7.0, mode: 'panel', fx: [['z', 3.9, 1.7, 25, 28, 1.7], ['t', 4.35, '2ND 😐'], ['split', 5.9, 1.0], ['t', 5.6, 'ARSENAL BACK TO BACK']]},
+  {c: 'c06', a: 1.1, b: 3.75, mode: 'panel', fx: [['s', 2.2, 'boom', 0.55], ['t', 2.25, 'SUNDERLAND?! 😳', 'y'], ['rx', 2.5, 1.0]]},
+  {c: 'c08', a: 4.85, b: 7.5, mode: 'panel', fx: [['fz', 4.95, 1.0], ['t', 5.3, 'MOST IMPORTANTLY…'], ['lb', 6.3, 1.1], ['z', 6.3, 1.35, 50, 50, 1.1], ['d', 6.2], ['hero', 6.45, 1.6, 'h1']]},
+  {c: 'c09', a: 0.75, b: 6.3, mode: 'counter', n: 25, goalT: 2.02, gamesT: 3.16, games: 50, bg: 'ai4', seed: 7},
   // ---------- fim da season 1
-  {c: 'c10', a: 1.2, b: 4.3, mode: 'panel', fx: [['t', 2.04, '+1 ASSIST 🅰️'], ['card', 3.16, 81, 83, 'r07']]},
-  {c: 'c10', a: 4.7, b: 6.4, mode: 'panel', fx: [['z', 4.8, 1.25, 50, 50, 1.5], ['t', 5.0, 'SEASON 2… 👀']]},
+  {c: 'c10', a: 1.2, b: 4.45, mode: 'panel', fx: [['fz', 1.56, 0.9], ['t', 2.04, '+1 ASSIST 🅰️'], ['card', 3.16, 81, 83, 'r07']]},
   {card: 'SEASON 2'},
-  {c: 'c11', a: 2.4, b: 5.75, mode: 'panel', fx: [['z', 4.4, 1.6, 30, 30, 1.3], ['t', 5.1, 'IT HAPPENED AGAIN 😩', 'y'], ['s', 5.1, 'scratch', 0.45]]},
-  {c: 'c11', a: 5.8, b: 10.3, mode: 'panel', fx: [['z', 6.6, 1.4, 35, 30, 1.8], ['t', 6.84, '2ND… AGAIN 🥈'], ['s', 8.72, 'boom', 0.5], ['t', 8.72, 'UNITED WIN THE LEAGUE 💀', 'y'], ['r', 8.85, 1.3]]},
-  {c: 'c12', a: 2.4, b: 4.9, mode: 'panel', fx: [['z', 2.6, 1.3, 50, 50, 2.2], ['t', 2.78, 'BOTTLED THE FA CUP 🍾', 'y'], ['s', 2.78, 'trombone', 0.4], ['rx', 3.75, 1.1]]},
-  {c: 'c13', a: 3.9, b: 7.45, mode: 'panel', fx: [['t', 3.98, 'NOT A GOOD SEASON 😬'], ['rx', 4.9, 1.2], ['s', 6.95, 'boom', 0.5], ['t', 7.0, 'CARABAO → UNITED 🤡', 'y']]},
-  {c: 'c14', a: 1.7, b: 5.0, mode: 'panel', fx: [['t', 2.0, 'NOWHERE TO BE SEEN 👻'], ['split', 2.6, 1.2], ['z', 4.2, 1.35, 50, 45, 0.8], ['t', 4.32, 'PSG WIN IT 🏆', 'y']]},
-  {c: 'c15', a: 0.75, b: 4.5, mode: 'panel', fx: [['t', 1.1, 'NOT IMPORTANT 🤷'], ['d', 2.9], ['lb', 3.0, 1.5], ['z', 3.0, 1.3, 50, 50, 1.5], ['hero', 3.25, 1.4, 'h2']]},
-  {c: 'c16', a: 1.4, b: 7.4, mode: 'counter', n: 26, goalT: 3.38, gamesT: 4.64, games: 59, bg: 'ai1', seed: 21, pre: [1.62, 'IMPROVEMENT 📈'], fx: [['card', 6.2, 83, 86, 'r04', 1460]]},
-  {c: 'c17', a: 1.8, b: 4.0, mode: 'panel', fx: [['z', 1.9, 1.8, 18, 22, 2.0], ['t', 2.32, '51 GOALS IN 109 GAMES 🔥', 'y']]},
-  {c: 'c17', a: 4.6, b: 6.3, mode: 'panel', fx: [['t', 5.5, 'FINAL SEASON… 😮‍💨']]},
+  {c: 'c11', a: 1.5, b: 5.86, mode: 'panel', fx: [['fz', 3.1, 1.0], ['z', 4.4, 1.6, 30, 30, 1.3], ['t', 5.1, 'IT HAPPENED AGAIN 😩', 'y'], ['s', 5.1, 'scratch', 0.45]]},
+  {c: 'c11', a: 5.86, b: 10.5, mode: 'panel', fx: [['z', 6.6, 1.4, 35, 30, 1.8], ['t', 6.84, '2ND… AGAIN 🥈'], ['s', 8.72, 'boom', 0.5], ['t', 8.72, 'UNITED WIN THE LEAGUE 💀', 'y'], ['r', 8.85, 1.3]]},
+  {c: 'c12', a: 2.0, b: 4.98, mode: 'panel', fx: [['z', 2.6, 1.3, 50, 50, 2.2], ['t', 2.78, 'BOTTLED THE FA CUP 🍾', 'y'], ['s', 2.78, 'trombone', 0.4], ['rx', 3.75, 1.1]]},
+  {c: 'c13', a: 2.8, b: 7.55, mode: 'panel', fx: [['fz', 3.35, 1.2], ['t', 3.98, 'NOT A GOOD SEASON 😬'], ['rx', 4.9, 1.2], ['s', 6.95, 'boom', 0.5], ['t', 7.0, 'CARABAO → UNITED 🤡', 'y']]},
+  {c: 'c14', a: 1.35, b: 5.0, mode: 'panel', fx: [['fz', 1.85, 0.75], ['t', 2.0, 'NOWHERE TO BE SEEN 👻'], ['split', 2.6, 1.2], ['z', 4.2, 1.35, 50, 45, 0.8], ['t', 4.32, 'PSG WIN IT 🏆', 'y']]},
+  {c: 'c15', a: 0.55, b: 4.6, mode: 'panel', fx: [['fz', 1.0, 1.2], ['t', 1.1, 'NOT IMPORTANT 🤷'], ['d', 2.9], ['lb', 3.0, 1.5], ['z', 3.0, 1.3, 50, 50, 1.5], ['hero', 3.25, 1.4, 'h2']]},
+  {c: 'c16', a: 1.1, b: 7.85, mode: 'counter', n: 26, goalT: 3.38, gamesT: 4.64, games: 59, bg: 'ai1', seed: 21, pre: [1.62, 'IMPROVEMENT 📈'], fx: [['card', 6.2, 83, 86, 'r04', 1460]]},
+  {c: 'c17', a: 1.8, b: 4.3, mode: 'panel', fx: [['z', 1.9, 1.8, 18, 22, 2.0], ['t', 2.32, '51 GOALS IN 109 GAMES 🔥', 'y']]},
   {card: 'SEASON 3', final: true},
-  {c: 'c18', a: 1.3, b: 3.35, mode: 'panel', fx: [['z', 1.5, 1.3, 50, 40, 1.8], ['t', 2.16, 'THIRD & FINAL SEASON']]},
-  {c: 'c18', a: 4.3, b: 7.1, mode: 'panel', fx: [['ai', 4.35, 'ai2', 2.7, 'TROPHIES? 🏆'], ['t', 5.4, 'IF ANY 😂', 'y']]},
+  {c: 'c18', a: 1.3, b: 3.55, mode: 'panel', fx: [['z', 1.5, 1.3, 50, 40, 1.8], ['t', 2.16, 'THIRD & FINAL SEASON']]},
+  {c: 'c18', a: 3.72, b: 7.2, mode: 'panel', fx: [['ai', 4.35, 'ai2', 2.7, 'TROPHIES? 🏆'], ['t', 5.4, 'IF ANY 😂', 'y']]},
   {c: 'c18', a: 8.9, b: 13.5, mode: 'panel', fx: [['t', 9.14, 'AGAIN?! 😭', 'y'], ['rx', 9.6, 1.2], ['grid', 10.9, 1.5, '3 IN A ROW: 2ND 🥈'], ['s', 10.9, 'trombone', 0.35], ['t', 12.4, 'CHELSEA WIN THE PREM']]},
-  {c: 'c19', a: 2.2, b: 7.0, mode: 'panel', fx: [['ai', 3.05, 'ai2', 1.5, 'FIRST TROPHY!! 🏆', 1], ['s', 3.1, 'cheer', 0.45], ['s', 3.1, 'boom', 0.5], ['split', 4.7, 1.2], ['t', 4.54, 'BEAT LIVERPOOL 🔥'], ['t', 6.18, 'FA CUP ✅', 'y']]},
-  {c: 'c20', a: 1.4, b: 4.4, mode: 'panel', fx: [['t', 1.48, 'CARABAO CUP…'], ['s', 2.84, 'scratch', 0.45], ['t', 2.84, 'LIVERPOOL REVENGE 😤', 'y'], ['rx', 3.5, 0.95]]},
-  {c: 'c21', a: 2.6, b: 5.85, mode: 'panel', fx: [['z', 2.7, 1.5, 50, 45, 1.4], ['t', 2.8, 'PSG BACK TO BACK 🏆🏆'], ['split', 4.1, 1.5], ['t', 4.08, 'LIKE REAL LIFE 😂', 'y']]},
+  {c: 'c19', a: 1.85, b: 7.0, mode: 'panel', fx: [['fz', 2.3, 0.75], ['ai', 3.05, 'ai2', 1.5, 'FIRST TROPHY!! 🏆', 1], ['s', 3.1, 'cheer', 0.45], ['s', 3.1, 'boom', 0.5], ['split', 4.7, 1.2], ['t', 4.54, 'BEAT LIVERPOOL 🔥'], ['t', 6.18, 'FA CUP ✅', 'y']]},
+  {c: 'c20', a: 1.4, b: 4.45, mode: 'panel', fx: [['t', 1.48, 'CARABAO CUP…'], ['s', 2.84, 'scratch', 0.45], ['t', 2.84, 'LIVERPOOL REVENGE 😤', 'y'], ['rx', 3.5, 0.95]]},
+  {c: 'c21', a: 2.2, b: 6.05, mode: 'panel', fx: [['z', 2.7, 1.5, 50, 45, 1.4], ['t', 2.8, 'PSG BACK TO BACK 🏆🏆'], ['split', 4.1, 1.5], ['t', 4.08, 'LIKE REAL LIFE 😂', 'y']]},
   {c: 'c21', a: 6.1, b: 10.9, mode: 'panel', fx: [['t', 6.36, "NOT WHY WE'RE HERE"], ['rx', 7.6, 1.15], ['d', 8.8], ['lb', 9.0, 1.9], ['z', 9.2, 1.35, 50, 50, 1.7], ['hero', 9.45, 1.5, 'h3']]},
-  {c: 'c22', a: 1.6, b: 7.1, mode: 'counter', n: 31, goalT: 3.88, gamesT: 5.36, games: 53, bg: 'ai4', seed: 33, pre: [2.86, 'BEST SEASON 🔥'], post: [6.42, 'ACTUALLY PRETTY GOOD 👏']},
-  {c: 'c23', a: 1.6, b: 3.4, mode: 'panel', fx: [['card', 2.6, 86, 88, 'r03']]},
-  {c: 'c23', a: 4.0, b: 6.3, mode: 'panel', fx: [['z', 4.3, 1.3, 50, 50, 2.0], ['t', 4.36, 'ONLY 1 TROPHY IN 3 SEASONS 🤡', 'y'], ['s', 4.9, 'trombone', 0.35], ['rx', 5.4, 0.9]]},
-  {c: 'c23', a: 6.85, b: 11.2, mode: 'final', fx: [['hero', 6.9, 1.25, 'h4']]},
-  {c: 'c24', a: 0.7, b: 5.4, mode: 'hosts'},
+  {c: 'c22', a: 1.2, b: 7.3, mode: 'counter', n: 31, goalT: 3.88, gamesT: 5.36, games: 53, bg: 'ai4', seed: 33, pre: [2.86, 'BEST SEASON 🔥'], post: [6.42, 'ACTUALLY PRETTY GOOD 👏']},
+  {c: 'c23', a: 1.6, b: 3.8, mode: 'panel', fx: [['fz', 1.8, 0.8], ['card', 2.6, 86, 88, 'r03']]},
+  {c: 'c23', a: 4.0, b: 6.75, mode: 'panel', fx: [['z', 4.3, 1.3, 50, 50, 2.0], ['t', 4.36, 'ONLY 1 TROPHY IN 3 SEASONS 🤡', 'y'], ['s', 4.9, 'trombone', 0.35], ['rx', 5.4, 0.9]]},
+  {c: 'c23', a: 6.85, b: 11.35, mode: 'final', fx: [['hero', 6.9, 1.25, 'h4']]},
+  {c: 'c24', a: 0.7, b: 5.55, mode: 'hosts'},
 ];
 const CARD = 26;
 let acc = 0;
@@ -172,9 +170,9 @@ const Label = ({text, local, kind, big, len = 999}) => {
 const ReactZoomS = ({p, x, f}) => <ReactZoom p={p} local={f - x.f} len={x.e[2]} start={Math.round(p.a * FPS) + (x.f - p.from)} />;
 const ReactZoom = ({p, local, len, start}) => {
   const L = Math.round(len * FPS), cam = CAM[p.c];
-  const k = interpolate(local, [0, 3, L - 3, L], [0, 1, 1, 0], clamp);
-  const sc = 1920 / cam[2], z = 1.0 + local * 0.006;
-  const sh = local < 6 ? (6 - local) * 3 : 0;
+  const k = interpolate(local, [0, 4, L - 5, L], [0, 1, 1, 0], clamp);
+  const sc = 1920 / cam[2], z = interpolate(local, [0, 12], [1.12, 1.0], {...clamp, easing: Easing.bezier(0.2, 0, 0, 1)}) + local * 0.0025;
+  const sh = local < 5 ? (5 - local) * 1.4 : 0;
   return (
     <AbsoluteFill style={{opacity: k, background: '#000', overflow: 'hidden'}}>
       <AbsoluteFill style={{transform: `scale(${z}) translate(${Math.sin(local * 3) * sh}px, ${Math.cos(local * 2.3) * sh}px)`}}>
@@ -182,7 +180,7 @@ const ReactZoom = ({p, local, len, start}) => {
       </AbsoluteFill>
       <AbsoluteFill style={{background: 'radial-gradient(ellipse at center, transparent 55%, rgba(0,0,0,.6) 100%)'}} />
       <AbsoluteFill style={{background: '#fff', opacity: interpolate(local, [0, 4], [0.6, 0], clamp)}} />
-      <SpeedLines local={local} len={10} />
+      <SpeedLines local={local} len={10} strength={0.4} />
     </AbsoluteFill>
   );
 };
@@ -251,13 +249,21 @@ const SpeedLines = ({local, len = 8, strength = 1}) => {
     <AbsoluteFill style={{opacity: k, background: `repeating-conic-gradient(from ${local * 7}deg at 50% 50%, rgba(255,255,255,.85) 0deg 0.6deg, transparent 0.6deg 7deg)`, WebkitMaskImage: 'radial-gradient(ellipse at center, transparent 38%, #000 75%)', maskImage: 'radial-gradient(ellipse at center, transparent 38%, #000 75%)'}} />
   );
 };
+const CAM_IN = Easing.bezier(0.33, 0, 0.12, 1);   // arranca e assenta devagar, como operador de câmera
+const CAM_OUT = Easing.bezier(0.45, 0, 0.25, 1);
 const camAt = (p, local) => {
-  let s = 1.04 + local * 0.0011, ox = 50, oy = 50, kmax = 0;
+  // deriva lenta e contínua (Ken Burns) em vez de trancos
+  let s = 1.03 + local * 0.0005, ox = 50 + Math.sin(local / 70 + p.i) * 3, oy = 50 + Math.cos(local / 90 + p.i) * 2;
   (p.fx || []).filter((e) => e[0] === 'z').forEach((e) => {
-    const zf = at(p, e[1]) - p.from, L = Math.round(e[5] * FPS);
-    const k = interpolate(local - zf, [0, 7, L - 6, L], [0, 1, 1, 0], {...clamp, easing: Easing.inOut(Easing.cubic)});
-    if (k > kmax) kmax = k;
-    if (k > 0) { s *= 1 + (e[2] - 1) * k; ox = 50 + (e[3] - 50) * k; oy = 50 + (e[4] - 50) * k; }
+    const zf = at(p, e[1]) - p.from, L = Math.max(30, Math.round(e[5] * FPS) + 10);
+    const tin = Math.min(18, Math.round(L * 0.4)), tout = Math.min(16, Math.round(L * 0.35));
+    const d = local - zf;
+    const k = d < tin ? interpolate(d, [0, tin], [0, 1], {...clamp, easing: CAM_IN}) : interpolate(d, [L - tout, L], [1, 0], {...clamp, easing: CAM_OUT});
+    if (k > 0) {
+      const target = 1 + (e[2] - 1) * 0.8;
+      const hold = d >= tin && d < L - tout ? (d - tin) * 0.0007 : 0; // continua empurrando devagar no hold
+      s *= 1 + (target - 1 + hold) * k; ox = ox + (e[3] - ox) * k; oy = oy + (e[4] - oy) * k;
+    }
   });
   return {s, ox, oy};
 };
@@ -279,30 +285,52 @@ const PipPill = ({p, f, cam}) => {
     </div>
   );
 };
+const FocusPill = ({p, f, cam, k}) => {
+  const b = pillBox(cam), S = 1 + 1.15 * k;
+  const cx = b.left + b.W / 2, cy = b.top + b.H / 2;
+  const x = cx + (960 - cx) * k, y = cy + (520 - cy) * k;
+  return (
+    <div style={{position: 'absolute', left: x - b.W / 2, top: y - b.H / 2, width: b.W, height: b.H, transform: `scale(${S}) rotate(${(1 - k) * 0 + Math.sin(f / 7) * 0.6 * k}deg)`}}>
+      <div style={{position: 'absolute', inset: 0, borderRadius: 170, background: `linear-gradient(135deg, ${NAVY}, #24407e)`, border: '7px solid #fff', boxShadow: `0 ${18 + 30 * k}px ${40 + 40 * k}px rgba(0,0,0,.6)`}} />
+      <Bubble p={p} f={f} who={0} x={18} y={16} d={300} ring={SKY} />
+      <Bubble p={p} f={f} who={1} x={342} y={16} d={300} ring={YEL} />
+    </div>
+  );
+};
 const GamePanel = ({p, f, dim = 0}) => {
   const local = f - p.from;
   const dir = p.i % 2 ? 1 : -1;
-  const inn = interpolate(local, [0, 7], [1, 0], {...clamp, easing: Easing.out(Easing.cubic)});
+  const inn = interpolate(local, [0, 11], [1, 0], {...clamp, easing: Easing.bezier(0.2, 0, 0, 1)});
   const c0 = camAt(p, local), c1 = camAt(p, local - 1);
-  const vel = Math.abs(c0.s - c1.s) * 60 + (Math.abs(c0.ox - c1.ox) + Math.abs(c0.oy - c1.oy)) * 0.6;
+  const vel = Math.min(5, Math.abs(c0.s - c1.s) * 30 + (Math.abs(c0.ox - c1.ox) + Math.abs(c0.oy - c1.oy)) * 0.3);
   const cam = CAM[p.c];
-  const zIn = (p.fx || []).filter((e) => e[0] === 'z').map((e) => at(p, e[1]) - p.from).find((zf) => local >= zf && local < zf + 8);
+  const zIn = (p.fx || []).filter((e) => e[0] === 'z').map((e) => at(p, e[1]) - p.from).find((zf) => local >= zf && local < zf + 12);
+  // zoom de ênfase: a câmera vai até a bolha deles e centraliza
+  let fzk = 0;
+  (p.fx || []).filter((e) => e[0] === 'fz').forEach((e) => {
+    const d = local - (at(p, e[1]) - p.from), L = Math.round(e[2] * FPS) + 8;
+    const k = d < 8 ? interpolate(d, [0, 8], [0, 1], {...clamp, easing: CAM_IN}) : interpolate(d, [L - 10, L], [1, 0], {...clamp, easing: CAM_OUT});
+    fzk = Math.max(fzk, k);
+  });
+  const fzT = `scale(${1 + fzk * 0.06})`;
   return (
     <AbsoluteFill style={{overflow: 'hidden', background: '#000'}}>
-      <AbsoluteFill style={{transform: `translateX(${inn * dir * -900}px) scale(${c0.s * (1 + inn * 0.25)})`, transformOrigin: `${c0.ox}% ${c0.oy}%`, filter: `blur(${Math.min(14, inn * 22 + vel)}px) brightness(${1 - dim * 0.55})`}}>
+     <AbsoluteFill style={{transform: fzT, filter: fzk > 0 ? `blur(${fzk * 10}px) brightness(${1 - fzk * 0.45})` : 'none'}}>
+      <AbsoluteFill style={{transform: `translateX(${inn * dir * -260}px) scale(${c0.s * (1 + inn * 0.08)})`, transformOrigin: `${c0.ox}% ${c0.oy}%`, filter: `blur(${Math.min(8, inn * 9 + vel)}px) brightness(${1 - dim * 0.55})`}}>
         <OffthreadVideo muted src={staticFile(`trial/clips/${p.c}.mp4`)} startFrom={Math.round(p.a * FPS)} style={{width: 1920, height: 1080}} />
-        {cam && <PipPill p={p} f={f} cam={cam} />}
+        {cam && fzk === 0 && <PipPill p={p} f={f} cam={cam} />}
       </AbsoluteFill>
+     </AbsoluteFill>
       <AbsoluteFill style={{background: 'radial-gradient(ellipse at center, transparent 60%, rgba(0,0,0,.45) 100%)'}} />
-      <SpeedLines local={local} len={9} strength={0.8} />
-      {zIn !== undefined && <SpeedLines local={local - zIn} len={8} />}
+      {zIn !== undefined && <SpeedLines local={local - zIn} len={12} strength={0.45} />}
+      {cam && fzk > 0 && <FocusPill p={p} f={f} cam={cam} k={fzk} />}
     </AbsoluteFill>
   );
 };
 // divisão na diagonal: cara deles à esquerda, jogo à direita
 const SplitDiag = ({p, x, f}) => {
   const local = f - x.f, L = Math.round(x.e[2] * FPS), cam = CAM[p.c];
-  const k = interpolate(local, [0, 6, L - 5, L], [0, 1, 1, 0], {...clamp, easing: Easing.inOut(Easing.cubic)});
+  const k = interpolate(local, [0, 11, L - 9, L], [0, 1, 1, 0], {...clamp, easing: Easing.bezier(0.33, 0, 0.12, 1)});
   const X = 52 * k, poly = (o) => `polygon(0 0, ${X + o}% 0, ${X - 14 + o}% 100%, 0 100%)`;
   const sc = 1300 / cam[2];
   return (
@@ -371,7 +399,7 @@ const Bubble = ({p, f, who, x, y, d, ring}) => {
     <div style={{position: 'absolute', left: x, top: y + Math.sin(f / 9 + who * 2) * 4 + (1 - enter) * 120, width: d, height: d, transform: `scale(${1 + lv * 0.05})`}}>
       <div style={{position: 'absolute', inset: -10, borderRadius: '50%', background: `conic-gradient(from ${f * 3}deg, ${ring}, #fff, ${ring})`, boxShadow: '0 18px 40px rgba(5,15,40,.5)'}} />
       <div style={{position: 'absolute', inset: 0, borderRadius: '50%', overflow: 'hidden', background: `radial-gradient(circle at 50% 35%, #9fd0f3, ${who ? '#2f5f9e' : NAVY})`}}>
-        <OffthreadVideo transparent muted src={staticFile(`trial/matte/${p.c}.webm`)} startFrom={Math.round(p.a * FPS)} style={{position: 'absolute', left: d / 2 - (who ? 0.72 : 0.28) * vw, top: d * 0.5 - 0.34 * vh, width: vw, height: vh}} />
+        <OffthreadVideo muted src={staticFile(`trial/clips/${p.c}.mp4`)} startFrom={Math.round(p.a * FPS)} style={{position: 'absolute', left: d / 2 - (cam[0] + (who ? 0.72 : 0.28) * cam[2]) * (d * 1.75 / cam[3]), top: d * 0.5 - (cam[1] + 0.34 * cam[3]) * (d * 1.75 / cam[3]), width: 1920 * (d * 1.75 / cam[3]), height: 1080 * (d * 1.75 / cam[3])}} />
       </div>
     </div>
   );
@@ -808,7 +836,7 @@ const Full = () => {
           S.push(<Sequence key={`cw${i}`} from={q.from - 8} durationInFrames={30}><Audio src={staticFile('trial/whoosh.wav')} volume={0.5} /></Sequence>);
           S.push(<Sequence key={`ch${i}`} from={q.from + 4} durationInFrames={30}><Audio src={staticFile('trial/hit.wav')} volume={0.45} /></Sequence>);
         });
-        PIECES.filter((q) => q.mode === 'panel').forEach((q, i) => S.push(<Sequence key={`wp${i}`} from={q.from} durationInFrames={20}><Audio src={staticFile('trial/whip.wav')} volume={0.2} /></Sequence>));
+        PIECES.filter((q) => q.mode === 'panel').forEach((q, i) => S.push(<Sequence key={`wp${i}`} from={q.from} durationInFrames={20}><Audio src={staticFile('trial/whip.wav')} volume={0.1} /></Sequence>));
         return S;
       })()}
       {EVENTS.map((x, i) => {
@@ -820,9 +848,10 @@ const Full = () => {
         if (e[0] === 'ai') return <React.Fragment key={i}><Sequence from={x.f - 6} durationInFrames={30}><Audio src={staticFile('trial/whoosh.wav')} volume={0.4} /></Sequence><Sequence from={x.f} durationInFrames={30}><Audio src={staticFile('trial/hit.wav')} volume={0.35} /></Sequence></React.Fragment>;
         if (e[0] === 'split') return <Sequence key={i} from={x.f} durationInFrames={30}><Audio src={staticFile('trial/whoosh.wav')} volume={0.4} /></Sequence>;
         if (e[0] === 'grid') return <React.Fragment key={i}>{[0, 6, 12, 18].map((d) => <Sequence key={d} from={x.f + d} durationInFrames={12}><Audio src={staticFile('trial/shutter.wav')} volume={0.4} /></Sequence>)}</React.Fragment>;
-        if (e[0] === 'z') return <Sequence key={i} from={x.f} durationInFrames={20}><Audio src={staticFile('trial/whip.wav')} volume={0.18} /></Sequence>;
+        if (e[0] === 'z') return <Sequence key={i} from={x.f} durationInFrames={30}><Audio src={staticFile('trial/whoosh.wav')} volume={0.16} /></Sequence>;
         if (e[0] === 'rx') return <React.Fragment key={i}><Sequence from={x.f} durationInFrames={30}><Audio src={staticFile('trial/whip.wav')} volume={0.35} /></Sequence><Sequence from={x.f} durationInFrames={40}><Audio src={staticFile('trial/hit.wav')} volume={0.3} /></Sequence></React.Fragment>;
         if (e[0] === 'hero') return <React.Fragment key={i}><Sequence from={x.f - 6} durationInFrames={30}><Audio src={staticFile('trial/whoosh.wav')} volume={0.5} /></Sequence><Sequence from={x.f + 2} durationInFrames={60}><Audio src={staticFile('trial/boom.wav')} volume={0.55} /></Sequence><Sequence from={x.f + 3} durationInFrames={12}><Audio src={staticFile('trial/shutter.wav')} volume={0.45} /></Sequence><Sequence from={x.f + Math.round(x.e[2] * FPS * 0.5) - 4} durationInFrames={30}><Audio src={staticFile('trial/hit.wav')} volume={0.35} /></Sequence><Sequence from={x.f + Math.round(x.e[2] * FPS) - 10} durationInFrames={30}><Audio src={staticFile('trial/whip.wav')} volume={0.35} /></Sequence></React.Fragment>;
+        if (e[0] === 'fz') return <Sequence key={i} from={x.f - 3} durationInFrames={30}><Audio src={staticFile('trial/whoosh.wav')} volume={0.22} /></Sequence>;
         if (e[0] === 'r') return <Sequence key={i} from={x.f} durationInFrames={30}><Audio src={staticFile('trial/pop_b.wav')} volume={0.25} /></Sequence>;
         return null;
       })}
