@@ -13,6 +13,12 @@ const YEL = '#ffe14d';
 const GOLD = '#f4c542';
 const clamp = {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'};
 const sp = (f, d = 12, s = 200) => spring({frame: f, fps: FPS, config: {damping: d, stiffness: s}});
+const FOTO = (k, t = 'close') => staticFile(`trial/photos/${k}_${t}.jpg`);
+const GAME = (n) => staticFile(`trial/antony/${n}`);
+// 10 fotos DIFERENTES, rosto sempre no mesmo ponto (match cut de verdade)
+const BURST = [FOTO('r03'), FOTO('r01'), GAME('s1_224.jpg'), FOTO('r02'), FOTO('r07'), FOTO('r04'), GAME('s2_500.jpg'), FOTO('r06'), FOTO('r10'), GAME('s3_704.jpg')];
+const CARDS = [FOTO('r01', 'mid'), FOTO('r02', 'mid'), FOTO('r04', 'close'), FOTO('r06', 'mid'), FOTO('r07', 'mid'), FOTO('r10', 'mid'), FOTO('r03', 'mid'), GAME('s2_524.jpg'), GAME('s3_680.jpg')];
+const POLA = [FOTO('r03', 'mid'), FOTO('r07', 'close'), FOTO('r02', 'close'), FOTO('r10', 'close'), FOTO('r04', 'mid'), FOTO('r01', 'close')];
 const antImg = (i) => staticFile(`trial/antony/${ANT[((i % ANT.length) + ANT.length) % ANT.length]}`);
 
 const CAM = {
@@ -23,7 +29,7 @@ const CAM = {
 // ---------- abertura: começa no ápice ----------
 // modos: match (rajada de fotos), hosts (apresentadores com texto atrás), panel (jogo + PiP), stickers (figurinhas), counter (número gigante)
 const EDL = [
-  {c: 'c23', a: 6.8, b: 8.2, mode: 'match'},
+  {c: 'c23', a: 6.2, b: 8.2, mode: 'match'},
   {c: 'c01', a: 1.05, b: 5.95, mode: 'hosts'},
   {c: 'c02', a: 2.85, b: 5.75, mode: 'panel', fx: [['s', 3.05, 'scratch', 0.55], ['t', 3.45, 'HAALAND 👋'], ['z', 3.0, 1.35, 22, 45, 2.7], ['s', 5.1, 'boom', 0.5], ['t', 5.1, 'SOLD ON A FREE 💀', 'y'], ['r', 5.05, 0.75]]},
   {c: 'c03', a: 1.4, b: 4.95, mode: 'stickers'},
@@ -72,17 +78,17 @@ const MC = 6; // quadros por foto
 const MatchCut = ({p, f}) => {
   const local = f - p.from;
   const k = Math.floor(local / MC);
-  const idx = Math.round((k * ANT.length) / 7) + 3;
+  const src = BURST[k % BURST.length];
   const inCut = local % MC;
-  const grade = ['none', 'grayscale(1) contrast(1.4)', 'sepia(1) hue-rotate(160deg) saturate(2.4) contrast(1.1)'][k % 3];
+  const grade = ['none', 'none', 'grayscale(1) contrast(1.4)', 'none', 'sepia(1) hue-rotate(160deg) saturate(2.4) contrast(1.1)'][k % 5];
   const z = 1.0 + (k % 2 ? 0.1 : 0.0) + inCut * 0.012;
   const spin = local < p.dur - 8 ? 10 + ((Math.floor(local / 2) * 37) % 90) : null;
   const end = sp(local - (p.dur - 8), 9, 240);
   return (
     <AbsoluteFill style={{background: '#000'}}>
-      <AbsoluteFill style={{filter: `blur(30px) ${grade}`, transform: 'scale(1.3)', opacity: 0.6}}><Img src={antImg(idx)} style={{width: '100%', height: '100%', objectFit: 'cover'}} /></AbsoluteFill>
+      <AbsoluteFill style={{filter: `blur(30px) ${grade}`, transform: 'scale(1.3)', opacity: 0.6}}><Img src={src} style={{width: '100%', height: '100%', objectFit: 'cover'}} /></AbsoluteFill>
       <AbsoluteFill style={{alignItems: 'center', justifyContent: 'center'}}>
-        <Img src={antImg(idx)} style={{height: 1080, width: 1080, objectFit: 'cover', filter: grade, transform: `scale(${z})`}} />
+        <Img src={src} style={{height: 1080, width: 1080, objectFit: 'cover', filter: grade, transform: `scale(${z})`, border: '10px solid #fff', boxShadow: '0 0 80px rgba(0,0,0,.6)'}} />
       </AbsoluteFill>
       <AbsoluteFill style={{background: '#fff', opacity: inCut < 2 ? 0.55 - inCut * 0.25 : 0}} />
       <AbsoluteFill style={{background: 'radial-gradient(ellipse at center, transparent 50%, rgba(0,0,0,.65) 100%)'}} />
@@ -110,6 +116,17 @@ const Hosts = ({p, f}) => {
       <div style={{position: 'absolute', left: 0, bottom: -70, width: 1920, height: 1080, transform: `scale(${1.02 + local * 0.0012})`, transformOrigin: '50% 100%', filter: Outline}}>
         <OffthreadVideo transparent muted src={staticFile(`trial/matte/${p.c}.webm`)} startFrom={Math.round(p.a * FPS)} style={{width: 1920, height: 1080}} />
       </div>
+      {local >= wA && local < wUp + 6 && POLA.map((src, i) => {
+        const q = sp(local - wA - i * 3, 12, 190);
+        if (local < wA + i * 3) return null;
+        const out = interpolate(local, [wUp - 4, wUp + 6], [0, 1], {...clamp, easing: Easing.in(Easing.cubic)});
+        const xs = [170, 1420, 470, 1110, 790, 300], ys = [140, 170, 420, 400, 230, 480], rots = [-12, 10, 6, -7, -3, 9];
+        const side = xs[i] < 900 ? -1 : 1;
+        return <div key={i} style={{position: 'absolute', left: xs[i], top: ys[i] + (1 - q) * 900 + out * 1300, width: 360, padding: '16px 16px 58px', background: '#fff', boxShadow: '0 20px 40px rgba(0,0,0,.5)', transform: `rotate(${rots[i] + (1 - q) * side * 50 + out * side * 25}deg) scale(${0.7 + 0.3 * q})`}}>
+          <Img src={src} style={{width: 328, height: 328, objectFit: 'cover', display: 'block'}} />
+          <div style={{position: 'absolute', bottom: 12, left: 0, right: 0, textAlign: 'center', fontFamily: 'Anton, sans-serif', fontSize: 30, color: NAVY}}>{['AJAX', 'BETIS', 'BRASIL', 'UNITED', 'BETIS', 'ANTONY'][i]}</div>
+        </div>;
+      })}
       {/* textos na frente */}
       {local >= wUp && <div style={{position: 'absolute', left: 120, top: 700}}><Txt size={120} p={sp(local - wUp, 10, 230)} rot={-5}>UP FRONT 🎯</Txt></div>}
       {local >= wCity && <div style={{position: 'absolute', right: 120, top: 760}}><Txt size={120} color={SKY} p={sp(local - wCity, 10, 230)} rot={4}>FOR CITY</Txt></div>}
@@ -193,7 +210,7 @@ const Timeline = ({local}) => {
         );
       })}
       <div style={{position: 'absolute', left: 120 + (1260 - 120) * draw - 60, top: -6, width: 120, height: 120, borderRadius: 60, overflow: 'hidden', border: '6px solid #fff', boxShadow: '0 8px 20px rgba(0,0,0,.5)'}}>
-        <Img src={antImg(5)} style={{width: '100%', height: '100%', objectFit: 'cover', transform: 'scale(1.4) translateY(8%)'}} />
+        <Img src={FOTO('r03')} style={{width: '100%', height: '100%', objectFit: 'cover', transform: 'scale(1.6) translateY(4%)'}} />
       </div>
     </div>
   );
@@ -203,7 +220,7 @@ const Timeline = ({local}) => {
 const Sticker = ({img, rating, w = 270, shine = 0}) => (
   <div style={{width: w, height: w * 1.38, borderRadius: 18, padding: 10, background: `linear-gradient(150deg, #fff3b0, ${GOLD} 35%, #b8860b 70%, #ffe680)`, boxShadow: '0 18px 30px rgba(0,0,0,.45)', position: 'relative', overflow: 'hidden'}}>
     <div style={{position: 'absolute', inset: 10, borderRadius: 12, overflow: 'hidden', background: `linear-gradient(180deg, ${SKY}, ${NAVY})`}}>
-      <Img src={img} style={{position: 'absolute', left: '-8%', top: '6%', width: '116%', height: '78%', objectFit: 'cover'}} />
+      <Img src={img} style={{position: 'absolute', left: 0, top: 0, width: '100%', height: '78%', objectFit: 'cover', objectPosition: '50% 20%'}} />
       <div style={{position: 'absolute', left: 0, right: 0, bottom: 0, height: '24%', background: NAVY, borderTop: `4px solid ${GOLD}`, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center'}}>
         <div style={{fontFamily: 'Anton, sans-serif', fontSize: w * 0.15, color: '#fff', lineHeight: 1}}>ANTONY</div>
         <div style={{fontFamily: 'Montserrat, sans-serif', fontWeight: 900, fontSize: w * 0.055, color: SKY, letterSpacing: 2}}>ST · MAN CITY</div>
@@ -229,14 +246,14 @@ const Stickers = ({p, f}) => {
         const x = 960 + Math.sin((a * Math.PI) / 180) * 640, y = 880 - Math.cos((a * Math.PI) / 180) * 380;
         return (
           <div key={i} style={{position: 'absolute', left: x - 135, top: y - 186 + (1 - q) * 900, transform: `rotate(${a + (1 - q) * 120}deg) scale(${0.85 - back * 0.15})`, filter: back ? `blur(${back * 5}px) brightness(${1 - back * 0.4})` : undefined}}>
-            <Sticker img={antImg(i * 6 + 2)} rating={[81, 83, 86, 88][i % 4]} shine={((local + i * 7) % 50) / 50} />
+            <Sticker img={CARDS[i]} rating={[81, 83, 86, 88][i % 4]} shine={((local + i * 7) % 50) / 50} />
           </div>
         );
       })}
       {local >= wFlip && (
         <AbsoluteFill style={{alignItems: 'center', justifyContent: 'center', perspective: 1600}}>
           <div style={{transform: `rotateY(${(1 - hero) * 180}deg) scale(${0.6 + hero * 0.75}) rotate(${(1 - hero) * -10}deg)`, backfaceVisibility: 'hidden'}}>
-            <Sticker img={antImg(0)} rating={81} w={360} shine={interpolate(local - wFlip, [6, 30], [0, 1], clamp)} />
+            <Sticker img={FOTO('r03', 'mid')} rating={81} w={360} shine={interpolate(local - wFlip, [6, 30], [0, 1], clamp)} />
           </div>
           <div style={{position: 'absolute', right: 180, top: 200}}><Txt size={140} color={YEL} p={sp(local - wFlip - 6, 10, 230)} rot={6}>81 OVR 😬</Txt></div>
         </AbsoluteFill>
@@ -246,31 +263,63 @@ const Stickers = ({p, f}) => {
 };
 
 // ---------- 5. CONTADOR GIGANTE com bolas caindo ----------
-const Ball = ({r = 46}) => (
+const Ball = ({r = 64}) => (
   <svg width={r * 2} height={r * 2} viewBox="-50 -50 100 100">
     <circle r="48" fill="#fff" stroke="#000" strokeWidth="5" />
     <path d="M0 -18 L17 -6 L11 15 L-11 15 L-17 -6 Z" fill="#000" />
     {[0, 72, 144, 216, 288].map((a) => <path key={a} d="M0 -48 L10 -34 L-10 -34 Z" fill="#000" transform={`rotate(${a})`} />)}
   </svg>
 );
+// ---------- física real das bolas (pré-calculada, determinística) ----------
+const SIM = (() => {
+  const R = 64, G = 2800, FLOOR = 1080 - 6, L = 40, RIGHT = 1880, N = 25, SUB = 10, DT = 1 / FPS / SUB, FR = 200;
+  let seed = 7;
+  const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+  const balls = [...Array(N)].map((_, i) => ({spawn: Math.round(i * 0.85), x: 380 + rnd() * 1160, y: -R - rnd() * 260, vx: (rnd() - 0.5) * 500, vy: rnd() * 300, a: 0, on: false}));
+  const frames = [], hits = [];
+  for (let f = 0; f < FR; f++) {
+    balls.forEach((b) => { if (!b.on && f >= b.spawn) b.on = true; });
+    for (let s = 0; s < SUB; s++) {
+      const act = balls.filter((b) => b.on);
+      act.forEach((b) => {
+        b.vy += G * DT; b.x += b.vx * DT; b.y += b.vy * DT;
+        if (b.y > FLOOR - R) { if (b.vy > 500) hits.push(f); b.y = FLOOR - R; b.vy = -b.vy * 0.55; b.vx *= 0.985; if (Math.abs(b.vy) < 60) b.vy = 0; }
+        if (b.x < L + R) { b.x = L + R; b.vx = Math.abs(b.vx) * 0.6; }
+        if (b.x > RIGHT - R) { b.x = RIGHT - R; b.vx = -Math.abs(b.vx) * 0.6; }
+      });
+      for (let i = 0; i < act.length; i++) for (let j = i + 1; j < act.length; j++) {
+        const A = act[i], B = act[j], dx = B.x - A.x, dy = B.y - A.y, d = Math.hypot(dx, dy) || 0.01;
+        if (d < 2 * R) {
+          const nx = dx / d, ny = dy / d, o = (2 * R - d) / 2;
+          A.x -= nx * o; A.y -= ny * o; B.x += nx * o; B.y += ny * o;
+          const rv = (B.vx - A.vx) * nx + (B.vy - A.vy) * ny;
+          if (rv < 0) { const jn = -(1 + 0.45) * rv / 2; A.vx -= jn * nx; A.vy -= jn * ny; B.vx += jn * nx; B.vy += jn * ny; if (-rv > 600) hits.push(f); }
+        }
+      }
+      act.forEach((b) => { b.a += (b.vx * DT / R) * 57.3; if (b.y >= FLOOR - R - 1) b.vx *= 0.97; b.vx *= 0.998; });
+    }
+    frames.push(balls.map((b) => [b.x, b.y, b.a]));
+  }
+  return {balls, frames, hits: [...new Set(hits)]};
+})();
+
 const Counter = ({p, f}) => {
   const local = f - p.from;
   const w25 = GOAL25 - p.from, w50 = at(p, 3.16) - p.from;
   const n = Math.round(interpolate(local, [w25 - 14, w25 + 6], [0, 25], {...clamp, easing: Easing.out(Easing.cubic)}));
   const big = sp(local - w25 + 14, 10, 200);
-  const balls = [...Array(25)].map((_, i) => {
-    const t0 = w25 - 14 + i * 0.8;
-    const col = i % 9, row = Math.floor(i / 9);
-    const tx = 260 + col * 175 + (row % 2) * 85, ty = 1000 - row * 82;
-    const tt = (local - t0) / FPS;
-    const y = Math.min(ty, -120 + 0.5 * 5200 * tt * tt);
-    return {show: local >= t0, x: tx + Math.sin(i * 3) * 20, y, rot: tt * 400};
+  const t0 = w25 - 14;
+  const balls = SIM.balls.map((b, i) => {
+    const k = local - t0 - b.spawn;
+    if (k < 0) return {show: false};
+    const fr = SIM.frames[Math.min(SIM.frames.length - 1, local - t0)];
+    return {show: true, x: fr[i][0], y: fr[i][1], rot: fr[i][2]};
   });
   return (
     <AbsoluteFill>
       <AbsoluteFill style={{transform: `scale(${1.08 + local * 0.0015})`}}><Img src={staticFile('trial/ai/ai4.png')} style={{width: '100%', height: '100%', objectFit: 'cover'}} /></AbsoluteFill>
       <AbsoluteFill style={{background: 'rgba(8,16,40,.5)'}} />
-      {balls.map((b, i) => b.show ? <div key={i} style={{position: 'absolute', left: b.x - 46, top: b.y - 46, transform: `rotate(${b.rot}deg)`}}><Ball /></div> : null)}
+      {balls.map((b, i) => b.show ? <div key={i} style={{position: 'absolute', left: b.x - 64, top: b.y - 64, filter: 'drop-shadow(0 8px 6px rgba(0,0,0,.45))', transform: `rotate(${b.rot}deg)`}}><Ball /></div> : null)}
       <AbsoluteFill style={{alignItems: 'center', justifyContent: 'center', flexDirection: 'column', paddingBottom: 220}}>
         <div style={{fontFamily: 'Anton, sans-serif', fontSize: 420, lineHeight: 0.9, color: YEL, WebkitTextStroke: '18px #000', paintOrder: 'stroke fill', textShadow: '0 20px 0 #000', transform: `scale(${0.4 + 0.6 * big})`}}>{local >= w25 - 14 ? n : ''}</div>
         {local >= w25 && <Txt size={130} p={sp(local - w25, 10, 230)} rot={-3}>GOALS ⚽</Txt>}
@@ -368,6 +417,7 @@ const Intro = () => {
         const h = P('c01');
         S.push(<Sequence key="hb" from={h.from} durationInFrames={60}><Audio src={staticFile('trial/boom.wav')} volume={0.55} /></Sequence>);
         S.push(<Sequence key="ha" from={at(h, 2.5)} durationInFrames={30}><Audio src={staticFile('trial/hit.wav')} volume={0.45} /></Sequence>);
+        POLA.forEach((_, i) => S.push(<Sequence key={`po${i}`} from={at(h, 2.5) + i * 3} durationInFrames={10}><Audio src={staticFile('trial/shutter.wav')} volume={0.3} /></Sequence>));
         [4.08, 4.7].forEach((t, i) => S.push(<Sequence key={`hp${i}`} from={at(h, t)} durationInFrames={20}><Audio src={staticFile('trial/popk.wav')} volume={0.2} /></Sequence>));
         [0, 3, 6].forEach((d, i) => S.push(<Sequence key={`h3${i}`} from={at(h, 5.45) + d} durationInFrames={20}><Audio src={staticFile(`trial/pop_${'ab'[i % 2]}.wav`)} volume={0.35} /></Sequence>));
         const st = P('c03');
@@ -379,7 +429,7 @@ const Intro = () => {
         S.push(<Sequence key="tlw" from={tl.f} durationInFrames={40}><Audio src={staticFile('trial/whoosh.wav')} volume={0.4} /></Sequence>);
         [0, 13, 26].forEach((d, i) => S.push(<Sequence key={`tl${i}`} from={tl.f + 6 + i * 10} durationInFrames={20}><Audio src={staticFile('trial/popk.wav')} volume={0.2} /></Sequence>));
         const c = P('c09');
-        for (let i = 0; i < 25; i += 3) S.push(<Sequence key={`b${i}`} from={GOAL25 - 14 + Math.round(i * 0.8) + 14} durationInFrames={10}><Audio src={staticFile('trial/ball.wav')} volume={0.3} /></Sequence>);
+        SIM.hits.filter((h, i, a) => i === 0 || h - a[i - 1] >= 2).forEach((h, i) => S.push(<Sequence key={`b${i}`} from={GOAL25 - 14 + h} durationInFrames={10}><Audio src={staticFile('trial/ball.wav')} volume={0.12 + (i % 3) * 0.04} /></Sequence>));
         S.push(<Sequence key="g25" from={GOAL25} durationInFrames={60}><Audio src={staticFile('trial/boom.wav')} volume={0.6} /></Sequence>);
         S.push(<Sequence key="g25d" from={GOAL25 + 2} durationInFrames={60}><Audio src={staticFile('trial/ding.wav')} volume={0.4} /></Sequence>);
         S.push(<Sequence key="g50" from={at(c, 3.16)} durationInFrames={20}><Audio src={staticFile('trial/popk.wav')} volume={0.25} /></Sequence>);
