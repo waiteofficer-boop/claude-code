@@ -226,6 +226,11 @@ class Shot:
             ES2.CAST[a['style']].update(saved)
             al, ppm = self.place(f, XW, a['ZW'], a.get('YW', 0.0))
             z = ppm / PPM
+            if a.get('ang'):
+                ang = a['ang'](tl)
+                if ang:
+                    px, py = a.get('pivo', (540.0, G - 330.0))
+                    lay = [sif.group([sif.group([sif.group(lay, dx_px=540.0 - px, dy_px=960.0 - py)], angle=ang)], dx_px=px - 540.0, dy_px=py - 960.0)]
             items.append(((a['zs'](tl) if callable(a.get('zs')) else a.get('zs', a['ZW'])), sif.group(lay, desc=a['name'], scale=z, dx_px=al[0] - 540.0, dy_px=al[1] - 960.0 - z * (G - 960.0))))
             info['actors'][a['name']] = dict(lim={k: {j: lim[k][j] for j in ('sh', 'el', 'hand', 'hp', 'foot')} for k in 'RL'}, head=lim['head'],
                                              feet=P['feet'], style=a['style'], XW=XW, ZW=a['ZW'], YW=a.get('YW', 0.0), no_foot=a.get('no_foot', False), al=al, z=z, smear=bool(P.get('smear_k')))

@@ -696,7 +696,7 @@ def face_layers(head_c, hth, htilt, P, bo):
             pts = [(sx + sgn * w * u, sy + v * R - lift * min(1, u)) for u, v in prof]
             st += pts if sgn > 0 else pts[::-1]
         st = bo.wob(st, 0.6, True)
-        out += [_rx(st, STACHE, desc='bigode'), _ox(st, LINE, 0.030 * R, loop=True)]
+        out += [_rx(st, CC.get('stache_col') or STACHE, desc='bigode'), _ox(st, LINE, 0.030 * R, loop=True)]
         out.append(_ox(bo.wob([(sx - w * 0.6, sy - 0.02 * R), (sx - w * 0.2, sy - 0.05 * R)], 0.3), HAIR_LT, 0.018 * R))
     if CC.get('brows_over_hat') and CC.get('hat_on') and not P.get('noHat'):
         CURP['_brows'] = brows                    # v4: sobrancelha desenhada depois do chapéu (não some embaixo da aba)
