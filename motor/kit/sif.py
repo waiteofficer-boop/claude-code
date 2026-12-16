@@ -34,7 +34,7 @@ def _bline(pts, loop, widths=None):
                  '<width><real value="%.4f"/></width><origin><real value="0.5"/></origin><split><bool value="false"/></split>'
                  '<t1>%s</t1><t2>%s</t2><split_radius><bool value="true"/></split_radius><split_angle><bool value="false"/></split_angle>'
                  '</composite></entry>' % ((x - W / 2) / PPU, (H / 2 - y) / PPU, wv, _vec(0, 0), _vec(0, 0)))
-    return '<bline type="bline_point" loop="%s">%s</bline>' % ('true' if loop else 'false', ''.join(e))
+    return '<bline type="bline_point" loop="%s">%s</bline>' % ('true' if loop else 'false', '\n'.join(e))
 
 
 def _clean(pts, widths=None):
@@ -81,7 +81,7 @@ def group(layers, desc='group', amount=1.0, blend=0, dx_px=0.0, scale=1.0, dy_px
             + '<param name="transformation"><composite type="transformation">'
               '<offset>%s</offset><angle><angle value="%.4f"/></angle>'
               '<skew_angle><angle value="0"/></skew_angle><scale>%s</scale></composite></param>' % (_vec(dx_px / PPU, -dy_px / PPU), angle, _vec(scale, scale))
-            + '<param name="canvas"><canvas>%s</canvas></param>' % ''.join(layers)
+            + '<param name="canvas"><canvas>%s</canvas></param>' % '\n'.join(layers)
             + '<param name="time_offset"><time value="0s"/></param>'
             + '<param name="children_lock"><bool value="false"/></param>'
             + '<param name="outline_grow"><real value="0"/></param>'
@@ -93,4 +93,4 @@ def canvas(layers, desc='desenho'):
     if isinstance(layers, str): layers = [layers]
     return ('<?xml version="1.0" encoding="UTF-8"?>\n<canvas version="1.2" width="%d" height="%d" xres="2834.645669" yres="2834.645669" '
             'gamma-r="2.2" gamma-g="2.2" gamma-b="2.2" view-box="%.4f %.4f %.4f %.4f" antialias="1" fps="24" begin-time="0f" end-time="0f" '
-            'bgcolor="0 0 0 0"><name>%s</name>%s</canvas>' % (W, H, -W / 2 / PPU, H / 2 / PPU, W / 2 / PPU, -H / 2 / PPU, desc, ''.join(layers)))
+            'bgcolor="0 0 0 0"><name>%s</name>%s</canvas>' % (W, H, -W / 2 / PPU, H / 2 / PPU, W / 2 / PPU, -H / 2 / PPU, desc, '\n'.join(layers)))
