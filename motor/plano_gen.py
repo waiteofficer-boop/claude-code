@@ -89,7 +89,7 @@ class Shot:
     # ---------- fundo ----------
     def bg(self):
         sh = os.path.join(self.OUT, 'shot.json')
-        new = dict(scene=self.scene, cams=self.cams, hide=self.hide or [])
+        new = dict(scene=self.scene, cams=self.cams, hide=self.hide or [], **getattr(self, 'bl', {}))
         bgd = os.path.join(self.OUT, 'bg')
         old = json.load(open(sh)) if os.path.exists(sh) else None
         if old != json.loads(json.dumps(new)) or not os.path.exists(os.path.join(bgd, 'cam.json')):
@@ -296,6 +296,7 @@ class Shot:
         os.makedirs(os.path.join(self.OUT, 'q'), exist_ok=True)
         for qd in self.Q:
             bg = Image.open(os.path.join(self.BGD, '%04d.jpg' % qd['f'])).convert('RGB')
+            if bg.size != (1080, 1920): bg = bg.resize((1080, 1920), Image.LANCZOS)     # fundo do Blender renderizado menor
             ch = Image.open(qd['png']).convert('RGBA')
             if getattr(self, 'luz', None):                 # luz do cenário nos personagens + sombra projetada (luz.py)
                 import luz as _LZ
@@ -413,7 +414,7 @@ class Shot:
         self.render(); self.compose(); return self.checks()
 
 
-def braco_vivo(a, tl, e, hz=2.0, zeta=0.42, dobra_min=16.0):
+def braco_vivo(a, tl, e, hz=2.0, zeta=0.62, dobra_min=16.0):
     """BRAÇO VIVO (dono, 16/12: 'duro, parece robô'). Vale pra todo personagem com braço por ângulos:
     1) mola: o braço chega ATRASADO no gesto, passa um pouco do ponto e assenta (arrasto + overshoot);
     2) o corpo puxa o braço: pulo/agachada (squash, head_dy) balançam ombro e cotovelo;

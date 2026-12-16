@@ -113,7 +113,7 @@ def construir(S):
     # ---------- render: Eevee com sombra macia, AO, reflexo; AgX; névoa de poeira pela passada de mist ----------
     sc.render.engine = 'BLENDER_EEVEE'
     ee = sc.eevee
-    ee.taa_render_samples = 48; ee.use_gtao = True; ee.gtao_distance = 6.0; ee.use_soft_shadows = True
+    ee.taa_render_samples = S.get('amostras', 16); ee.use_gtao = True; ee.gtao_distance = 6.0; ee.use_soft_shadows = True
     ee.shadow_cascade_size = '4096'; ee.use_ssr = True; ee.use_bloom = False
     try:
         sc.view_settings.view_transform = 'AgX'; sc.view_settings.look = 'AgX - Medium High Contrast'
@@ -289,8 +289,15 @@ def construir(S):
         if o.type == 'MESH': o.visible_shadow = True
 
 
+_FEITO = [False]
+
+
 def por_quadro(f, c):
-    """esconde coleções pedidas no plano (hide)"""
-    for nome in SHOT.get('hide', []):
+    """esconde coleções pedidas no plano (hide); a multidão só aparece se o plano pedir (pesa no render)"""
+    if _FEITO[0]: return
+    _FEITO[0] = True
+    esconder = set(SHOT.get('hide', []))
+    if not SHOT.get('multidao'): esconder.add('multidao')
+    for nome in esconder:
         col = bpy.data.collections.get(nome)
         if col: col.hide_render = True

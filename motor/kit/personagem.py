@@ -123,6 +123,21 @@ def ik2(a, t, l1, l2, pref):
     return best[1], tt
 
 
+def arm_path(a, j, t, n=10, mole=0.55):
+    """BRAÇO ORGÂNICO (dono, 16/12: 'duro, parece robô'): em vez de dois palitos com uma quina no cotovelo,
+    uma curva contínua que passa pelo cotovelo (bezier) misturada com o desenho de juntas: o braço tem dobra macia e peso."""
+    base = limb_path(a, j, t, n)
+    cx, cy = 2 * j[0] - (a[0] + t[0]) / 2, 2 * j[1] - (a[1] + t[1]) / 2       # controle: a curva passa pelo cotovelo no meio
+    m = len(base)
+    out = []
+    for i, (px, py) in enumerate(base):
+        u = i / (m - 1)
+        bx = (1 - u) ** 2 * a[0] + 2 * (1 - u) * u * cx + u * u * t[0]
+        by = (1 - u) ** 2 * a[1] + 2 * (1 - u) * u * cy + u * u * t[1]
+        out.append((px + (bx - px) * mole, py + (by - py) * mole))
+    return out
+
+
 def limb_path(a, j, t, n=10):
     """Dois trechos quase retos com filete curto na junta (cotovelo/joelho em curva)."""
     l1 = math.hypot(j[0] - a[0], j[1] - a[1])
@@ -303,7 +318,7 @@ def draw(P, seed):
 
     def arm_layers(k):
         m = limbs[k]
-        pts = bo.wob(limb_path(m['sh'], m['el'], m['hand']), 1.0)
+        pts = bo.wob(arm_path(m['sh'], m['el'], m['hand']), 1.0)
         out = [outline(pts, C['line'], bo.w(ARM_W), desc='braco_' + k)]
         hx, hy = m['hand']
         if P.get('pockets'):          # mão no bolso: some

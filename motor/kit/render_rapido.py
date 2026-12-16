@@ -8,7 +8,7 @@ class Renderer:
         self.cache, self.tmp = cache_dir, tmp_dir
         os.makedirs(cache_dir, exist_ok=True); os.makedirs(tmp_dir, exist_ok=True)
         self.pool = ThreadPoolExecutor(max_workers=jobs or max(2, (os.cpu_count() or 4)))
-        self.fut, self.st = [], dict(pedidos=0, renderizados=0, reaproveitados=0)
+        self.fut, self.st, self.pend = [], dict(pedidos=0, renderizados=0, reaproveitados=0), set()
 
     def _job(self, sif_txt, png):
         sp = png[:-4] + '.sif'
@@ -19,17 +19,18 @@ class Renderer:
                            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
             if os.path.exists(tmp) and os.path.getsize(tmp) > 0:
                 os.replace(tmp, png); break
-        os.remove(sp)
+        try: os.remove(sp)
+        except FileNotFoundError: pass
 
     def render(self, sif_txt, nome='q'):
         self.st['pedidos'] += 1
         h = hashlib.sha1(sif_txt.encode()).hexdigest()[:20]
         png = os.path.join(self.cache, h + '.png')
-        if os.path.exists(png) and os.path.getsize(png) > 0:
+        if (os.path.exists(png) and os.path.getsize(png) > 0) or png in self.pend:          # quadro igual já pedido: não renderiza duas vezes
             self.st['reaproveitados'] += 1
         else:
             self.st['renderizados'] += 1
-            self.fut.append(self.pool.submit(self._job, sif_txt, png))
+            self.pend.add(png); self.fut.append(self.pool.submit(self._job, sif_txt, png))
         return png
 
     def finish(self):

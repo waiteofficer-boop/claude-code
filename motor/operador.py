@@ -74,3 +74,32 @@ def operador(cam, alvo, olhar=None, terco=0.36, lead=0.07, desde=0.0, entra=0.6,
         out = dict(base); out['pos'] = pos; out['look'] = look
         return out
     return c
+
+
+def trilho(keys, suave_ini=True, suave_fim=True):
+    """TRILHO DE CÂMERA FLUIDO (dono, 16/12: 'o movimento de câmera não tá fluido').
+    O camk antigo freava e acelerava em CADA ponto-chave (anda-e-para). Aqui a câmera corre numa curva contínua
+    (Catmull-Rom) por todos os pontos, com velocidade contínua; só começa e termina macio.
+    keys: [(t, pos, look, fov), ...]"""
+    T = [k[0] for k in keys]
+    def cr(p0, p1, p2, p3, u):
+        return [0.5 * ((2 * b) + (-a + c) * u + (2 * a - 5 * b + 4 * c - d) * u * u + (-a + 3 * b - 3 * c + d) * u ** 3) for a, b, c, d in zip(p0, p1, p2, p3)]
+    def at(tt):
+        n = len(keys)
+        if n == 1: return dict(pos=list(keys[0][1]), look=list(keys[0][2]), fov=keys[0][3])
+        tt = max(T[0], min(T[-1], tt))
+        i = max(0, min(n - 2, max(j for j in range(n) if T[j] <= tt)))
+        u = (tt - T[i]) / ((T[i + 1] - T[i]) or 1)
+        g = lambda j: keys[max(0, min(n - 1, j))]
+        P = [list(g(j)[1]) + list(g(j)[2]) + [g(j)[3]] for j in (i - 1, i, i + 1, i + 2)]
+        v = cr(*P, u)
+        return dict(pos=v[0:3], look=v[3:6], fov=v[6])
+    T0, T1 = T[0], T[-1]
+    def c(tl):
+        k = (tl - T0) / ((T1 - T0) or 1); k = max(0.0, min(1.0, k))
+        # reparametriza o tempo: só o começo e o fim são macios (sem frear no meio)
+        e = k
+        if suave_ini and suave_fim: e = k - math.sin(2 * math.pi * k) / (2 * math.pi) * 0.35
+        elif suave_ini: e = 1 - (1 - k) ** 1.0 if k > 0.3 else k * k / 0.6
+        return at(T0 + e * (T1 - T0))
+    return c
