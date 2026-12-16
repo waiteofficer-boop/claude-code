@@ -48,9 +48,9 @@ def poeira(im, t, forca=1.0, seed=1):
     """poeira vermelha no ar: véu + grãos voando"""
     if forca <= 0: return im
     a = np.asarray(im, np.float32)
-    veu = np.array([196, 120, 86], np.float32)
+    veu = np.array([200, 150, 110], np.float32)
     y = np.linspace(0, 1, a.shape[0])[:, None, None]
-    k = (0.18 + 0.32 * y) * forca
+    k = (0.10 + 0.22 * y) * forca
     a = a * (1 - k) + veu * k
     im = Image.fromarray(np.uint8(np.clip(a, 0, 255)))
     d = ImageDraw.Draw(im, 'RGBA')
@@ -93,7 +93,7 @@ SH['d01'].page = 'br1950_cen.html'
 SH['d01'].luz = dict(LZ.NOITE, sol=(0.8, -0.5))
 
 # ============================================================ d02 "...e acordasse no Brasil de 1960?" — acorda no meio do cerrado
-EX, EZ = 0.0, 2600.0                          # onde o Elad acorda (cerrado aberto, a cidade a 3 km no horizonte)
+EX, EZ = -900.0, -300.0                      # a oeste da Esplanada: o cerrado pra um lado, a cidade (a ~1 km) pro outro                          # onde o Elad acorda (cerrado aberto, a cidade a 3 km no horizonte)
 a0, a1 = t1, WA('cê')
 tM = WA('mil') - a0
 K2 = AT.filled([(0.0, EB(th=10.0, hth=0.0, expr='happy', blink=1.0, squash=0.93, head_dy=10.0)),
@@ -121,8 +121,8 @@ K4 = AT.filled([(0.0, EB(th=40.0, hth=30.0, expr='sad', look=(0.5, 0.2))), (0.4,
 def _o4(im, tq, tf, sh, qd):
     if tq >= 0.4 and tq < 1.2: PGN.comic(im, 'COF!', 760, 520, 100, tq - 0.4)
     qd['ov_txt'] = [(620, 420, 900, 620)] if 0.4 <= tq < 1.2 else []
-shot('d04', a0, a1, [(0.0, [EX + 2.2, 0.35, EZ + 1.4], [EX, 1.1, EZ], 40.0), (a1 - a0, [EX + 1.2, 0.45, EZ + 2.4], [EX, 1.2, EZ], 42.0)],
-     actors=[elad('elad', EX, EZ, K4, 4)], overlay=ov_padrao(_o4, po=0.9), main='elad', op={})
+shot('d04', a0, a1, [(0.0, [EX + 2.6, 0.5, EZ + 3.4], [EX, 1.1, EZ], 46.0), (a1 - a0, [EX + 1.4, 0.6, EZ + 4.2], [EX, 1.2, EZ], 48.0)],
+     actors=[elad('elad', EX, EZ, K4, 4)], overlay=ov_padrao(_o4, po=0.6), main='elad', op={})
 
 # ============================================================ d05 "e do nada, uma cidade INTEIRA, novinha." — vira e vê a cidade no horizonte
 a0, a1 = a1, WA('é', 11.0)
@@ -130,8 +130,8 @@ tI = WA('inteira') - a0
 K5 = AT.filled([(0.0, EB(th=160.0, hth=160.0, expr='neutral')), (1.0, dict()), (tI, dict(expr='shock', squash=1.05, head_dy=-6.0)), (a1 - a0, dict(squash=1.0, head_dy=0.0))])
 def _o5(im, tq, tf, sh, qd):
     if tq >= tI: stamp(im, 'UMA CIDADE INTEIRA', tq, tI, size=82, col=AZUL, y=330); qd['ov_txt'] = [(60, 230, 1020, 430)]
-shot('d05', a0, a1, [(0.0, [EX + 0.9, 1.5, EZ + 3.0], [EX - 0.2, 1.4, EZ - 10], 44.0), (1.4, [EX + 0.7, 1.7, EZ + 3.4], [EX - 2, 8, EZ - 200], 40.0),
-                     (a1 - a0, [EX + 0.5, 1.9, EZ + 2.6], [0, 40, -560], 26.0)],
+shot('d05', a0, a1, [(0.0, [EX - 6, 1.7, EZ + 0.6], [EX, 1.5, EZ], 46.0), (1.4, [EX - 7, 2.0, EZ + 0.4], [EX + 60, 12, EZ - 60], 40.0),
+                     (a1 - a0, [EX - 8, 2.4, EZ + 0.2], [0, 50, -600], 22.0)],
      actors=[elad('elad', EX, EZ, K5, 5)], overlay=ov_padrao(_o5, po=0.2))
 
 # ============================================================ d06 "É Brasília, e ela tá sendo inaugurada HOJE." — voo sobre o Eixo até a Praça lotada (meme 1 entra por cima)
@@ -182,8 +182,8 @@ def k_cand(th, sd):
     return AT.filled(ks)
 def _o9(im, tq, tf, sh, qd):
     if tq >= tQa: stamp(im, 'MENOS DE 4 ANOS', tq, tQa, size=96, col=VERM); qd['ov_txt'] = [(80, 1640, 1000, 1880)]
-shot('d09', a0, a1, [(0.0, [OX - 3, 1.5, OZ + 26], [OX, 1.6, OZ + 18], 50.0), (a1 - a0, [OX - 1.5, 1.4, OZ + 23.5], [OX, 1.7, OZ + 18], 46.0)],
-     actors=[elad('elad', OX, OZ + 18.5, K9, 9)] + [B.gente(n, s, x, z, k_cand(th, i)) for i, (n, s, x, z, th) in enumerate(CAND)], overlay=ov_padrao(_o9, po=0.2), main='elad', op=dict(grupo=['cand1', 'cand2']))
+shot('d09', a0, a1, [(0.0, [OX - 6, 1.5, OZ + 25.5], [OX - 4, 1.8, OZ + 18], 50.0), (a1 - a0, [OX - 5, 1.4, OZ + 24], [OX - 4, 2.0, OZ + 18], 46.0)],
+     actors=[elad('elad', OX - 4, OZ + 20, K9, 9)], overlay=ov_padrao(_o9, po=0.2), main='elad', op={})
 
 # ============================================================ d10 "Lá de cima, ela tem formato de AVIÃO." — bem alto, o avião desenhado por cima do plano
 a0, a1 = a1, WA('o', 27.0)
@@ -202,7 +202,7 @@ def _o10(im, tq, tf, sh, qd):
             P = [sh.proj(qd['f'], *p) for p in pts]; n = max(2, int(len(P) * k)); d.line(P[:n], fill=(255, 214, 40, 235), width=16, joint='curve')
         F = [sh.proj(qd['f'], 0, 0, z) for z in (-700, 0, 1200, 2600)]; n = max(2, int(len(F) * k)); d.line(F[:n], fill=(255, 214, 40, 235), width=16)
         stamp(im, 'AVIÃO', tq, tAv, size=150, col=AZUL); qd['ov_txt'] = [(240, 1640, 840, 1880)]
-shot('d10', a0, a1, [(0.0, [-1500, 2600, 6200], [0, 0, 1400], 58.0), (a1 - a0, [-700, 4200, 7600], [0, 0, 1300], 58.0)], overlay=ov_padrao(_o10), bl=dict(poeira=0.12, mist_ini=4000))
+shot('d10', a0, a1, [(0.0, [-5200, 3800, 2000], [200, 0, 2000], 50.0), (a1 - a0, [-6200, 5200, 2300], [300, 0, 2000], 50.0)], overlay=ov_padrao(_o10), bl=dict(poeira=0.10, mist_ini=6000, mist_prof=20000))
 
 # ============================================================ d11 "O plano é do Lúcio Costa, e os prédios são do Oscar Niemeyer." — trilho ao longo dos ministérios
 a0, a1 = a1, WA('o', 30.8)
@@ -216,14 +216,14 @@ shot('d11', a0, a1, [(0.0, [-120, 6, 180], [-225, 25, 60], 50.0), (a1 - a0, [-12
 # ============================================================ d12 "O Congresso tá ali, branquinho, com as duas torres e as duas cúpulas." — o Elad pequenininho embaixo do Congresso
 a0, a1 = a1, WA('mas')
 tT = WA('torres') - a0; tCu = WA('cúpulas') - a0
-CX, CZ = -8.0, -470.0
+CX, CZ = -8.0, -430.0
 K12 = AT.filled([(0.0, EB(th=-150.0, hth=-150.0, expr='happy')), (0.6, dict()), (1.0, dict(th=-20.0, hth=-10.0, look=(0.0, -0.8))),
                  (tT - 0.3, dict(look=(0.2, -0.9), hth=10.0)), (tT, dict(arm_fk={'R': (-140.0, 10.0), 'L': (10.0, -25.0)}, hand_shape={'R': 'point', 'L': 'relax'})),
                  (tCu, dict(th=20.0, hth=40.0, look=(0.8, -0.3), arm_fk={'R': (-100.0, 5.0), 'L': (10.0, -25.0)})), (a1 - a0, dict())])
 def _o12(im, tq, tf, sh, qd):
     if tq >= tT: stamp(im, 'CONGRESSO NACIONAL', tq, tT, size=80, col=AZUL); qd['ov_txt'] = [(60, 1640, 1020, 1880)]
 shot('d12', a0, a1, [(0.0, [CX + 2, 1.3, CZ + 7], [CX, 1.4, CZ], 50.0), (1.3, [CX + 4, 2.0, CZ + 10], [CX, 10, CZ - 60], 56.0), (a1 - a0, [CX + 6, 1.2, CZ + 14], [0, 55, -612], 62.0)],
-     actors=[elad('elad', CX, CZ, K12, 12)], overlay=ov_padrao(_o12), mult=True, main='elad', op=dict(desde=0.0, max_dist=12.0))
+     actors=[elad('elad', CX, CZ, K12, 12)], overlay=ov_padrao(_o12), mult=False, main='elad', op=dict(desde=0.0, max_dist=12.0))
 
 # ============================================================ d13 "Mas tem um detalhe: muita coisa ainda tá vazia." — superquadra vazia
 a0, a1 = a1, WA('prédio')
@@ -254,10 +254,10 @@ shot('d15', a0, a1, [(0.0, [AX + 0.5, 1.5, AZ + 4.0], [AX, 1.4, AZ], 46.0), (a1 
 # ============================================================ d16 "Quem ergueu tudo isso foram os candangos:" — os candangos trabalhando
 a0, a1 = a1, WA('dezenas')
 tCa = WA('candangos') - a0
-CAND2 = [('c1', 'carregador', OX - 8, OZ + 14, 70.0), ('c2', 'vizinho', OX - 3, OZ + 16, 20.0), ('c3', 'marinheiro', OX + 3, OZ + 15, -30.0), ('c4', 'vovo2', OX + 8, OZ + 13, -70.0)]
+CAND2 = [('c1', 'carregador', OX - 2.6, OZ + 14, 70.0), ('c2', 'vizinho', OX - 0.9, OZ + 15.5, 20.0), ('c3', 'marinheiro', OX + 0.9, OZ + 15, -30.0), ('c4', 'vovo2', OX + 2.6, OZ + 14, -70.0)]
 def _o16(im, tq, tf, sh, qd):
     if tq >= tCa: stamp(im, 'CANDANGOS', tq, tCa, size=140, col=VERM); qd['ov_txt'] = [(200, 1640, 880, 1880)]
-shot('d16', a0, a1, [(0.0, [OX + 10, 2.0, OZ + 26], [OX, 2.0, OZ + 12], 54.0), (a1 - a0, [OX - 6, 2.4, OZ + 27], [OX, 2.2, OZ + 12], 54.0)],
+shot('d16', a0, a1, [(0.0, [OX + 2.5, 1.7, OZ + 24], [OX, 1.5, OZ + 14], 50.0), (a1 - a0, [OX - 2.0, 1.9, OZ + 24.5], [OX, 1.6, OZ + 14], 50.0)],
      actors=[B.gente(n, s, x, z, k_cand(th, i)) for i, (n, s, x, z, th) in enumerate(CAND2)], overlay=ov_padrao(_o16, po=0.2))
 
 # ============================================================ d17 "dezenas de milhares de trabalhadores que vieram do Brasil inteiro." — voo sobre o canteiro e a Esplanada
@@ -275,7 +275,7 @@ shot('d18', a0, a1, [(0.0, [-90, 12, -420], [0, 10, -600], 50.0), (a1 - a0, [90,
 
 # ============================================================ d19 "Cê teria coragem de morar aqui em 1960? Comenta MORARIA." — o Elad na Esplanada, câmera dá a volta nele
 a0, a1 = a1, WA('porque')
-PX, PZ = 0.0, -300.0
+PX, PZ = 0.0, -100.0
 tCm = WA('comenta') - a0
 K19 = AT.filled([(0.0, EB(th=10.0, hth=0.0, expr='happy', look=(0.0, 0.0))), (0.6, dict(arm_fk={'R': (-90.0, 5.0), 'L': (10.0, -25.0)}, hand_shape={'R': 'open', 'L': 'relax'})),
                  (1.6, dict(arm_fk={'R': (-10.0, 25.0), 'L': (10.0, -25.0)}, hand_shape={'R': 'relax', 'L': 'relax'})),

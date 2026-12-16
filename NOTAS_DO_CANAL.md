@@ -106,3 +106,14 @@ Quando o personagem aponta pra um lugar, não é só o braço: o corpo inteiro v
   antes do meme (erro dos episódios até o 1950 v2).
 - `corte_meme.py`: o corte vai no VALE de energia do áudio entre a palavra-gatilho e a próxima; o meme entra no quadro seguinte
   (contado na linha do tempo final) e a pausa tem duração inteira em quadros.
+
+## Carimbo sempre inteiro na tela (regra geral, 16/12/2026, episódio 1960)
+- `plano_gen.stamp_text`: o carimbo assentado cabe em 980 px de largura (margem de 50 px) e, na batida, nunca passa da largura
+  do quadro; o centro é empurrado pra dentro se precisar. Antes, "COMENTA: MORARIA" e "DEZENAS DE MILHARES" saíam cortados.
+
+## Meme parado também se mexe (regra geral, 16/12/2026)
+- `meme_card.py`: zoom de 20% ao longo do meme + balanço de 1,6°. Meme de imagem quase parada (Jackie Chan, livro de poeira)
+  derrubava a janela de movimento pra 0,6-0,75; agora todas as janelas ficam >= 2,0.
+
+## Capa
+- Texto da capa nunca encosta na cabeça do personagem; com prédio icônico atrás, o texto vai embaixo (sobre o chão).

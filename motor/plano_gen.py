@@ -545,7 +545,13 @@ def stamp_text(im, txt, cx, cy, size, k, color=(196, 40, 40), rot=-6, box=True, 
         dl.rounded_rectangle((8, 8, w - 8, size + 72), 22, outline=color + (235,), width=max(6, size // 12))
     dl.text((w / 2, (size + 80) / 2), txt, font=f, fill=color + (235,), anchor='mm')
     L = L.rotate(rot, expand=True, resample=Image.BICUBIC)
+    # CARIMBO SEMPRE INTEIRO NA TELA (regra geral, 16/12): o carimbo assentado cabe em 980 px de largura
+    # (50 px de margem de cada lado) e, durante a batida, nunca passa da largura do quadro.
+    W = im.width
+    fit = min(1.0, (W - 100) / L.width)
+    sc = min(sc * fit, W / L.width)
     L = L.resize((max(1, int(L.width * sc)), max(1, int(L.height * sc))), Image.BICUBIC)
+    cx = min(max(cx, L.width / 2), W - L.width / 2)          # centro empurrado pra dentro se precisar
     a = np.asarray(L).copy(); rng = np.random.default_rng(len(txt))
     if not bg:
         a[..., 3] = (a[..., 3] * (rng.random(a.shape[:2]) > 0.08)).astype(np.uint8)

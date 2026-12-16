@@ -34,8 +34,9 @@ for i in range(N):
     k = min(1.0, t / 0.22)
     pop = 0.86 + 0.14 * (1 - math.cos(k * math.pi * 1.5) * math.exp(-k * 3.0)) if k < 1 else 1.0
     pop = min(pop, 1.06)
-    zoom = 1.0 + 0.04 * t / max(a.dur, 0.1)
-    rot = -3.0 * (1 - k) + 1.2 * math.sin(t * 1.3) * 0.3
+    # regra geral (16/12): meme parado também precisa de movimento (janela >= 2,0) -> zoom 12% + balanço leve
+    zoom = 1.0 + 0.20 * (t / max(a.dur, 0.1))
+    rot = -3.0 * (1 - k) + 1.6 * math.sin(t * 2.6)
     sh = 18 * math.exp(-t / 0.1) if t < 0.3 else 0.0
     sx, sy = sh * math.sin(t * 90), sh * math.cos(t * 77)
     im = Image.new('RGB', (W, H), (0, 0, 0))
