@@ -473,6 +473,6 @@ SH['c10'].luz = LZ.INTERIOR
 ORDEM = ['c01', 'c02', 'c03', 'c04', 'c05', 'c06', 'c07', 'c08', 'c09', 'c10']
 
 # operador de câmera em todo plano com o Elad (segue com atraso de operador, cabeça no terço de cima, câmera na mão)
-for _k, _kw in (('c02', {}), ('c04', {}), ('c05', {}), ('c06', {}), ('c10', {}), ('c08', dict(mao=1.6)),
+for _k, _kw in (('c02', {}), ('c04', dict(grupo=['vovo'])), ('c05', dict(grupo=['vendeiro'])), ('c06', dict(grupo=['telefonista'])), ('c10', {}), ('c08', dict(mao=1.6)),
                 ('c03', dict(desde=3.3)), ('c07', dict(desde=tQu + 0.3, mao=1.4)), ('c09', dict(max_dist=12.0))):
     SH[_k].operar('elad', **_kw)

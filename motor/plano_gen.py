@@ -61,11 +61,13 @@ class Shot:
         self.OUT = os.path.join(H, 'saida_' + nome); os.makedirs(self.OUT, exist_ok=True)
 
     # ---------- operador de câmera (operador.py): segue o personagem com atraso de operador e câmera na mão ----------
-    def operar(self, ator=None, altura=1.62, **kw):
+    def operar(self, ator=None, altura=1.62, grupo=None, **kw):
+        """grupo=[nomes]: enquadra o grupo (centro entre as cabeças), pra plano com mais de um personagem"""
         import operador as OP
         ator = ator or self.main
         a = next((x for x in self.actors if x['name'] == ator), None)
         if a is None: return self
+        G_ = [x for x in self.actors if grupo and x['name'] in grupo]
         base = list(self.cams)
         cam = lambda tl: base[min(len(base) - 1, int(round(tl * FPS)))]
         XW = a['XW'] if callable(a['XW']) else (lambda tl, v=a['XW']: v)
@@ -74,6 +76,12 @@ class Shot:
             q = AT.pose(a['fk'], tl) if 'fk' in a else {}
             return (XW(tl), altura - q.get('head_dy', 0.0) / 524.55 + (q.get('squash', 1.0) - 1.0) * 0.8, ZW(tl))
         olhar = (lambda tl: AT.pose(a['fk'], tl).get('th', 0.0)) if 'fk' in a else None
+        if G_:
+            alvo0 = alvo
+            def alvo(tl):
+                p = alvo0(tl); ps = [p] + [((x['XW'](tl) if callable(x['XW']) else x['XW']), altura - 0.05, (x['ZW'](tl) if callable(x['ZW']) else x['ZW'])) for x in G_]
+                return tuple(sum(q[i] for q in ps) / len(ps) for i in range(3))
+            olhar = None
         op = OP.operador(cam, alvo, olhar, **kw)
         self.cams = [op(f / FPS) for f in range(self.N)]
         return self
