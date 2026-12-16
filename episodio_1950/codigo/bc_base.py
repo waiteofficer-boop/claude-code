@@ -12,4 +12,4 @@ P1.SR = _w.getframerate()
 P1.AUD = np.frombuffer(_w.readframes(_w.getnframes()), np.int16).reshape(-1, _w.getnchannels())[:, 0].astype(np.float32) / 32768
 P1.WORDS = json.load(open(os.path.join(H, 'vo_1950', 'palavras_final.json')))
 MEMES_T = json.load(open(os.path.join(H, 'vo_1950', 'memes_tempos.json')))
-TOTAL = 55.55
+TOTAL = 55.75

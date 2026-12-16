@@ -25,6 +25,29 @@ LEG_W = 0.021 * S
 SH_V = 0.80                     # altura do ombro no tronco (0 = quadril, 1 = topo)
 L_ARM = (0.12 * S, 0.12 * S)
 ARM_HOOK = None
+ARM_ANAT = False                 # teste de 16/12 piorou o braço relaxado: desligado até o dono dizer o que está errado
+
+
+def _anat(m, side, face_sx, dobra_min=18.0, dobra_max=150.0):
+    """cotovelo: dobra entre dobra_min e dobra_max graus (nada de braço travado reto nem dobrado pra trás).
+    O lado da dobra é o natural: o cotovelo fica pra FORA do corpo e pra BAIXO; o comprimento dos ossos não muda."""
+    import math as _m
+    sh, el, hd = m['sh'], m['el'], m['hand']
+    L1 = _m.hypot(el[0] - sh[0], el[1] - sh[1]); L2 = _m.hypot(hd[0] - el[0], hd[1] - el[1])
+    if L1 < 1 or L2 < 1: return
+    a1 = _m.atan2(el[1] - sh[1], el[0] - sh[0]); a2 = _m.atan2(hd[1] - el[1], hd[0] - el[0])
+    d = (a2 - a1 + _m.pi) % (2 * _m.pi) - _m.pi              # dobra atual (com sinal)
+    out = side * (1 if face_sx >= 0 else -1)                  # +1: cotovelo pro lado de fora desta mão
+    # sinal "natural": a mão volta pra dentro/pra cima em relação ao braço de cima
+    nat = -out if _m.cos(a1) * 0 + _m.sin(a1) >= -0.2 else out
+    mag = abs(_m.degrees(d))
+    if _m.copysign(1, d) != nat and mag > 4:                  # dobrado pro lado errado: espelha
+        d = -d
+    mag = abs(_m.degrees(d))
+    if mag < dobra_min: d = _m.radians(dobra_min) * nat
+    elif mag > dobra_max: d = _m.radians(dobra_max) * nat
+    a2n = a1 + d
+    m['hand'] = (el[0] + L2 * _m.cos(a2n), el[1] + L2 * _m.sin(a2n))
 L_LEG = (0.17 * S, 0.17 * S)
 TORSO_H = 0.27 * S
 TORSO_A = 0.097 * S      # meia largura (frente)
@@ -273,6 +296,8 @@ def draw(P, seed):
         aj = P.get('arm_rel', {}).get(key)         # braço dado em relação ao ombro
         if aj:
             limbs[key].update(el=(sh[0] + aj['el'][0], sh[1] + aj['el'][1]), hand=(sh[0] + aj['hand'][0], sh[1] + aj['hand'][1]))
+        if ARM_ANAT:                               # anatomia (dono, 16/12): o braço nunca fica um palito reto; o cotovelo dobra pro lado natural
+            _anat(limbs[key], side, face_sx)
         if ARM_HOOK:                               # pós-processo do braço (ombro que sobe, cotovelo para fora)
             ARM_HOOK(limbs[key], key, side, dict(tor=tor, face_sx=face_sx, ct=ct, st=st, sh0=shoulder(side)[0], P=P))
 

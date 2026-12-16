@@ -60,6 +60,24 @@ class Shot:
         self.zfx = zfx                                # peças 2D com profundidade (móveis na frente dos atores): f(f, tl, shot) -> [(Z, group)]
         self.OUT = os.path.join(H, 'saida_' + nome); os.makedirs(self.OUT, exist_ok=True)
 
+    # ---------- operador de câmera (operador.py): segue o personagem com atraso de operador e câmera na mão ----------
+    def operar(self, ator=None, altura=1.62, **kw):
+        import operador as OP
+        ator = ator or self.main
+        a = next((x for x in self.actors if x['name'] == ator), None)
+        if a is None: return self
+        base = list(self.cams)
+        cam = lambda tl: base[min(len(base) - 1, int(round(tl * FPS)))]
+        XW = a['XW'] if callable(a['XW']) else (lambda tl, v=a['XW']: v)
+        ZW = a['ZW'] if callable(a['ZW']) else (lambda tl, v=a['ZW']: v)
+        def alvo(tl):
+            q = AT.pose(a['fk'], tl) if 'fk' in a else {}
+            return (XW(tl), altura - q.get('head_dy', 0.0) / 524.55 + (q.get('squash', 1.0) - 1.0) * 0.8, ZW(tl))
+        olhar = (lambda tl: AT.pose(a['fk'], tl).get('th', 0.0)) if 'fk' in a else None
+        op = OP.operador(cam, alvo, olhar, **kw)
+        self.cams = [op(f / FPS) for f in range(self.N)]
+        return self
+
     # ---------- fundo ----------
     def bg(self):
         sh = os.path.join(self.OUT, 'shot.json')
@@ -107,6 +125,10 @@ class Shot:
             e['mouth'] = m
             if m in ('A', 'O', 'BIG'):
                 e['jaw'] = min(0.9, 0.35 + 3.0 * P1.rms(t)) if m == 'BIG' else min(0.55, 0.15 + 2.5 * P1.rms(t))
+        if 'fk' in a and 'arm_fk' in e and not e.get('braco_duro'):
+            braco_vivo(a, tl, e)
+        if not e.get('pop_ok'):                   # regra do dono (16/12): o olho que pula pra fora NÃO entra, só se pedirem
+            e['pop'] = 0.0
         P = CT.take_pose(0, e)
         P['style'] = a['style']
         return P
@@ -376,6 +398,50 @@ class Shot:
 
     def run(self):
         self.render(); self.compose(); return self.checks()
+
+
+def braco_vivo(a, tl, e, hz=2.0, zeta=0.42, dobra_min=16.0):
+    """BRAÇO VIVO (dono, 16/12: 'duro, parece robô'). Vale pra todo personagem com braço por ângulos:
+    1) mola: o braço chega ATRASADO no gesto, passa um pouco do ponto e assenta (arrasto + overshoot);
+    2) o corpo puxa o braço: pulo/agachada (squash, head_dy) balançam ombro e cotovelo;
+    3) respiração: vai e vem lento, fase diferente em cada braço;
+    4) cotovelo nunca travado reto (dobra mínima)."""
+    fk = a['fk']; sd = a.get('seed', 0)
+    w = 2 * math.pi * hz; dt = 1.0 / (FPS * 2)
+    n = int(1.0 / dt)
+    t0 = max(0.0, tl - n * dt)
+    def alvo(t):
+        q = AT.pose(fk, max(0.0, t))
+        afk = q.get('arm_fk') or e['arm_fk']
+        return {k: list(v) for k, v in afk.items()}, q.get('squash', 1.0), q.get('head_dy', 0.0)
+    x, sq0, hd0 = alvo(t0)
+    v = {k: [0.0, 0.0] for k in x}
+    t = t0
+    while t < tl - 1e-9:
+        tg, sq, hd = alvo(t + dt)
+        dsq = (sq - sq0) / dt; dhd = (hd - hd0) / dt; sq0, hd0 = sq, hd
+        for k in x:
+            if k not in tg: continue
+            sg = 1.0 if k == 'R' else -1.0
+            for j in (0, 1):
+                acc = w * w * (tg[k][j] - x[k][j]) - 2 * zeta * w * v[k][j]
+                if j == 0: acc += sg * (-40.0 * dsq + 1.2 * dhd)      # pulo: o ombro abre e volta
+                else: acc += sg * (60.0 * dsq)                        # o cotovelo dobra no impacto
+                v[k][j] += acc * dt; x[k][j] += v[k][j] * dt
+        t += dt
+    out = {}
+    tt = tl + a.get('t_off', 0.0)
+    for k, (sh, el) in x.items():
+        sg = 1.0 if k == 'R' else -1.0
+        dr = min(55.0, 0.11 * abs(v[k][0]))                 # arrasto: braço rápido -> o antebraço fica pra trás (cotovelo dobra)
+        el += math.copysign(dr, el if abs(el) > 1e-3 else sg)
+        ph = sd * 1.7 + (0.0 if k == 'R' else 2.1)
+        sh += sg * 2.2 * math.sin(2 * math.pi * tt / 3.3 + ph)
+        el += sg * 3.0 * math.sin(2 * math.pi * tt / 2.9 + ph + 1.0)
+        if abs(el) < dobra_min:
+            el = math.copysign(dobra_min, el if abs(el) > 1e-3 else sg)
+        out[k] = (sh, el)
+    e['arm_fk'] = out
 
 
 def vida(e, t, seed):

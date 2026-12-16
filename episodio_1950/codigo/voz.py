@@ -35,16 +35,24 @@ memes, partes, desl, pos = [], [], 0.0, 0
 for k, gt in enumerate(GAT):
     hits = [i for i, w in enumerate(W) if w['w'] == gt['apos']]
     i = hits[gt.get('n', 1) - 1]
-    corte = W[i]['e'] + 0.10
+    import sys as _s; _s.path.insert(0, '..'); import corte_meme as CM
+    _orig = dict(W[i]); _orig['s'] -= desl; _orig['e'] -= desl
+    _prox = dict(W[i + 1]); _prox['s'] -= desl; _prox['e'] -= desl
+    _cut, _q = CM.corte(vo, SR, _orig, _prox)      # editor de corte: vale de silêncio entre a palavra e a próxima
+    ci_audio = int(_cut * SR)
+    import math as _m
+    corte = _m.ceil((_cut + desl) * 24 - 1e-6) / 24   # o meme entra no quadro seguinte, contado na linha do tempo FINAL
+    _q = corte - desl
     r = dec(gt['reacao'] + '.mp3', 'silenceremove=stop_periods=-1:stop_duration=0.25:stop_threshold=-38dB')
     rd = len(r) / SR
-    gap = max(1.35, rd + 0.35)
-    ci = int((corte - desl) * SR)          # corte no áudio original (as palavras já estão deslocadas pelas pausas anteriores)
+    gap = CM.pausa(rd)
+    ci = ci_audio
+    gap += (_q - _cut)                     # completa até o quadro
     partes.append(vo[pos:ci]); partes.append(np.zeros(int(gap * SR), np.float32)); pos = ci
     t0 = corte
     wave_w = wave.open('reacoes/%s.wav' % gt['reacao'], 'wb'); wave_w.setnchannels(1); wave_w.setsampwidth(2); wave_w.setframerate(SR)
     wave_w.writeframes((np.clip(r, -1, 1) * 32767).astype(np.int16).tobytes()); wave_w.close()
-    memes.append(dict(t0=round(t0, 3), t1=round(t0 + gap, 3), reacao=gt['reacao'], dur_reacao=round(rd, 3)))
+    memes.append(dict(t0=round(t0, 3), t1=round(_cut + desl + gap, 3), reacao=gt['reacao'], dur_reacao=round(rd, 3)))
     for w in W[i + 1:]: w['s'] += gap; w['e'] += gap
     desl += gap
 partes.append(vo[pos:])

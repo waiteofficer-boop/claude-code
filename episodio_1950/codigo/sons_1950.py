@@ -8,7 +8,7 @@ SR = 44100; rng = np.random.default_rng(50)
 os.makedirs('audio1950', exist_ok=True)
 WORDS = json.load(open('vo_1950/palavras_final.json'))
 MT = json.load(open('vo_1950/memes_tempos.json'))
-TOTAL = 55.55
+TOTAL = 55.75
 
 
 def T(d): return np.arange(int(d * SR)) / SR

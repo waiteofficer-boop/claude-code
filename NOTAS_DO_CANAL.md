@@ -1,3 +1,7 @@
+# ⚠️ REGRA Nº 1 DO DONO (16/12/2026): AJUSTE É NO MODO GERAL
+Quando o Waite pede um ajuste (braço, olho, câmera, meme, cenário...), o ajuste vai no MOTOR, valendo pra TODOS os personagens,
+todos os episódios e os próximos vídeos, e não só no vídeo da vez. Depois de ajustar: anotar aqui.
+
 # Notas do canal Mr. Elad Oz
 
 Regras de produção dos Shorts, juntadas a partir dos pedidos do diretor. Nada se publica sem o OK do Waite.
@@ -70,7 +74,8 @@ Quando o personagem aponta pra um lugar, não é só o braço: o corpo inteiro v
 
 ## Olho do Elad: normal no dia a dia, OLHÃO só no susto (dono, 16/12/2026)
 - O olho redondo arregalado (contorno grande dentro do aro) NÃO é característica do personagem. Aparece só em susto/surpresa
-  (`expr='shock'`, `arregala=1` ou o `pop` dos olhos saltando). No resto: pálpebra relaxada cobrindo ~30% de cima e pupila menor.
+  (`expr='shock'` ou `arregala=1`). No resto: pálpebra relaxada cobrindo ~30% de cima e pupila menor.
+- O OLHO QUE PULA PRA FORA (`pop`) está DESLIGADO no motor (`plano_gen.actor_pose`). Só volta se o dono pedir (`pop_ok=True`).
   Implementado em `motor/elad_style.py` (variável `arregalado`).
 
 ## Braços: poses que funcionam (arm_fk = (ombro, cotovelo); 0 = braço pra baixo; R negativo abre pro lado/sobe; L é o espelho)
@@ -85,3 +90,19 @@ Quando o personagem aponta pra um lugar, não é só o braço: o corpo inteiro v
 - Os vídeos que viralizam mostram estruturas enormes. Todo episódio tem pelo menos 1 plano que começa LÁ DE CIMA (vista aérea da
   cidade/estrutura inteira) e mergulha até o personagem, e de preferência um que sobe no fim. Ex.: 1950 = Maracanã no meio do Rio,
   com o Cristo no Corcovado e o Pão de Açúcar ao fundo.
+
+## Braço VIVO, nunca duro (dono, 16/12/2026: "duro, parece robô")
+- No motor (`plano_gen.braco_vivo`, vale pra todo personagem): o braço chega atrasado no gesto e passa um pouco do ponto (mola com
+  overshoot); o antebraço fica pra trás quando o braço se move rápido (cotovelo dobra); pulo e agachada balançam os braços;
+  respiração lenta diferente em cada braço; cotovelo nunca travado reto (dobra mínima de 16°).
+- Gesto parado e reto como palito = erro.
+
+## Operador de câmera (dono, 16/12/2026)
+- `operador.py` + `Shot.operar('elad')`: a câmera SEGUE o personagem com atraso de operador (mola), mantém a cabeça no terço de cima,
+  deixa espaço na frente pra onde ele olha e tem câmera na mão leve. Usar em todo plano com personagem (depois de voos aéreos: `desde=`).
+
+## Editor de corte do meme (dono, 16/12/2026: "a corte pra colocar o meme no momento certo")
+- O narrador do TTS emenda a próxima palavra quase sem pausa: cortar "0,1 s depois da palavra" comia o começo da palavra seguinte
+  antes do meme (erro dos episódios até o 1950 v2).
+- `corte_meme.py`: o corte vai no VALE de energia do áudio entre a palavra-gatilho e a próxima; o meme entra no quadro seguinte
+  (contado na linha do tempo final) e a pausa tem duração inteira em quadros.

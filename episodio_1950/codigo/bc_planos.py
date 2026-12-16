@@ -471,3 +471,8 @@ SH['c10'] = PGN.Shot('c10', 1, T0j, T1j, camk([(0.0, [0.9, 1.4, 3.6], [0.1, 1.15
 SH['c10'].luz = LZ.INTERIOR
 
 ORDEM = ['c01', 'c02', 'c03', 'c04', 'c05', 'c06', 'c07', 'c08', 'c09', 'c10']
+
+# operador de câmera em todo plano com o Elad (segue com atraso de operador, cabeça no terço de cima, câmera na mão)
+for _k, _kw in (('c02', {}), ('c04', {}), ('c05', {}), ('c06', {}), ('c10', {}), ('c08', dict(mao=1.6)),
+                ('c03', dict(desde=3.3)), ('c07', dict(desde=tQu + 0.3, mao=1.4)), ('c09', dict(max_dist=12.0))):
+    SH[_k].operar('elad', **_kw)

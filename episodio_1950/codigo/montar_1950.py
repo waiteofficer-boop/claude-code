@@ -3,7 +3,7 @@ import os, json, subprocess, math
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 import plano1 as P1
-FPS = 24; NT = int(round(55.55 * FPS))
+FPS = 24; NT = int(round(55.75 * FPS))
 import sys; sys.path[:0] = ['.', 'kit']
 import bc_planos as _C
 _SH = [(k, _C.SH[k].t0) for k in _C.ORDEM]
