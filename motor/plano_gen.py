@@ -95,7 +95,12 @@ class Shot:
         if old != json.loads(json.dumps(new)) or not os.path.exists(os.path.join(bgd, 'cam.json')):
             json.dump(new, open(sh, 'w'))
             try:
-                subprocess.run(['node', 'rec_shot.js', PAGE, sh, bgd], cwd=V2D, check=True, timeout=3000)
+                pg = getattr(self, 'page', None) or PAGE
+                if pg.endswith('.py'):                # cenário do Blender (bl_render.py): luz física, texturas de foto
+                    subprocess.run(['xvfb-run', '-a', '-s', '-screen 0 1280x1024x24', 'blender', '-b', '-P', 'bl_render.py', '--', pg, sh, bgd], cwd=V2D, check=True, timeout=36000,
+                                   stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+                else:
+                    subprocess.run(['node', 'rec_shot.js', pg, sh, bgd], cwd=V2D, check=True, timeout=3000)
             except Exception:
                 os.remove(sh); raise                      # falhou: na próxima vez o fundo é refeito
         self.CAM = json.load(open(os.path.join(bgd, 'cam.json'))); self.BGD = bgd
