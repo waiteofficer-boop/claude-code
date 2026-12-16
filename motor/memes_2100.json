@@ -1,0 +1,42 @@
+[
+ {
+  "t0": 5.875,
+  "t1": 8.206,
+  "fn": "c_Quzzsh5jKnJQI.mp4",
+  "txt": "CADÊ GERAL?",
+  "card": "Quzzsh5jKnJQI_card.mp4",
+  "reacao": "r1"
+ },
+ {
+  "t0": 15.107,
+  "t1": 16.457,
+  "fn": "c_Ki4SCfBZBGTsY.mp4",
+  "txt": "VOVÔ NO GRAU",
+  "card": "Ki4SCfBZBGTsY_card.mp4",
+  "reacao": "r2"
+ },
+ {
+  "t0": 20.724,
+  "t1": 22.074,
+  "fn": "d_OccY9huQEwvxouSOai.mp4",
+  "txt": "FILA DO BANCO",
+  "card": "OccY9huQEwvxouSOai_card.mp4",
+  "reacao": "r3"
+ },
+ {
+  "t0": 24.665,
+  "t1": 26.015,
+  "fn": "c_UEjeR3UPgZfTW.mp4",
+  "txt": "CADÊ A AREIA?",
+  "card": "UEjeR3UPgZfTW_card.mp4",
+  "reacao": "r4"
+ },
+ {
+  "t0": 35.4,
+  "t1": 36.75,
+  "fn": "c_l49JQZDmz9PDTrXxu.mp4",
+  "txt": "94 ANOS?!",
+  "card": "l49JQZDmz9PDTrXxu_card.mp4",
+  "reacao": "r5"
+ }
+]
