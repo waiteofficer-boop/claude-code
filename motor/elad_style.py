@@ -577,7 +577,7 @@ def face_layers(head_c, hth, htilt, P, bo):
             out.append(_rx(clip_head(bo.wob(ell(ex, ey + 0.03 * R, rx * 0.55, ry * 0.50, 28), 0.4, True), head_c), (0.85, 0.58, 0.46, 0.35)))
             out.append(_ox(clip_head(bo.wob(ell(ex, ey + 0.03 * R, rx * 0.55, ry * 0.50, 28)[2:14], 0.3), head_c), (0.55, 0.30, 0.25, 0.6), 0.012 * R))
         # pupila: ponto preto (muda por expressão)
-        pr = 0.075 * R * (0.7 if shock else 1.0) * P.get('pupil', 1.0)
+        pr = 0.075 * R * (0.7 if shock else 0.80) * P.get('pupil', 1.0)
         px = ex + look[0] * rx * 0.35 + 0.05 * R * math.sin(a)
         py = ey + look[1] * ry * 0.3 + 0.02 * R
         if blink >= 0.75:
@@ -585,15 +585,16 @@ def face_layers(head_c, hth, htilt, P, bo):
             out.append(_rx([(ex - rx, ey + 0.02 * R)] + [(ex + rx * math.cos(t), ey + ry * math.sin(t)) for t in [math.pi + math.pi * i / 16 for i in range(17)]] + [(ex + rx, ey + 0.02 * R)], SKIN))
             out.append(_ox(bo.wob(lid, 0.4), LINE, 0.030 * R))
         else:
-            if not popped and (expr in ('angry', 'suspicious', 'smug', 'sad') or 0.25 <= blink < 0.75):
-                drop = 0.55 if blink >= 0.25 else (0.40 if expr != 'sad' else 0.35)
+            arregalado = shock or P.get('arregala', 0.0) > 0.5          # olhão redondo só no susto/surpresa (regra do dono, 16/12)
+            if not popped and (expr in ('angry', 'suspicious', 'smug', 'sad') or 0.25 <= blink < 0.75 or (not arregalado and CC.get('glasses', True))):
+                drop = 0.55 if blink >= 0.25 else ({'sad': 0.35}.get(expr, 0.40) if expr in ('angry', 'suspicious', 'smug', 'sad') else 0.30)
                 yl = ey - ry + drop * ry
                 lid = [(ex + rx * math.cos(t), ey + ry * math.sin(t)) for t in [math.pi + math.pi * i / 16 for i in range(17)]]
                 lid = [(x, min(y, yl + (0.10 * R * (x - ex) / rx * side if expr == 'angry' else 0))) for x, y in lid]
                 out.append(_rx(lid + [(ex + rx, ey - ry * 1.2), (ex - rx, ey - ry * 1.2)][:0], SKIN))
                 out.append(_ox([(ex - rx * 0.95, yl + (-0.10 * R * side if expr == 'angry' else 0)), (ex + rx * 0.95, yl + (0.10 * R * side if expr == 'angry' else 0))], LINE, 0.028 * R))
             if not P.get('pop'):
-                if blink < 0.25 and CC.get('glasses', True):   # o olho grande dentro do aro (contorno fino) + pupila
+                if blink < 0.25 and CC.get('glasses', True) and arregalado:   # o olho grande dentro do aro (contorno fino): só arregalado
                     esq = P.get('eye_sq', 0.0)
                     eo = clip_head(bo.wob(ell(ex, ey + 0.02 * R + esq * 0.15 * ry, rx * 0.70 * (1 + esq), ry * 0.78 * (1 - esq), 30), 0.4, True), head_c)
                     out.append(_ox(eo, (0.35, 0.33, 0.36, 0.55), 0.018 * R, loop=True))

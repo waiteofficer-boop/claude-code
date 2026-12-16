@@ -67,3 +67,21 @@ Quando o personagem aponta pra um lugar, não é só o braço: o corpo inteiro v
 - Nunca apontar pra trás ou pra um canto com o corpo de frente ou de costas pro alvo.
 - Depois de apontar, o corpo volta pro interlocutor (cabeça, tronco, quadril, pé, nessa ordem), com overshoot e assentando.
 - No teste de Paris o guarda apontou "tout droit" e "à gauche" só girando o tronco (`twist`) com o quadril parado, para o pé não deslizar. Pela regra nova isso está errado: o quadril (`th`) tem que virar junto e o pé tem que dar o passinho de ajuste.
+
+## Olho do Elad: normal no dia a dia, OLHÃO só no susto (dono, 16/12/2026)
+- O olho redondo arregalado (contorno grande dentro do aro) NÃO é característica do personagem. Aparece só em susto/surpresa
+  (`expr='shock'`, `arregala=1` ou o `pop` dos olhos saltando). No resto: pálpebra relaxada cobrindo ~30% de cima e pupila menor.
+  Implementado em `motor/elad_style.py` (variável `arregalado`).
+
+## Braços: poses que funcionam (arm_fk = (ombro, cotovelo); 0 = braço pra baixo; R negativo abre pro lado/sobe; L é o espelho)
+- Relaxado: R (-10, 25) / L (10, -25), mão 'relax'. Nunca a pose com a mão virada pra fora.
+- Surpresa (mãos abertas do lado da cabeça): R (-100, -70) / L (100, 70). Comemorar (punhos pra cima): R (-160, 20) / L (160, -20).
+- Dar de ombros: R (-25, -65) / L (25, 65). Mão no queixo: R (15, 150) punho. Braços cruzados: R (25, 110) / L (-25, -110).
+- Apontar pro lado: R (-90, 5). Apontar pra cima: R (-140, 10). Mão no rosto (derrota): R (-120, -130).
+- "Mãos na cabeça" NÃO funciona (o braço é desenhado na frente da cabeça e tapa o rosto): usar a surpresa.
+- Antes de animar um gesto novo: testar numa folha (`_teste_braco.py`) e olhar.
+
+## Cenário GRANDE (dono, 16/12/2026)
+- Os vídeos que viralizam mostram estruturas enormes. Todo episódio tem pelo menos 1 plano que começa LÁ DE CIMA (vista aérea da
+  cidade/estrutura inteira) e mergulha até o personagem, e de preferência um que sobe no fim. Ex.: 1950 = Maracanã no meio do Rio,
+  com o Cristo no Corcovado e o Pão de Açúcar ao fundo.

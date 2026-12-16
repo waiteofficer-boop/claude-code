@@ -20,6 +20,13 @@ VERM = (170, 30, 30)
 VERDE = (20, 120, 60)
 
 
+def EB(**k):
+    """pose base do Elad: braços relaxados (cotovelo levemente dobrado, mão perto da coxa; nada de mão virada pra fora)"""
+    d = dict(arm_fk={'R': (-10.0, 25.0), 'L': (10.0, -25.0)}, hand_shape={'R': 'relax', 'L': 'relax'})
+    d.update(k)
+    return B.elad_base(**d)
+
+
 def WA(word, depois=0.0):
     """tempo da primeira ocorrência da palavra a partir de 'depois' (s)"""
     for w in B.P1.WORDS:
@@ -106,8 +113,8 @@ SH['c01'].luz = dict(LZ.NOITE, sol=(0.8, -0.5))
 T0b, T1b = T1a, WA('o', 4.0)
 tC = WA('mil') - T0b
 KB = AT.filled([
-    (0.00, B.elad_base(th=20.0, hth=14.0, expr='happy', blink=1.0, squash=0.92, head_dy=10.0, arm_fk={'R': (20.0, 60.0), 'L': (20.0, 60.0)})),
-    (0.12, dict(blink=0.0, squash=1.12, head_dy=-14.0, expr='shock', pop=0.9, spike=1.0, brow_up=1.0, arm_fk={'R': (-60.0, -35.0), 'L': (60.0, 35.0)}, hand_shape={'R': 'open', 'L': 'open'})),
+    (0.00, EB(th=20.0, hth=14.0, expr='happy', blink=1.0, squash=0.92, head_dy=10.0, arm_fk={'R': (-10.0, 25.0), 'L': (10.0, -25.0)})),
+    (0.12, dict(blink=0.0, squash=1.12, head_dy=-14.0, expr='shock', pop=0.9, spike=1.0, brow_up=1.0, arm_fk={'R': (-100.0, -70.0), 'L': (100.0, 70.0)}, hand_shape={'R': 'open', 'L': 'open'})),
     (0.24, dict(squash=0.96, head_dy=4.0, pop=0.6)), (0.36, dict(squash=1.02, head_dy=-2.0, pop=0.4, spike=0.6)),
     (tC - 0.40, dict(squash=1.0, head_dy=0.0, pop=0.2, spike=0.3, look=(0.0, 0.0))),
     (tC - 0.25, dict(squash=0.97, head_dy=3.0)),                                                                  # antecipa
@@ -136,11 +143,11 @@ SH['c02'].luz = LZ.INTERIOR
 T0c, T1c = T1b, WA('cê')
 tCo = WA('copa') - T0c
 tMa = WA('maracanã') - T0c
-KC = AT.filled([(0.0, B.elad_base(th=-160.0, hth=-160.0, expr='happy', look=(0.0, -0.3))),
-                (tCo - 0.3, dict()), (tCo, dict(th=-20.0, hth=0.0, look=(0.0, 0.0), expr='happy', squash=0.96)),
-                (tCo + 0.2, dict(squash=1.08, head_dy=-10.0, arm_fk={'R': (-150.0, 40.0), 'L': (150.0, -40.0)}, hand_shape={'R': 'open', 'L': 'open'})),
-                (tCo + 0.4, dict(squash=1.0, head_dy=0.0)), (tMa, dict(arm_fk={'R': (-120.0, 60.0), 'L': (6.0, -14.0)}, hand_shape={'R': 'open', 'L': 'relax'})),
-                (T1c - T0c, dict(arm_fk={'R': (-110.0, 60.0), 'L': (6.0, -14.0)}))])
+KC = AT.filled([(0.0, EB(th=-160.0, hth=-160.0, expr='happy', look=(0.0, -0.3))),
+                (3.0, dict()), (3.3, dict(th=-20.0, hth=0.0, look=(0.0, 0.0), expr='happy', squash=0.96)),
+                (3.5, dict(squash=1.08, head_dy=-10.0, arm_fk={'R': (-160.0, 20.0), 'L': (160.0, -20.0)}, hand_shape={'R': 'fist', 'L': 'fist'})),
+                (3.7, dict(squash=1.0, head_dy=0.0)), (4.2, dict(arm_fk={'R': (-90.0, 5.0), 'L': (10.0, -25.0)}, hand_shape={'R': 'open', 'L': 'relax'})),
+                (T1c - T0c, dict())])
 
 
 def c03_over(im, tq, tf, shot, qd):
@@ -153,9 +160,10 @@ def c03_over(im, tq, tf, shot, qd):
     return im
 
 
-SH['c03'] = PGN.Shot('c03', 4, T0c, T1c, camk([(0.0, [0.4, 1.4, 2.8], [0.0, 1.3, 0.0], 50.0), (tCo, [0.3, 1.6, 4.0], [0.0, 1.5, -2.0], 54.0),
-                                               (T1c - T0c, [-0.6, 5.5, 8.0], [0.0, 3.5, -30.0], 60.0)]),
-                     main='elad', actors=[elad('elad', 0.0, -0.6, KC, 3)], overlay=c03_over)
+SH['c03'] = PGN.Shot('c03', 4, T0c, T1c, camk([(0.0, [-90.0, 320.0, 460.0], [0.0, 0.0, -40.0], 58.0), (1.3, [-30.0, 120.0, 180.0], [0.0, 0.0, -40.0], 58.0),
+                                               (2.2, [0.0, 45.0, 72.0], [0.0, 4.0, -30.0], 56.0), (2.8, [0.0, 12.0, 8.0], [0.0, 2.0, -20.0], 56.0), (3.3, [0.3, 1.6, 4.2], [0.0, 1.5, -2.0], 54.0),
+                                               (T1c - T0c, [0.0, 1.55, 3.6], [0.0, 1.5, -2.0], 52.0)]),
+                     main='elad', main_t0=3.3, actors=[elad('elad', 0.0, -0.6, KC, 3)], overlay=c03_over)
 SH['c03'].luz = LZ.PADRAO
 
 # ============================================================ c04 "Cê quer ver o jogo na TV? Não dá. A 1ª TV só vai ao ar em setembro... É no rádio mesmo." (9,43 - 16,99)
@@ -165,9 +173,9 @@ tTV = WA('tv') - T0d
 tNd = WA('não', T0d) - T0d
 tPr = WA('primeira') - T0d
 tRa = WA('rádio') - T0d
-KD = AT.filled([(0.0, B.elad_base(th=20.0, hth=10.0, expr='happy', look=(0.3, 0.0))),
+KD = AT.filled([(0.0, EB(th=20.0, hth=10.0, expr='happy', look=(0.3, 0.0))),
                 (tTV - 0.3, dict(th=60.0, hth=70.0, look=(0.9, 0.0))), (tTV + 0.3, dict(th=-30.0, hth=-60.0, look=(-0.9, 0.0))),                       # procura a TV pela sala
-                (tNd - 0.1, dict(th=10.0, hth=0.0, look=(0.0, 0.0), expr='sad', shrug=14.0, arm_fk={'R': (-70.0, 60.0), 'L': (70.0, -60.0)}, hand_shape={'R': 'open', 'L': 'open'})),
+                (tNd - 0.1, dict(th=10.0, hth=0.0, look=(0.0, 0.0), expr='sad', shrug=14.0, arm_fk={'R': (-25.0, -65.0), 'L': (25.0, 65.0)}, hand_shape={'R': 'open', 'L': 'open'})),
                 (tNd + 0.5, dict(shrug=6.0)),
                 (tRa - 0.45, dict(squash=0.97, head_dy=3.0)), (tRa - 0.32, dict(look=(-1.0, 0.0), hth=-55.0)),                                         # vira pro rádio: olhos/cabeça
                 (tRa - 0.15, dict(th=-55.0, squash=1.0, head_dy=0.0, expr='happy')),                                                                 # tronco/quadril
@@ -206,8 +214,8 @@ tAr = WA('armazém') - T0e
 tAn = WA('anota') - T0e
 tCa = WA('caderneta') - T0e
 tFi = WA('fiado') - T0e
-KE = AT.filled([(0.0, B.elad_base(th=60.0, hth=50.0, expr='happy', look=(0.6, 0.0))),
-                (tSu - 0.2, dict(th=20.0, hth=10.0, look=(0.0, -0.1), expr='neutral', arm_fk={'R': (-40.0, 120.0), 'L': (6.0, -14.0)}, hand_shape={'R': 'fist', 'L': 'relax'})),   # mão no queixo
+KE = AT.filled([(0.0, EB(th=60.0, hth=50.0, expr='happy', look=(0.6, 0.0))),
+                (tSu - 0.2, dict(th=20.0, hth=10.0, look=(0.0, -0.1), expr='neutral', arm_fk={'R': (15.0, 150.0), 'L': (6.0, -14.0)}, hand_shape={'R': 'fist', 'L': 'relax'})),   # mão no queixo
                 (tSu + 0.6, dict(htilt=-10.0, expr='sad')), (tAr, dict(htilt=0.0, th=60.0, hth=50.0, look=(0.6, 0.0), expr='happy', arm_fk={'R': (80.0, 20.0), 'L': (6.0, -14.0)}, hand_shape={'R': 'open', 'L': 'relax'})),
                 (tAn, dict(arm_fk={'R': (6.0, -14.0), 'L': (6.0, -14.0)}, hand_shape={'R': 'relax', 'L': 'relax'}, look=(0.6, 0.4))),
                 (tFi - 0.15, dict(squash=0.95)), (tFi + 0.05, dict(squash=1.08, head_dy=-8.0, expr='happy', mouth='O', arm_fk={'R': (-150.0, 40.0), 'L': (6.0, -14.0)}, hand_shape={'R': 'point', 'L': 'relax'})),
@@ -261,11 +269,11 @@ T0f, T1f = T1e, M[2]['t1']
 tTe = WA('telefonista') - T0f
 tEs = WA('espera') - T0f
 tHo = WA('horas') - T0f
-KF = AT.filled([(0.0, B.elad_base(th=-40.0, hth=-40.0, expr='happy', look=(-0.6, 0.0), arm_fk={'R': (-100.0, 40.0), 'L': (6.0, -14.0)}, hand_shape={'R': 'point', 'L': 'relax'})),
+KF = AT.filled([(0.0, EB(th=-40.0, hth=-40.0, expr='happy', look=(-0.6, 0.0), arm_fk={'R': (-100.0, 40.0), 'L': (6.0, -14.0)}, hand_shape={'R': 'point', 'L': 'relax'})),
                 (tTe, dict(arm_fk={'R': (-6.0, 14.0), 'L': (6.0, -14.0)}, hand_shape={'R': 'relax', 'L': 'relax'})),
                 (tEs, dict(th=10.0, hth=40.0, look=(0.6, -0.8), expr='neutral', arm_fk={'R': (-62.0, 84.0), 'L': (62.0, -84.0)}, hand_shape={'R': 'fist', 'L': 'fist'})),   # olha o relógio
                 (tEs + 0.6, dict(head_dy=4.0)), (tEs + 0.9, dict(head_dy=0.0)), (tEs + 1.2, dict(head_dy=4.0, expr='sad')),
-                (tHo - 0.1, dict(squash=0.95, head_dy=6.0)), (tHo + 0.1, dict(squash=1.1, head_dy=-10.0, expr='shock', pop=0.9, spike=1.0, look=(0.0, 0.0), hth=10.0, arm_fk={'R': (-60.0, -35.0), 'L': (60.0, 35.0)}, hand_shape={'R': 'open', 'L': 'open'})),
+                (tHo - 0.1, dict(squash=0.95, head_dy=6.0)), (tHo + 0.1, dict(squash=1.1, head_dy=-10.0, expr='shock', pop=0.9, spike=1.0, look=(0.0, 0.0), hth=10.0, arm_fk={'R': (-100.0, -70.0), 'L': (100.0, 70.0)}, hand_shape={'R': 'open', 'L': 'open'})),
                 (tHo + 0.3, dict(squash=0.98, head_dy=2.0, pop=0.5)), (T1f - T0f, dict())])
 KT = AT.filled([(0.0, B.base(-30.0, expr='neutral', look=(-0.6, -0.4), arm_fk={'R': (-120.0, 50.0), 'L': (6.0, -14.0)}, hand_shape={'R': 'fist', 'L': 'relax'})),
                 (0.5, dict(arm_fk={'R': (-110.0, 30.0), 'L': (6.0, -14.0)})), (1.0, dict(arm_fk={'R': (-130.0, 60.0), 'L': (6.0, -14.0)})),
@@ -309,7 +317,7 @@ def k_torcedor(th, sd, t_pulo):
     return AT.filled(ks)
 
 
-KG = AT.filled([(0.0, B.elad_base(th=0.0, hth=0.0, expr='happy', look=(0.0, 0.0), arm_fk={'R': (-150.0, 40.0), 'L': (6.0, -14.0)}, hand_shape={'R': 'fist', 'L': 'relax'})),
+KG = AT.filled([(0.0, EB(th=0.0, hth=0.0, expr='happy', look=(0.0, 0.0), arm_fk={'R': (-150.0, 40.0), 'L': (6.0, -14.0)}, hand_shape={'R': 'fist', 'L': 'relax'})),
                 (tDe, dict(squash=0.95)), (tDe + 0.15, dict(squash=1.08, head_dy=-8.0)), (tDe + 0.3, dict(squash=1.0, head_dy=0.0)),
                 (tQu + 0.3, dict(th=-40.0, hth=-70.0, look=(-0.9, -0.4), arm_fk={'R': (-6.0, 14.0), 'L': (6.0, -14.0)}, hand_shape={'R': 'relax', 'L': 'relax'}, expr='shock', mouth='O', jaw=0.3)),   # olha a multidão
                 (tQu + 1.2, dict(th=40.0, hth=70.0, look=(0.9, -0.4))),
@@ -319,7 +327,7 @@ KG = AT.filled([(0.0, B.elad_base(th=0.0, hth=0.0, expr='happy', look=(0.0, 0.0)
 
 
 def c07_cam(tl):
-    c = camk([(0.0, [-6.0, 14.0, -12.0], [8.0, 6.0, -60.0], 60.0), (tDe, [-2.0, 7.0, 2.0], [0.0, 3.0, -30.0], 58.0),       # grua: desce da arquibancada até a geral
+    c = camk([(0.0, [120.0, 240.0, 360.0], [0.0, 0.0, -40.0], 58.0), (tDe, [10.0, 45.0, 72.0], [0.0, 4.0, -30.0], 58.0), (tDe + 0.55, [2.0, 12.0, 8.0], [0.0, 2.0, -20.0], 56.0),       # lá do alto: o estádio lotado no meio do Rio; mergulha até a geral
               (tQu + 0.2, [0.0, 1.6, 4.6], [0.0, 1.5, -2.0], 52.0), (tQu + 0.7, [-0.4, 1.7, 4.8], [-4.0, 4.0, -30.0], 56.0),
               (tQu + 1.4, [0.4, 1.7, 4.8], [4.0, 4.0, -30.0], 56.0), (tEm - 0.3, [0.0, 1.6, 4.4], [0.0, 1.45, -2.0], 50.0), (T1g - T0g, [0.0, 1.55, 3.8], [0.0, 1.45, -2.0], 48.0)])(tl)
     c['festa'] = 1.0
@@ -341,7 +349,7 @@ def c07_over(im, tq, tf, shot, qd):
     return im
 
 
-SH['c07'] = PGN.Shot('c07', 4, T0g, T1g, c07_cam, main='elad',
+SH['c07'] = PGN.Shot('c07', 4, T0g, T1g, c07_cam, main='elad', main_t0=tQu + 0.2,
                      actors=[elad('elad', 0.0, -0.6, KG, 7)] + [B.gente(n, s, x, z, k_torcedor(th, i, [tDe, tEm])) for i, (n, s, x, z, th) in enumerate(GERAL)], overlay=c07_over)
 SH['c07'].luz = LZ.PADRAO
 
@@ -350,11 +358,11 @@ T0h, T1h = T1g, M[3]['t1']
 tFr = WA('frente') - T0h
 tUr = WA('uruguai') - T0h
 tDo = WA('dois', 40.0) - T0h
-KH = AT.filled([(0.0, B.elad_base(th=0.0, hth=0.0, expr='happy', look=(0.0, -0.3))),
+KH = AT.filled([(0.0, EB(th=0.0, hth=0.0, expr='happy', look=(0.0, -0.3))),
                 (tFr - 0.2, dict(squash=0.92, head_dy=8.0)), (tFr, dict(squash=1.14, head_dy=-16.0, expr='happy', mouth='O', jaw=0.5, arm_fk={'R': (-150.0, 40.0), 'L': (150.0, -40.0)}, hand_shape={'R': 'fist', 'L': 'fist'})),   # GOL!
                 (tFr + 0.2, dict(squash=0.96, head_dy=4.0)), (tFr + 0.4, dict(squash=1.1, head_dy=-12.0)), (tFr + 0.6, dict(squash=1.0, head_dy=0.0)),
                 (tUr, dict(expr='sad', mouth='M', jaw=0.0, arm_fk={'R': (-6.0, 14.0), 'L': (6.0, -14.0)}, hand_shape={'R': 'relax', 'L': 'relax'}, brow_up=0.6)),
-                (tDo - 0.2, dict(squash=0.96)), (tDo, dict(squash=1.06, expr='shock', mouth='O', jaw=0.5, pop=0.9, spike=1.0, arm_fk={'R': (-40.0, 150.0), 'L': (40.0, -150.0)}, hand_shape={'R': 'open', 'L': 'open'})),  # mãos na cabeça
+                (tDo - 0.2, dict(squash=0.96)), (tDo, dict(squash=1.06, expr='shock', mouth='O', jaw=0.5, pop=0.9, spike=1.0, arm_fk={'R': (-100.0, -70.0), 'L': (100.0, 70.0)}, hand_shape={'R': 'open', 'L': 'open'})),  # mãos na cabeça
                 (tDo + 0.3, dict(squash=1.0, pop=0.5)), (T1h - T0h, dict())])
 
 
@@ -363,7 +371,7 @@ def k_torc2(th, sd):
                       (tFr + sd * 0.06, dict(squash=0.92, head_dy=8.0)), (tFr + 0.15 + sd * 0.06, dict(squash=1.12, head_dy=-14.0, arm_fk={'R': (-150.0, 40.0), 'L': (150.0, -40.0)}, hand_shape={'R': 'fist', 'L': 'fist'})),
                       (tFr + 0.35 + sd * 0.06, dict(squash=1.0, head_dy=0.0)),
                       (tUr + sd * 0.05, dict(expr='sad', arm_fk={'R': (-6.0, 14.0), 'L': (6.0, -14.0)}, hand_shape={'R': 'relax', 'L': 'relax'})),
-                      (tDo + sd * 0.05, dict(expr='shock', mouth='O', arm_fk={'R': (-40.0, 150.0), 'L': (40.0, -150.0)}, hand_shape={'R': 'open', 'L': 'open'})), (T1h - T0h, dict())])
+                      (tDo + sd * 0.05, dict(expr='shock', mouth='O', arm_fk={'R': (-100.0, -70.0), 'L': (100.0, 70.0)}, hand_shape={'R': 'open', 'L': 'open'})), (T1h - T0h, dict())])
 
 
 def c08_cam(tl):
@@ -400,8 +408,8 @@ SH['c08'].luz = LZ.PADRAO
 T0i, T1i = T1h, WA('se', 47.0)
 tSi = WA('silêncio') - T0i
 tMz = WA('maracanaço') - T0i
-KI = AT.filled([(0.0, B.elad_base(th=0.0, hth=0.0, expr='sad', look=(0.0, 0.4), head_dy=10.0, squash=0.95, arm_fk={'R': (-6.0, 14.0), 'L': (6.0, -14.0)})),
-                (tSi, dict(htilt=-6.0)), (tMz, dict(look=(0.0, 0.0), head_dy=4.0, htilt=0.0)), (T1i - T0i, dict())])
+KI = AT.filled([(0.0, EB(th=0.0, hth=0.0, expr='sad', look=(0.0, 0.4), head_dy=10.0, squash=0.95, arm_fk={'R': (-6.0, 14.0), 'L': (6.0, -14.0)})),
+                (tSi - 0.3, dict(htilt=-6.0)), (tSi, dict(arm_fk={'R': (-120.0, -130.0), 'L': (10.0, -25.0)}, hand_shape={'R': 'open', 'L': 'relax'})), (T1i - T0i, dict())])
 
 
 def k_triste(th, sd):
@@ -413,7 +421,8 @@ def c09_over(im, tq, tf, shot, qd):
     placar(im, 1, 2, None, tq)
     d = ImageDraw.Draw(im, 'RGBA')
     x = lin(-150, 1250, tq / (T1i - T0i))
-    BR.tumbleweed(d, x, 1450 - abs(math.sin(tq * 5)) * 60, 70, tq)
+    if tq < 1.3:
+        BR.tumbleweed(d, lin(-150, 1250, tq / 1.3), 1450 - abs(math.sin(tq * 5)) * 60, 70, tq)
     if tq >= tSi - 0.1 and tq < tMz:
         PGN.comic(im, '...', 540, 560, 160, tq - tSi + 0.1, col=(240, 240, 240))
     if tq >= tMz:
@@ -422,7 +431,7 @@ def c09_over(im, tq, tf, shot, qd):
     return im
 
 
-SH['c09'] = PGN.Shot('c09', 4, T0i, T1i, camk([(0.0, [0.0, 1.6, 4.0], [0.0, 1.5, -2.0], 48.0), (T1i - T0i, [0.0, 3.2, 7.5], [0.0, 2.6, -20.0], 58.0)]),
+SH['c09'] = PGN.Shot('c09', 4, T0i, T1i, camk([(0.0, [0.0, 1.6, 4.0], [0.0, 1.5, -2.0], 48.0), (1.2, [0.0, 3.0, 7.0], [0.0, 2.2, -10.0], 54.0), (T1i - T0i, [40.0, 210.0, 300.0], [0.0, 0.0, -40.0], 58.0)]),
                      main='elad', hide=['bandeiras'],
                      actors=[elad('elad', 0.0, -0.6, KI, 9)] + [B.gente(n, s, x, z, k_triste(th, i)) for i, (n, s, x, z, th) in enumerate(GERAL)], overlay=c09_over)
 SH['c09'].luz = LZ.PADRAO
@@ -433,13 +442,13 @@ tRe = WA('resultado') - T0j
 tSe = WA('seleção') - T0j
 tCm = WA('comenta') - T0j
 tPq = WA('porque') - T0j
-KJ = AT.filled([(0.0, B.elad_base(th=20.0, hth=10.0, expr='neutral', look=(0.3, 0.0), arm_fk={'R': (-40.0, 120.0), 'L': (6.0, -14.0)}, hand_shape={'R': 'fist', 'L': 'relax'})),   # pensando
+KJ = AT.filled([(0.0, EB(th=20.0, hth=10.0, expr='neutral', look=(0.3, 0.0), arm_fk={'R': (15.0, 150.0), 'L': (6.0, -14.0)}, hand_shape={'R': 'fist', 'L': 'relax'})),   # pensando
                 (tRe, dict(htilt=8.0, look=(0.5, -0.5))),
                 (tSe - 0.3, dict(squash=0.97, htilt=0.0, look=(0.0, 0.0))), (tSe, dict(th=0.0, hth=0.0, squash=1.03, expr='happy', arm_fk={'R': (-150.0, 30.0), 'L': (6.0, -14.0)}, hand_shape={'R': 'point', 'L': 'relax'})),   # aponta pra quem assiste
                 (tSe + 0.1, dict(arm_fk={'R': (-158.0, 24.0), 'L': (6.0, -14.0)})), (tSe + 0.2, dict(arm_fk={'R': (-150.0, 30.0), 'L': (6.0, -14.0)}, squash=1.0)),
-                (tCm, dict(shrug=14.0, arm_fk={'R': (-70.0, 60.0), 'L': (70.0, -60.0)}, hand_shape={'R': 'open', 'L': 'open'}, htilt=8.0)), (tCm + 0.4, dict(shrug=6.0, blink=1.0)),
+                (tCm, dict(shrug=14.0, arm_fk={'R': (-25.0, -65.0), 'L': (25.0, 65.0)}, hand_shape={'R': 'open', 'L': 'open'}, htilt=8.0)), (tCm + 0.4, dict(shrug=6.0, blink=1.0)),
                 (tCm + 0.55, dict(blink=0.0)),
-                (tPq, dict(shrug=0.0, htilt=0.0, arm_fk={'R': (20.0, 60.0), 'L': (20.0, 60.0)}, hand_shape={'R': 'relax', 'L': 'relax'}, blink=0.4)),   # bocejo: volta a dormir (loop)
+                (tPq, dict(shrug=0.0, htilt=0.0, arm_fk={'R': (-160.0, 20.0), 'L': (160.0, -20.0)}, hand_shape={'R': 'open', 'L': 'open'}, blink=0.4)),   # bocejo: volta a dormir (loop)
                 (tPq + 1.2, dict(blink=1.0, head_dy=8.0, squash=0.95)), (T1j - T0j, dict(blink=1.0))])
 
 
