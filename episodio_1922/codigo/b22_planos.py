@@ -105,7 +105,7 @@ K3 = AT.filled([(0.0, EB(th=-20.0, hth=0.0, expr='happy', blink=1.0, squash=0.93
 def _o3(im, tq, tf, sh, qd):
     if tq >= tR: lab(im, 'RIO DE JANEIRO, A CAPITAL', tq, tR, y=240, size=58); qd['ov_txt'] = [(40, 190, 1040, 300)]
 shot('c03', a0, a1, [(0.0, [EX + 1.6, 1.4, EZ + 3.6], [EX, 1.3, EZ], 46.0), (1.3, [EX + 2.0, 2.2, EZ + 5.5], [EX, 1.5, EZ], 50.0),
-                     (a1 - a0, [EX + 6, 9, EZ + 22], [-1500, 120, -2400], 56.0)],
+                     (a1 - a0, [EX + 7.2, 3.5, EZ + 9.6], [EX - 60, -3.5, EZ - 80], 56.0)],
      actors=[elad('elad', EX, EZ, K3, 3)], overlay=ov(_o3), main='elad', op=dict(desde=0.0, max_dist=8.0))
 
 # ============================================================ c04 "É sete de setembro, e o país tá fazendo CEM anos de independência." — bandeiras na avenida
@@ -156,7 +156,7 @@ def k_pica(th, sd):
 OPER = [('o1', 'carregador', WX - 2.6, WZ, 80.0), ('o2', 'vizinho', WX, WZ + 2.2, 90.0), ('o3', 'marinheiro', WX - 1.0, WZ + 4.6, 70.0)]
 def _o8(im, tq, tf, sh, qd):
     if tq >= tCa: lab(im, 'MORRO DO CASTELO', tq, tCa, y=240, size=62); qd['ov_txt'] = [(120, 190, 960, 300)]
-shot('c08', a0, a1, [(0.0, [WX - 13, 2.0, WZ + 9], [WX, 3.0, WZ + 2], 52.0), (a1 - a0, [WX - 12, 4.5, WZ + 3], [WX + 12, 12, WZ + 2], 56.0)],
+shot('c08', a0, a1, [(0.0, [WX - 150, 55, WZ - 190], [WX + 30, 15, WZ + 40], 52.0), (a1 - a0, [WX - 110, 40, WZ - 140], [WX + 30, 18, WZ + 60], 50.0)],
      actors=[B.gente(n, s, x, z, k_pica(th, i)) for i, (n, s, x, z, th) in enumerate(OPER)], overlay=ov(_o8))
 
 # ============================================================ c09 "Aí, de repente, a multidão para... e fica em volta de um alto-falante." — a praça cheia
@@ -190,7 +190,7 @@ K12 = AT.filled([(0.0, EB(th=10.0, hth=0.0, expr='neutral', look=(0.0, -0.6))), 
                  (tNe + 0.3, dict(squash=1.0, head_dy=0.0)), (a1 - a0, dict())])
 def _o12(im, tq, tf, sh, qd):
     if tq >= tNe: stamp(im, 'SEM FIO!', tq, tNe, size=150, col=VERM); qd['ov_txt'] = [(200, 1640, 880, 1880)]
-shot('c12', a0, a1, [(0.0, [AX_ + 0.8, 1.5, AZ_ + 3.6], [AX_, 1.5, AZ_], 46.0), (a1 - a0, [AX_ + 0.4, 1.4, AZ_ + 3.0], [AX_, 1.5, AZ_], 44.0)],
+shot('c12', a0, a1, [(0.0, [AX_ + 0.9, 1.4, AZ_ + 4.8], [AX_, 1.3, AZ_], 46.0), (a1 - a0, [AX_ + 0.5, 1.3, AZ_ + 4.3], [AX_, 1.3, AZ_], 46.0)],
      actors=[elad('elad', AX_, AZ_, K12, 12)], overlay=ov(_o12), main='elad', op={})
 
 # ============================================================ c13 "É a primeira transmissão de rádio pública do Brasil." — de cima, as ondas saindo da praça
@@ -226,14 +226,14 @@ K15 = AT.filled([(0.0, EB(th=-20.0, hth=-30.0, expr='neutral', look=(-0.4, -0.5)
                  (tCh, dict(shrug=12.0, arm_fk={'R': (-25.0, -65.0), 'L': (25.0, 65.0)}, hand_shape={'R': 'open', 'L': 'open'}, blink=0.0)), (a1 - a0, dict())])
 def _o15(im, tq, tf, sh, qd):
     d = ImageDraw.Draw(im, 'RGBA')
-    x0, y0 = 300, 420                              # rabiscos de chiado saindo da corneta (canto de cima)
+    x0, y0 = 24, 560                               # rabiscos de chiado chegando no ouvido (lado esquerdo, longe do rosto)
     for k in range(5):
-        pts = [(x0 + i * 26, y0 + k * 36 + 12 * math.sin(i * 1.9 + tq * 18 + k)) for i in range(18)]
+        pts = [(x0 + i * 15, y0 + k * 36 + 12 * math.sin(i * 1.9 + tq * 18 + k)) for i in range(18)]
         d.line(pts, fill=(255, 255, 255, 200), width=5)
-    if tq >= tCh: stamp(im, 'CHIADO', tq, tCh, size=150, col=VERM); qd['ov_txt'] = [(200, 1640, 880, 1880), (280, 380, 780, 620)]
-    else: qd['ov_txt'] = [(280, 380, 780, 620)]
+    if tq >= tCh: stamp(im, 'CHIADO', tq, tCh, size=150, col=VERM); qd['ov_txt'] = [(200, 1640, 880, 1880), (10, 520, 300, 760)]
+    else: qd['ov_txt'] = [(10, 520, 300, 760)]
 shot('c15', a0, a1, [(0.0, [AX_ - 1.6, 1.7, AZ_ + 3.4], [AX_, 1.6, AZ_], 46.0), (a1 - a0, [AX_ - 1.1, 1.6, AZ_ + 2.8], [AX_, 1.6, AZ_], 42.0)],
-     actors=[elad('elad', AX_, AZ_, K15, 15)], overlay=ov(_o15), main='elad', op={})
+     actors=[elad('elad', AX_, AZ_, K15, 15)], overlay=ov(_o15), main='elad', op={}, hide=['palmeiras'])
 
 # ============================================================ c16 "À noite, tocou até ópera, direto do Theatro Municipal." — o Theatro aceso
 TX, TZ = 262.0, 640.0
@@ -246,7 +246,7 @@ def _o16(im, tq, tf, sh, qd):
         x = 640 + 120 * math.sin(k * 2.1 + tq) ; y = 900 - 500 * t
         d.text((x, y), '♪' if k % 2 else '♫', font=fnt(90), fill=(255, 230, 150, int(255 * (1 - t))), anchor='mm')
     if tq >= tT: lab(im, 'THEATRO MUNICIPAL', tq, tT, y=240, size=62); qd['ov_txt'] = [(120, 190, 960, 300)]
-shot('c16', a0, a1, [(0.0, [120, 3.0, 540], [TX, 18, TZ], 52.0), (a1 - a0, [190, 5.5, 600], [TX, 20, TZ], 50.0)], overlay=ov(_o16, noite=True), noite=True)
+shot('c16', a0, a1, [(0.0, [110, 3.0, 560], [TX, 18, TZ], 52.0), (a1 - a0, [150, 6.0, 612], [TX, 20, TZ], 50.0)], overlay=ov(_o16, noite=True), noite=True, hide=['palmeiras'])
 
 # ============================================================ c17 "E rádio de verdade, todo dia, só ia existir no ano seguinte." — a Exposição acesa (meme 4 por cima)
 a0, a1 = a1, M[3]['t1']
@@ -256,7 +256,7 @@ def _o17(im, tq, tf, sh, qd):
 shot('c17', a0, a1, [(0.0, [-620, 160, 120], [0, 0, -210], 50.0), (a1 - a0, [-300, 70, -40], [150, 10, -210], 50.0)], overlay=ov(_o17, noite=True), mult=True, noite=True)
 
 # ============================================================ c18 "Cê trocaria seu celular por um rádio chiando?" — o Elad na avenida acesa
-NX, NZ = -100.0, -188.0
+NX, NZ = -14.0, -212.0            # no vão entre dois palácios: atrás dele o mar e o Pão de Açúcar de noite
 a0, a1 = a1, WA('comenta')
 K18 = AT.filled([(0.0, EB(th=10.0, hth=0.0, expr='happy', look=(0.0, 0.0))), (0.4, dict(arm_fk={'R': (15.0, 150.0), 'L': (10.0, -25.0)}, hand_shape={'R': 'fist', 'L': 'relax'}, htilt=8.0)),
                  (1.4, dict(arm_fk={'R': (-25.0, -65.0), 'L': (25.0, 65.0)}, hand_shape={'R': 'open', 'L': 'open'}, shrug=10.0, htilt=-6.0)), (a1 - a0, dict())])
@@ -283,8 +283,8 @@ def _o20(im, tq, tf, sh, qd):
     k = ease((tq - (a1 - a0 - 0.8)) / 0.8)
     if k > 0: im = Image.blend(im, Image.new('RGB', im.size, (8, 10, 22)), 0.8 * k)
     return im
-shot('c20', a0, a1, [(0.0, [NX + 3, 1.6, NZ + 4], [NX, 1.4, NZ], 46.0), (1.2, [NX + 30, 30, NZ + 70], [NX, 5, NZ - 60], 52.0),
+shot('c20', a0, a1, [(0.0, [NX + 3, 1.6, NZ + 4], [NX, 1.4, NZ], 46.0), (1.0, [NX + 12, 9, NZ + 26], [NX, 1.6, NZ], 50.0), (1.8, [NX + 40, 45, NZ + 90], [NX, 0, NZ - 80], 54.0),
                      (a1 - a0, [400, 650, 1400], [-900, 0, -1600], 58.0)],
-     actors=[elad('elad', NX, NZ, K20, 20)], overlay=ov(_o20, noite=True), mult=True, noite=True)
+     actors=[elad('elad', NX, NZ, K20, 20)], overlay=ov(_o20, noite=True), noite=True)
 
 ORDEM = ['c%02d' % i for i in range(1, 21)]

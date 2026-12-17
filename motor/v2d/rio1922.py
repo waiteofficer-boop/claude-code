@@ -181,7 +181,7 @@ def construir(S):
         sc.view_settings.view_transform = 'AgX'; sc.view_settings.look = 'AgX - Medium High Contrast'
     except Exception:
         pass
-    sc.view_settings.exposure = 0.0 if not NOITE else 0.6
+    sc.view_settings.exposure = 0.0 if not NOITE else 0.3
     # ---------- céu ----------
     w = bpy.data.worlds.new('Ceu'); sc.world = w; w.use_nodes = True; nt = w.node_tree
     bgn = nt.nodes['Background']
@@ -273,7 +273,7 @@ def construir(S):
         for i, (x, w_, d_, h_, nm, cup, tor) in enumerate(PAL):        # fachadas iluminadas (holofotes)
             for lado in (-1, 1):
                 bpy.ops.object.light_add(type='AREA', location=B(x, 2.0, -200 + lado * 60))
-                l = bpy.context.object; l.data.energy = 60000; l.data.size = w_ * 0.8; l.data.color = (1.0, 0.86, 0.66)
+                l = bpy.context.object; l.data.energy = 30000; l.data.size = w_ * 0.8; l.data.color = (1.0, 0.86, 0.66)
                 l.rotation_euler = (math.radians(-60) if lado < 0 else math.radians(60), 0, 0); l.data.use_shadow = False
     # bandeiras do Brasil em mastros
     VERDEB = mat_cor('band_verde', (0.05, 0.45, 0.20), rough=0.7); AMAR = mat_cor('band_amar', (0.95, 0.80, 0.10), rough=0.7)

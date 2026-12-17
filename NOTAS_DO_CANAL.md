@@ -129,3 +129,8 @@ Quando o personagem aponta pra um lugar, não é só o braço: o corpo inteiro v
 - PROIBIDO: cama contínua de `np.random` com mais de 0,6 s (ruído só em transiente curto: whoosh, boom, martelo).
   Chocalho da trilha = toque de madeira (tom), não ruído.
 - Montagem: `loudnorm=I=-14:TP=-1.5:LRA=11,alimiter=limit=0.84:level=false,aresample=48000` (sem pico estourado, 48 kHz).
+
+## Plano final e efeitos desenhados (17/12/2026, episódio 1922)
+- Efeito desenhado por cima (rabiscos de chiado, ondas, notas) segue a mesma regra do texto: nunca passa no rosto. Fica do lado da cabeça, e o `ov_txt` marca a área para o checador de enquadramento.
+- Câmera que se afasta no final (emenda do loop): primeiro sobe mantendo o protagonista no centro e só depois abre para o cenário grande. Assim ele nunca escorrega pela borda.
+- Multidão (`multidao=True`) não entra em plano fechado de protagonista, porque os figurantes podem nascer no mesmo lugar dele. Use só em planos abertos ou aéreos.
