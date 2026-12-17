@@ -172,8 +172,8 @@ def construir(S):
     sc = bpy.context.scene
     sc.render.engine = 'BLENDER_EEVEE'
     ee = sc.eevee
-    ee.taa_render_samples = S.get('amostras', 16); ee.use_gtao = True; ee.gtao_distance = 6.0; ee.use_soft_shadows = True
-    ee.shadow_cascade_size = '4096'; ee.use_ssr = True
+    ee.taa_render_samples = S.get('amostras', 24); ee.use_gtao = S.get('gtao', True); ee.gtao_distance = 6.0; ee.use_soft_shadows = S.get('soft', True)
+    ee.shadow_cascade_size = '4096'; ee.use_ssr = S.get('ssr', True)
     ee.use_bloom = NOITE
     if NOITE:
         ee.bloom_threshold = 0.9; ee.bloom_intensity = 0.06; ee.bloom_radius = 5.0

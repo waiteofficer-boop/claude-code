@@ -134,3 +134,9 @@ Quando o personagem aponta pra um lugar, não é só o braço: o corpo inteiro v
 - Efeito desenhado por cima (rabiscos de chiado, ondas, notas) segue a mesma regra do texto: nunca passa no rosto. Fica do lado da cabeça, e o `ov_txt` marca a área para o checador de enquadramento.
 - Câmera que se afasta no final (emenda do loop): primeiro sobe mantendo o protagonista no centro e só depois abre para o cenário grande. Assim ele nunca escorrega pela borda.
 - Multidão (`multidao=True`) não entra em plano fechado de protagonista, porque os figurantes podem nascer no mesmo lugar dele. Use só em planos abertos ou aéreos.
+
+## CENÁRIO NÃO PISCA (dono, 17/12/2026)
+- `v2d/bl_render.py`: a câmera vira animação de verdade (uma chave por quadro) e o Eevee liga o motion blur (obturador 0,5). Sem isso, padrão repetido (janelas, pedras, telhas, árvores) estroboscopava quando a câmera andava.
+- Near da câmera 0,3 m, maior em câmera alta (até 4 m). O 0,05 fazia superfícies coladas brigarem (janela e parede, chão e cais) e partes do cenário sumiam e voltavam.
+- Eevee com 24 amostras (antes 16).
+- `medir_pisca.py pasta_de_quadros`: conta o pixel que muda e volta no quadro seguinte. Reprova a cena com média acima de 0,5% ou pior quadro acima de 2%. Rodar em todo `bg/` antes de montar.
