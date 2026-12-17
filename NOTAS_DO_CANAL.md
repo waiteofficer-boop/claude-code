@@ -117,3 +117,15 @@ Quando o personagem aponta pra um lugar, não é só o braço: o corpo inteiro v
 
 ## Capa
 - Texto da capa nunca encosta na cabeça do personagem; com prédio icônico atrás, o texto vai embaixo (sobre o chão).
+
+## ÁUDIO SEM RUÍDO (dono, 17/12/2026: "áudio sem ruído") — regra geral
+- Medido no 1960: entre as falas a mixagem ficava em -19 dBFS de "shhh", por causa de efeitos feitos de RUÍDO BRANCO contínuo
+  (vento, multidão, chocalho da trilha) e da cadeia da voz levantando o chiado/respiração do TTS.
+- `motor/audio_limpo.py` (usar em TODO `sons_X.py`):
+  - `voz_limpa(vo, sr, palavras)`: highpass + denoise (afftdn) + EQ + compressor + PORTÃO (abre nas palavras e onde a voz
+    está forte; nunca corta fala; fecha nas pausas com rampa de 25 ms). Reações dos memes: afftdn + agate.
+  - `ambiente(d, sr, 'vento'|'multidao')`: ambiente TONAL, sem ruído branco, volume baixo (0,06-0,08).
+  - `checar(voz, mix, sr, palavras)`: sai LIMPO ou RUÍDO no fim do `sons_X.py`.
+- PROIBIDO: cama contínua de `np.random` com mais de 0,6 s (ruído só em transiente curto: whoosh, boom, martelo).
+  Chocalho da trilha = toque de madeira (tom), não ruído.
+- Montagem: `loudnorm=I=-14:TP=-1.5:LRA=11,alimiter=limit=0.84:level=false,aresample=48000` (sem pico estourado, 48 kHz).

@@ -4,6 +4,7 @@ telefone, lápis na caderneta, tique do relógio, e os efeitos do estilo do cana
 Saída: audio1960/mix_1960.wav (a normalização -14 LUFS é feita na montagem)."""
 import os, json, wave, subprocess
 import numpy as np
+import audio_limpo as AL   # ÁUDIO SEM RUÍDO (regra geral 17/12)
 SR = 44100; rng = np.random.default_rng(50)
 os.makedirs('audio1960', exist_ok=True)
 WORDS = json.load(open('vo_1960/palavras_final.json'))
@@ -72,7 +73,8 @@ def telefone():
 def lapis(d=1.2):
     n = rng.standard_normal(int(d * SR)); t = T(d); return norm(hp(lp(n, 0.5), 0.15) * (0.5 + 0.5 * np.abs(np.sin(2 * np.pi * 4.5 * t))))
 def torcida(d, forte=1.0):
-    """multidão: ruído grave e ondulante + 'vozes' (formantes)"""
+    """multidão SEM ruído branco (audio_limpo.ambiente)"""
+    return AL.ambiente(d, SR, 'multidao', 2) * forte
     n = rng.standard_normal(int(d * SR)); t = T(d)
     base = lp(n, 0.03) * 3 + lp(hp(n, 0.04), 0.15)
     ond = 0.7 + 0.3 * np.sin(2 * np.pi * 0.4 * t) + 0.1 * np.sin(2 * np.pi * 1.3 * t)
@@ -101,7 +103,7 @@ def trilha(d):
     def baixo(f):
         t = T(0.6); return np.sin(2 * np.pi * f * t) * np.exp(-t * 3) * (1 - np.exp(-t * 200))
     def chocalho():
-        t = T(0.05); return hp(rng.standard_normal(len(t)), 0.5) * np.exp(-t * 80)
+        t = T(0.05); return np.sin(2 * np.pi * 1450 * t) * np.exp(-t * 90) * 0.6
     PROG = [(48, [52, 55, 59, 62]), (50, [53, 57, 60, 64]), (43, [53, 57, 59, 64]), (48, [52, 55, 59, 64])]   # Cmaj7 Dm7 G7 Cmaj7(9)
     nb = int(d / b / 4) + 1
     for bar in range(nb):
@@ -126,17 +128,14 @@ def at(x, t, g=1.0):
 
 
 vo = rd('vo_1960/narracao_final.wav')
-vo_f = subprocess.run(['ffmpeg', '-v', 'error', '-f', 'f32le', '-ar', str(SR), '-ac', '1', '-i', 'pipe:0', '-af',
-                       'highpass=f=85,equalizer=f=250:t=q:w=1:g=-2,equalizer=f=3200:t=q:w=1:g=3.5,highshelf=f=9000:g=2,acompressor=threshold=-18dB:ratio=3.5:attack=5:release=80,alimiter=limit=0.9',
-                       '-f', 'f32le', '-'], input=vo.astype(np.float32).tobytes(), capture_output=True, check=True).stdout
-vo = np.frombuffer(vo_f, np.float32)
+vo = AL.voz_limpa(vo, SR, WORDS)
 vo = norm(vo, 0.85)
 at(vo, 0.0, 1.0)
 
 # reações dos memes + scratch (o narrador já espera na pausa)
 for m in MT:
     at(scratch(), m['t0'] - 0.05, 0.45)
-    at(norm(rd('vo_1960/reacoes/%s.wav' % m['reacao']), 0.85), m['t0'] + 0.18, 0.95)
+    at(norm(AL._ff(rd('vo_1960/reacoes/%s.wav' % m['reacao']), SR, 'highpass=f=85,afftdn=nr=18:nf=-50:tn=1,agate=threshold=0.02:ratio=9:attack=3:release=120'), 0.85), m['t0'] + 0.18, 0.95)
     at(pop(), m['t0'] + 0.02, 0.35)
     at(whoosh(), m['t1'] - 0.12, 0.35)
 
@@ -152,28 +151,29 @@ mix[:L] += mus[:L] * g
 
 # ---- efeitos por plano ----
 def vento(d, g=1.0):
-    n = rng.standard_normal(int(d * SR)); t = T(d); return norm(lp(n, 0.02) * (0.6 + 0.4 * np.sin(2 * np.pi * 0.3 * t)) + hp(lp(n, 0.2), 0.05) * 0.3) * g
+    return AL.ambiente(d, SR, 'vento', 1) * g
 def martelo():
     t = T(0.12); return norm(np.sin(2 * np.pi * 900 * t) * np.exp(-t * 60) + lp(rng.standard_normal(len(t)), 0.4) * np.exp(-t * 80))
 at(boom(), 0.0, 0.7)
 at(whoosh(), WA('e', 1.0) - 0.15, 0.5); at(boom(), WA('mil') + 0.5, 0.5); at(pop(), WA('mil') + 0.55, 0.4)
-at(vento(WA('é', 11.0) - WA('e', 1.0)), WA('e', 1.0), 0.25)
+at(vento(WA('é', 11.0) - WA('e', 1.0)), WA('e', 1.0), 0.06)
 at(pop(), WA('nada'), 0.4); at(whoosh(), WA('poeira') - 0.15, 0.4)
 at(riser(1.0), WA('inteira') - 1.0, 0.3); at(boom(), WA('inteira'), 0.4)
-at(whoosh(), WA('é', 11.0) - 0.15, 0.5); at(torcida(MT[0]['t0'] - WA('é', 11.0), 0.6), WA('é', 11.0), 0.25); at(ding(), WA('hoje', 12.0), 0.35)
+at(whoosh(), WA('é', 11.0) - 0.15, 0.5); at(torcida(MT[0]['t0'] - WA('é', 11.0), 0.6), WA('é', 11.0), 0.07); at(ding(), WA('hoje', 12.0), 0.35)
 at(whoosh(), WA('essa') - 0.15, 0.4)
 for k in range(10): at(martelo(), WA('essa') + 0.3 + k * 0.33, 0.12)
 at(ding(), WA('quarenta'), 0.3); at(boom(), WA('quatro'), 0.45)
 at(whoosh(), WA('lá') - 0.15, 0.5); at(riser(0.8), WA('avião') - 0.8, 0.3); at(ding(), WA('avião'), 0.35)
 at(pop(), WA('lúcio'), 0.3); at(pop(), WA('oscar'), 0.3); at(ding(), WA('torres'), 0.3)
-at(whoosh(), WA('mas') - 0.15, 0.4); at(vento(MT[2]['t0'] - WA('prédio')), WA('prédio'), 0.35)
+at(whoosh(), WA('mas') - 0.15, 0.4); at(vento(MT[2]['t0'] - WA('prédio')), WA('prédio'), 0.07)
 at(boom(), WA('muita', 39.5), 0.4)
 for k in range(10): at(martelo(), WA('quem') + 0.2 + k * 0.4, 0.10)
 at(pop(), WA('candangos'), 0.4); at(whoosh(), WA('dezenas') - 0.15, 0.4)
-at(torcida(MT[3]['t0'] - WA('e', 48.6), 0.8), WA('e', 48.6), 0.28); at(ding(), WA('cinquenta', 49.0), 0.35)
+at(torcida(MT[3]['t0'] - WA('e', 48.6), 0.8), WA('e', 48.6), 0.08); at(ding(), WA('cinquenta', 49.0), 0.35)
 at(whoosh(), MT[3]['t1'] - 0.1, 0.4); at(pop(), WA('comenta'), 0.4); at(boing(), WA('porque') + 0.3, 0.35)
 
 mix = np.clip(mix / (np.max(np.abs(mix)) + 1e-9) * 0.95, -1, 1)
 w = wave.open('audio1960/mix_1960.wav', 'wb'); w.setnchannels(1); w.setsampwidth(2); w.setframerate(SR)
 w.writeframes((mix * 32767).astype(np.int16).tobytes()); w.close()
-print('ok', TOTAL)
+ok_, rel = AL.checar(vo[:L], mix, SR, WORDS, livres=[(m['t0'] - 0.1, m['t1'] + 0.1) for m in MT])
+print('ok', TOTAL, '|', rel)

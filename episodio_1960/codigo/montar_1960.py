@@ -128,7 +128,7 @@ def punch(im, t):
 
 
 os.makedirs('entrega_1960', exist_ok=True)
-p = subprocess.Popen(['ffmpeg', '-y', '-v', 'error', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', '1080x1920', '-r', '24', '-i', '-', '-i', 'audio1960/mix_1960.wav', '-af', 'loudnorm=I=-14:TP=-1.5:LRA=11',
+p = subprocess.Popen(['ffmpeg', '-y', '-v', 'error', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', '1080x1920', '-r', '24', '-i', '-', '-i', 'audio1960/mix_1960.wav', '-af', 'loudnorm=I=-14:TP=-1.5:LRA=11,alimiter=limit=0.84:level=false,aresample=48000',
                       '-c:v', 'libx264', '-preset', 'medium', '-crf', '18', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '192k', '-shortest', '-movflags', '+faststart',
                       'entrega_1960/E_SE_1960.mp4'], stdin=subprocess.PIPE)
 os.makedirs('entrega_1960/fr', exist_ok=True)
