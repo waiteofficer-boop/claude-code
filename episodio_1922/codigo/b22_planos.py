@@ -126,7 +126,7 @@ shot('c05', a0, a1, [(0.0, [-1000, 420, 450], [0, 0, -220], 52.0), (a1 - a0, [-4
 
 # ============================================================ c06 "com palácios do lado do mar." — trilho rente aos palácios, o mar do lado
 a0, a1 = a1, WA('e', 15.7)
-shot('c06', a0, a1, [(0.0, [-640, 2.5, -320], [-480, 14, -255], 50.0), (a1 - a0, [-520, 3.0, -330], [-330, 16, -250], 50.0)], overlay=ov())
+shot('c06', a0, a1, [(0.0, [-640, 2.5, -320], [-480, 14, -255], 50.0), (a1 - a0, [-585, 2.8, -325], [-410, 15, -252], 50.0)], overlay=ov(), bl=dict(obturador=1.0))   # trilho mais lento: rápido demais estroboscopava as janelas
 
 # ============================================================ c07 "E sabe o que tinha ali antes? Um MORRO inteiro." — o Elad aponta pro morro (meme 1 por cima)
 PX, PZ = 700.0, -60.0
@@ -171,7 +171,7 @@ shot('c09', a0, a1, [(0.0, [30, 30, -95], [0, 2, -145], 50.0), (a1 - a0, [12, 12
 a0, a1 = a1, WA('dele')
 def _o10(im, tq, tf, sh, qd):
     lab(im, 'ALTO-FALANTE', tq, 0.0, y=240, size=66); qd['ov_txt'] = [(200, 190, 880, 300)]
-shot('c10', a0, a1, [(0.0, [4, 3, -132], [0, 4, -150], 46.0), (a1 - a0, [3.5, 7.5, -138], [0, 9.6, -150], 40.0)], overlay=ov(_o10), mult=True)
+shot('c10', a0, a1, [(0.0, [4, 3, -132], [0, 4, -150], 46.0), (a1 - a0, [3.5, 7.5, -138], [0, 9.6, -150], 40.0)], overlay=ov(_o10), mult=True, bl=dict(ssr=False))   # reflexo do metal da corneta piscava
 
 # ============================================================ c11 "Dele sai a voz do presidente, Epitácio Pessoa..." — a corneta 'falando' (ondas)
 a0, a1 = a1, WA('sem')
