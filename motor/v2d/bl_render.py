@@ -46,7 +46,14 @@ if cam.animation_data and cam.animation_data.action:
 sc.frame_start, sc.frame_end = 1, max(1, len(S['cams']))
 sc.eevee.use_motion_blur = S.get('blur', True); sc.eevee.motion_blur_shutter = S.get('obturador', 0.5)
 sc.eevee.motion_blur_position = 'CENTER'; sc.eevee.motion_blur_steps = 1
+# RETOMAR (17/12/2026): a máquina pode reiniciar no meio. Quadro já feito DESTE render (mais novo que a marca _inicio) é pulado.
+MARCA = os.path.join(OUT, '_inicio')
+if not os.path.exists(MARCA): open(MARCA, 'w').close()
+t_ini = os.path.getmtime(MARCA)
 for f, c in enumerate(S['cams']):
+    alvo = os.path.join(OUT, '%04d.jpg' % f)
+    if os.path.exists(alvo) and os.path.getmtime(alvo) > t_ini:
+        camjs.append({'pv': pv_three(c)}); continue
     sc.frame_set(f + 1)
     if 'near' not in S: cam.data.clip_start = max(0.3, min(4.0, 0.02 * c['pos'][1]))   # câmera alta (aérea): near maior = mais precisão de profundidade
     if 'por_quadro' in G: G['por_quadro'](f, c)
@@ -54,4 +61,5 @@ for f, c in enumerate(S['cams']):
     bpy.ops.render.render(write_still=True)
     camjs.append({'pv': pv_three(c)})
 json.dump(camjs, open(os.path.join(OUT, 'cam.json'), 'w'))
+os.remove(MARCA)
 print('OK', len(camjs))
