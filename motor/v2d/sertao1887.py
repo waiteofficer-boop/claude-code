@@ -96,7 +96,9 @@ def juntar(partes, nome, col):
     bpy.ops.object.select_all(action='DESELECT')
     for p in partes: p.select_set(True)
     bpy.context.view_layer.objects.active = partes[0]; bpy.ops.object.join()
-    o = bpy.context.object; o.name = nome; _move(o, col); return o
+    o = bpy.context.object; o.name = nome
+    bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)   # origem no chão (0,0,0), sem giro/escala herdados da 1ª peça
+    _move(o, col); return o
 
 
 def prim(tipo, mat, **k):
@@ -136,7 +138,7 @@ def remesh(o, voxel):
     """une as peças numa malha só, orgânica (sem emendas)"""
     bpy.ops.object.select_all(action='DESELECT'); o.select_set(True); bpy.context.view_layer.objects.active = o
     o.data.remesh_voxel_size = voxel; bpy.ops.object.voxel_remesh()
-    m = o.modifiers.new('suave', 'SMOOTH'); m.factor = 0.8; m.iterations = 6
+    m = o.modifiers.new('suave', 'SMOOTH'); m.factor = 0.6; m.iterations = 2
     bpy.ops.object.modifier_apply(modifier=m.name)
     for p in o.data.polygons: p.use_smooth = True
     return o
@@ -149,27 +151,28 @@ def boi(nome, mat, chifre, col, cabeca_baixa=False):
     def esf(c, r, sc):
         o = prim('uv_sphere', mat, segments=24, ring_count=12, radius=r, location=c); o.scale = sc; P.append(o)
     def perna(x, y):
-        o = prim('cone', mat, vertices=12, radius1=0.08, radius2=0.15, depth=1.0, location=(x, y, 0.52)); P.append(o)
-    esf((0, 0, 1.22), 1.0, (1.05, 0.40, 0.42))           # corpo
+        o = prim('cone', mat, vertices=12, radius1=0.055, radius2=0.12, depth=1.0, location=(x, y, 0.55)); P.append(o)
+        j = prim('uv_sphere', mat, segments=10, ring_count=6, radius=0.075, location=(x + 0.02, y, 0.40)); P.append(j)
+    esf((0, 0, 1.25), 1.0, (1.20, 0.38, 0.40))           # corpo
     esf((-0.55, 0, 1.28), 1.0, (0.52, 0.38, 0.40))       # anca
-    esf((0.55, 0, 1.62), 0.30, (1.0, 0.9, 1.0))          # cupim
+    esf((0.60, 0, 1.58), 0.22, (1.2, 0.8, 1.0))          # cupim
     esf((0.92, 0, 0.98), 1.0, (0.30, 0.09, 0.30))        # barbela
-    n = prim('cylinder', mat, vertices=16, radius=0.24, depth=0.75, location=(1.05, 0, 1.38 + hd * 0.4)); n.rotation_euler = (0, math.radians(60 if not cabeca_baixa else 110), 0); P.append(n)
-    esf((1.42, 0, 1.40 + hd), 1.0, (0.34, 0.16, 0.19))   # cabeça
-    esf((1.68, 0, 1.26 + hd), 0.15, (1.0, 1.0, 0.9))     # focinho
-    for x in (0.72, -0.62):
-        for y in (0.22, -0.22): perna(x, y)
+    n = prim('cylinder', mat, vertices=16, radius=0.22, depth=0.75, location=(1.12, 0, 1.38 + hd * 0.4)); n.rotation_euler = (0, math.radians(60 if not cabeca_baixa else 110), 0); P.append(n)
+    esf((1.50, 0, 1.40 + hd), 1.0, (0.40, 0.17, 0.20))   # cabeça
+    esf((1.82, 0, 1.24 + hd), 0.15, (1.1, 1.0, 0.85))    # focinho
+    for x in (0.80, -0.72):
+        for y in (0.20, -0.20): perna(x, y)
     t = prim('cylinder', mat, vertices=8, radius=0.04, depth=0.8, location=(-1.12, 0, 0.92)); P.append(t)
-    corpo = juntar(P, nome, col); remesh(corpo, 0.045)
+    corpo = juntar(P, nome, col); remesh(corpo, 0.03)
     corpo.data.materials.clear(); corpo.data.materials.append(mat)
     partes = [corpo]
     for s in (1, -1):
-        c = prim('cone', chifre, vertices=10, radius1=0.06, radius2=0.012, depth=0.40, location=(1.32, s * 0.19, 1.66 + hd))
+        c = prim('cone', chifre, vertices=10, radius1=0.05, radius2=0.01, depth=0.34, location=(1.40, s * 0.17, 1.64 + hd))
         c.rotation_euler = (s * math.radians(-35), math.radians(-15), 0); partes.append(c)
-        o = prim('uv_sphere', mat, segments=10, ring_count=6, radius=0.12, location=(1.24, s * 0.24, 1.50 + hd)); o.scale = (0.5, 1.4, 0.35); partes.append(o)
-    for x in (0.72, -0.62):
-        for y in (0.22, -0.22):
-            partes.append(prim('cylinder', chifre, vertices=10, radius=0.09, depth=0.08, location=(x, y, 0.04)))
+        o = prim('uv_sphere', mat, segments=10, ring_count=6, radius=0.12, location=(1.34, s * 0.25, 1.48 + hd)); o.scale = (0.5, 1.4, 0.35); partes.append(o)
+    for x in (0.80, -0.72):
+        for y in (0.20, -0.20):
+            partes.append(prim('cylinder', chifre, vertices=10, radius=0.065, depth=0.08, location=(x, y, 0.04)))
     return juntar(partes, nome, col)
 
 
@@ -357,7 +360,7 @@ def construir(S):
     CASCA = mat_foto('casca', 'Bark007', 0.8, (0.85, 0.82, 0.78)); FOLHA = mat_cor('folha_caatinga', (0.20, 0.23, 0.11), rough=0.85, ruido=0.45)
     SECO = mat_cor('galho_seco', (0.30, 0.27, 0.24), rough=0.9, ruido=0.3); CACTO = mat_cor('mandacaru', (0.20, 0.33, 0.20), rough=0.55, ruido=0.25)
     CAPIM = mat_cor('capim_seco', (0.72, 0.60, 0.36), rough=0.9, ruido=0.3)
-    BOIS = [mat_cor('boi_%d' % i, c, rough=0.75, ruido=0.25) for i, c in enumerate([(0.52, 0.47, 0.41), (0.38, 0.35, 0.31), (0.24, 0.14, 0.08), (0.60, 0.56, 0.50), (0.13, 0.10, 0.08)])]
+    BOIS = [mat_cor('boi_%d' % i, c, rough=0.75, ruido=0.25) for i, c in enumerate([(0.42, 0.38, 0.33), (0.24, 0.22, 0.20), (0.17, 0.09, 0.05), (0.50, 0.47, 0.42), (0.08, 0.06, 0.05)])]
     CHIF = mat_cor('chifre', (0.22, 0.20, 0.17), rough=0.5)
     COURO = mat_cor('couro', (0.36, 0.22, 0.12), rough=0.7, ruido=0.2)
     CAL = mat_foto('cal', 'Concrete034', 6, (1.15, 1.10, 1.0), rough=0.8); TELHA = mat_foto('telha', 'RoofingTiles006', 3, (1.0, 0.82, 0.70))
@@ -419,7 +422,9 @@ def construir(S):
             a = rnd.uniform(0, 6.28); rr = rnd.uniform(0.4, 1.6)
             f = prim('ico_sphere', FOLHA, subdivisions=2, radius=rnd.uniform(0.5, 0.85), location=(rr * math.cos(a), rr * math.sin(a), h + rnd.uniform(0.5, 1.3)))
             f.scale = (1.2, 1.2, 0.55); partes.append(f)
-        o = juntar(partes, nome, cT); o.location = (90000, 0, 0); return o
+        o = juntar(partes, nome, cT); o.location = (90000, 0, 0)
+        for p_ in o.data.polygons: p_.use_smooth = True
+        return o
 
     def mandacaru(nome, seed):
         rnd = random.Random(seed); partes = []
