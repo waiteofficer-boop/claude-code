@@ -451,10 +451,25 @@ def construir(S):
                arv=[arvore('arv%d' % i, 20 + i) for i in range(3)], cac=[mandacaru('cac%d' % i, 30 + i) for i in range(3)],
                cap=[touceira('cap%d' % i, 40 + i) for i in range(2)])
 
+    # nada de planta grudada na câmera nem entre a câmera e o que ela olha (a câmera de cada plano vem no SHOT)
+    CAMS_ = [c for i_, c in enumerate(S.get('cams', [])) if i_ % 4 == 0] + (S.get('cams', [])[-1:] if S.get('cams') else [])
+    def na_frente(x, z):
+        for c in CAMS_:
+            px, pz = c['pos'][0], c['pos'][2]; lx, lz = c['look'][0], c['look'][2]
+            dx, dz = lx - px, lz - pz; L2 = dx * dx + dz * dz
+            if (x - px) ** 2 + (z - pz) ** 2 < 14.0 ** 2: return True
+            if L2 > 1:
+                k = ((x - px) * dx + (z - pz) * dz) / L2
+                if 0 < k < 0.85:
+                    qx, qz = px + k * dx, pz + k * dz
+                    if (x - qx) ** 2 + (z - qz) ** 2 < (2.5 + 4.0 * min(1.0, k * 3)) ** 2 and c['pos'][1] < 40: return True
+        return False
+
     def livre(x, z, extra=0.0):
+        if na_frente(x, z): return False
         if abs(z - T.meandro(x)) < 9 + extra and abs(x) < 300: return False             # leito do riacho
         if abs(x) < 9 + extra and -190 < z < 0: return False                           # a descida do carro de 1785
-        if abs(x - T.estrada_x(z)) < 10 + extra and 0 < z < T.ESTACAO[1] + 30: return False   # estrada da expedição
+        if abs(x - T.estrada_x(z)) < (18 if z < 160 else 10) + extra and 0 < z < T.ESTACAO[1] + 30: return False   # estrada da expedição (larga perto do carretão: a câmera anda ali)
         if math.hypot(x - T.ESTACAO[0], z - T.ESTACAO[1]) < 90: return False
         for (sx_, sz_, r_) in T.LIVRES:
             if math.hypot(x - sx_, z - sz_) < r_ + extra: return False
