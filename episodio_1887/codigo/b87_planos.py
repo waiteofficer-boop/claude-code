@@ -124,7 +124,7 @@ YE = H(PX, PZ)
 thP = rumo((PX, PZ), (0.0, Z0))
 a0, a1 = a1, WA('ela')
 tPe = WA('pedra', 9.0) - a0; tD = WA('dois') - a0
-K4 = AT.filled([(0.0, EB(th=thP + 40, hth=thP + 30, expr='neutral')), (tPe - 0.3, dict(th=thP, hth=thP)),
+K4 = AT.filled([(0.0, EB(th=thP + 40, hth=thP + 30, expr='neutral')), (tPe - 0.3, dict(th=thP, hth=thP)), (tPe - 0.05, dict(th=thP + 150, hth=thP + 165)),
                 (tPe, dict(expr='shock', squash=1.06, head_dy=-6.0, arm_fk={'R': (-60.0, -40.0), 'L': (60.0, 40.0)}, hand_shape={'R': 'open', 'L': 'open'})),
                 (tPe + 0.3, dict(squash=1.0, head_dy=0.0)), (tPe + 1.2, dict(expr='neutral', arm_fk={'R': (-10.0, 25.0), 'L': (10.0, -25.0)}, hand_shape={'R': 'relax', 'L': 'relax'})),
                 (a1 - a0, dict())])
@@ -132,9 +132,10 @@ def _o4(im, tq, tf, sh, qd):
     if tq >= tD: stamp(im, 'MAIS DE 2 METROS', tq, tD, size=110, col=MARROM); qd['ov_txt'] = [(60, 1640, 1020, 1880)]
 dpx, dpz = (0.0 - PX), (Z0 - PZ)
 nrm = math.hypot(dpx, dpz); ux, uz = dpx / nrm, dpz / nrm
-shot('g04', a0, a1, [(0.0, [PX - ux * 3.0 + uz * 1.2, YE + 1.8, PZ - uz * 3.0 - ux * 1.2], [PX, YE + 1.3, PZ], 46.0),
-                     (tPe, [PX - ux * 2.4 + uz * 1.0, YE + 1.9, PZ - uz * 2.4 - ux * 1.0], [0.0, YP + 0.4, Z0], 48.0),
-                     (a1 - a0, [PX + ux * 2.5 + uz * 1.6, YE + 1.2, PZ + uz * 2.5 - ux * 1.6], [0.0, YP + 0.2, Z0], 44.0)],
+# por cima do ombro do Elad: ele em primeiro plano (direita), a pedra no leito lá na frente
+rx_, rz_ = uz, -ux                                  # direita de quem olha pra pedra
+shot('g04', a0, a1, [(0.0, [PX - ux * 3.6 + rx_ * 1.3, YE + 1.9, PZ - uz * 3.6 + rz_ * 1.3], [PX + (0.0 - PX) * 0.5, (YE + YP) / 2, PZ + (Z0 - PZ) * 0.5], 52.0),
+                     (a1 - a0, [PX - ux * 2.8 + rx_ * 1.2, YE + 1.8, PZ - uz * 2.8 + rz_ * 1.2], [PX + (0.0 - PX) * 0.6, (YE + YP) / 2, PZ + (Z0 - PZ) * 0.6], 48.0)],
      actors=[elad('elad', PX, PZ, K4, 4, YW=YE)], overlay=ov(_o4), pos={'pedra': PEDRA_RIACHO + [0, 23, 0]})
 
 # ============================================================ c05 "Ela caiu do CÉU." — da pedra pro céu (o rastro de fogo) — meme 1 depois
@@ -176,7 +177,7 @@ def _c85(t, z):
 def _p85(t, z):
     return (t, [0.0, H(0, z) + 1.5, z], [-slope_pitch(z), 30, 0])
 d7 = a1 - a0
-shot('g07', a0, a1, [(0.0, [34, H(30, -110) + 9, -96], [0, H(0, -120) + 1, -116], 50.0), (d7, [26, H(26, -112) + 6, -104], [0, H(0, -118) + 1, -114], 48.0)],
+shot('g07', a0, a1, [(0.0, [13, H(13, -110) + 3.2, -110], [0, H(0, -118) + 1.3, -116], 50.0), (d7, [10, H(10, -113) + 2.6, -113], [0, H(0, -116) + 1.3, -112], 48.0)],
      overlay=ov(_o7, antigo=True), mostra=['carro1785'],
      anim={'carro85': [_c85(0.0, Z85a), _c85(d7, Z85a + 3.0)], 'pedra': [_p85(0.0, Z85a), _p85(d7, Z85a + 3.0)]})
 
@@ -199,8 +200,8 @@ def _rola():
 K8 = _rola()
 def _o8(im, tq, tf, sh, qd):
     if tq >= tRi: lab(im, 'RIACHO BENDEGÓ', tq, tRi, y=240, size=62); qd['ov_txt'] = [(140, 190, 940, 300)]
-shot('g08', a0, a1, [(0.0, [40, H(40, -100) + 14, -88], [2, H(0, zc) + 1, zc], 50.0), (tRo + 0.3, [42, 16, -60], [4, H(4, -60), -60], 54.0),
-                     (a1 - a0, [26, 8, -8], [1, YP, Z0], 50.0)],
+shot('g08', a0, a1, [(0.0, [15, H(15, -108) + 3.5, -106], [1, H(0, zc) + 1.2, zc], 50.0), (tRo + 0.3, [20, H(20, -60) + 6, -58], [5, H(5, -62), -62], 54.0),
+                     (a1 - a0, [11, YP + 3.2, 10], [0.5, YP, Z0], 50.0)],
      overlay=ov(_o8, antigo=True), mostra=['carro1785'], pos={'carro85': [0.0, H(0, zc), zc, -slope_pitch(zc), -90, 0]}, anim={'pedra': K8})
 
 # ============================================================ c09 "Ficou lá mais de CEM anos." — a pedra no leito, os anos passando
@@ -235,7 +236,7 @@ K11 = AT.filled([(0.0, EB(th=-90.0, hth=-90.0, expr='happy', look=(-0.5, -0.5)))
 def _o11(im, tq, tf, sh, qd):
     if tq >= tCi: stamp(im, '5 TONELADAS', tq, tCi, size=150, col=VERM); qd['ov_txt'] = [(120, 1640, 960, 1880)]
 shot('g11', a0, a1, [(0.0, [LX + 3.2, YL + 1.5, LZ_ + 3.0], [1.3, YL + 0.8, LZ_], 48.0), (a1 - a0, [LX + 2.6, YL + 1.4, LZ_ + 2.6], [1.5, YL + 0.8, LZ_], 46.0)],
-     actors=[elad('elad', LX, LZ_, K11, 11, YW=YL)], overlay=ov(_o11), pos={'pedra': PEDRA_RIACHO + [0, 23, 0]}, main='elad', op={})
+     actors=[elad('elad', LX, LZ_, K11, 11, YW=YL)], overlay=ov(_o11), pos={'pedra': PEDRA_RIACHO + [0, 23, 0]})   # sem operador: no leito (y < 0) ele mirava alto demais
 
 # ============================================================ c12 "Então botam trilho na frente da carroça, pedaço por pedaço, e os bois vão puxando." — a expedição
 a0, a1 = a1, WA('são', 37.5)
@@ -305,11 +306,11 @@ shot('g17', a0, a1, [(0.0, [SX + 3.0, 2.2, SZ - 5.2], [SX, 1.1, SZ], 50.0), (a1 
 # ============================================================ c18 "Cê ajudaria a empurrar? Comenta EMPURRO." — CTA do lado do carretão
 a0, a1 = a1, WA('porque')
 tCo = WA('comenta') - a0
-K18 = AT.filled([(0.0, EB(th=0.0, hth=0.0, expr='happy', look=(0.0, 0.0))), (0.5, dict(th=thC + 30, hth=thC + 20, arm_fk={'R': (-110.0, 5.0), 'L': (10.0, -25.0)}, hand_shape={'R': 'point', 'L': 'relax'})),
+K18 = AT.filled([(0.0, EB(th=0.0, hth=0.0, expr='happy', look=(0.0, 0.0))), (0.5, dict(th=10.0, hth=25.0, arm_fk={'R': (-10.0, 25.0), 'L': (110.0, -5.0)}, hand_shape={'R': 'relax', 'L': 'point'})),
                  (tCo, dict(th=0.0, hth=0.0, arm_fk={'R': (-160.0, 20.0), 'L': (160.0, -20.0)}, hand_shape={'R': 'open', 'L': 'open'})), (a1 - a0, dict())])
 def _o18(im, tq, tf, sh, qd):
     if tq >= tCo: stamp(im, 'COMENTA: EMPURRO', tq, tCo, size=100, col=VERDE); qd['ov_txt'] = [(60, 1630, 1020, 1880)]
-shot('g18', a0, a1, [(0.0, [CX + 0.6, YC + 1.5, CZ - 4.0], [CX, YC + 1.4, CZ], 46.0), (a1 - a0, [CX + 0.4, YC + 1.4, CZ - 3.4], [CX, YC + 1.4, CZ], 44.0)],
+shot('g18', a0, a1, [(0.0, [CX + 0.6, YC + 1.9, CZ - 5.6], [CX - 0.2, YC + 1.15, CZ], 46.0), (a1 - a0, [CX + 0.4, YC + 1.8, CZ - 5.0], [CX - 0.2, YC + 1.15, CZ], 44.0)],
      actors=[elad('elad', CX, CZ, K18, 18, YW=YC)], overlay=ov(_o18), mostra=['expedicao'], pos={'carro87': CARRO87, 'pedra': PEDRA_CARRO}, main='elad', op={})
 
 # ============================================================ c19 "Porque se você acordasse no Brasil de 1887..." — fim de tarde, sobe sobre a caatinga (emenda no começo)

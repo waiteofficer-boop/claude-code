@@ -140,3 +140,10 @@ Quando o personagem aponta pra um lugar, não é só o braço: o corpo inteiro v
 - Near da câmera 0,3 m, maior em câmera alta (até 4 m). O 0,05 fazia superfícies coladas brigarem (janela e parede, chão e cais) e partes do cenário sumiam e voltavam.
 - Eevee com 24 amostras (antes 16).
 - `medir_pisca.py pasta_de_quadros`: conta o pixel que muda e volta no quadro seguinte. Reprova a cena com média acima de 0,5% ou pior quadro acima de 2%. Rodar em todo `bg/` antes de montar.
+
+## Lições do episódio 1887 (23/12/2026, valem pra todo cenário no Blender)
+- Juntar peças (`juntar`) sempre aplica a transformação. Sem isso, o modelo herda o giro e a escala da 1ª peça: o boi saía deitado e sem perna, e os arbustos saíam tortos e flutuando.
+- Vegetação espalhada some de perto da câmera de cada plano (14 m) e da linha entre a câmera e o que ela olha. O cenário lê `SHOT['cams']`. Planta na frente da lente estragou dois planos.
+- O operador de câmera (`op`) não serve com o personagem abaixo do chão (leito de riacho, `YW < 0`): ele mira alto e o personagem sai por baixo da tela. Nesses planos, câmera por chaves.
+- Prévia (2 quadros por plano) sem motion blur (`blur=False`). Com blur ela vira um borrão, porque a câmera pula de um quadro pro outro.
+- A máquina de render reinicia sozinha. O `bl_render` retoma do quadro onde parou (marca `_inicio`). Depois de mudar o cenário, apague o `bg/` do plano pra não reaproveitar quadro velho.
