@@ -147,3 +147,11 @@ Quando o personagem aponta pra um lugar, não é só o braço: o corpo inteiro v
 - O operador de câmera (`op`) não serve com o personagem abaixo do chão (leito de riacho, `YW < 0`): ele mira alto e o personagem sai por baixo da tela. Nesses planos, câmera por chaves.
 - Prévia (2 quadros por plano) sem motion blur (`blur=False`). Com blur ela vira um borrão, porque a câmera pula de um quadro pro outro.
 - A máquina de render reinicia sozinha. O `bl_render` retoma do quadro onde parou (marca `_inicio`). Depois de mudar o cenário, apague o `bg/` do plano pra não reaproveitar quadro velho.
+
+## Estilo "Nessa cidade..." (bonecos de blocos), 30/12/2026
+- Skill instalada: Roblox Reels (playlikemen/roblox-reels-skill, MIT), em `.claude/skills/roblox-reels` e `captions`. Ela renderiza three.js dentro do Remotion. É MUITO mais rápido que o Blender: 1.100 quadros em ~25 min.
+- No canal, continua a voz travada do Mr. Elad Oz (ElevenLabs), e não o Kokoro da skill. Também não usamos a trilha nem os whooshes da skill (direito de uso incerto): som sintetizado.
+- O herói é o Elad de blocos: rosto com óculos e bigode desenhados (`oculos`, `bigode` no Look), camisa verde-água.
+- Renderizar em blocos de 100 quadros (`render_chunks.sh`), pra retomar se a máquina reiniciar. O Remotion nomeia os quadros sem zero à esquerda: renomear pra `q%04d` antes de juntar.
+- Ordem na montagem: quadros, depois legenda, depois o meme POR CIMA (senão a legenda aparece em cima do meme).
+- Não usar "Roblox" no título nem nas tags: é só o estilo visual.
