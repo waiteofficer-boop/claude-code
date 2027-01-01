@@ -163,3 +163,4 @@ Quando o personagem aponta pra um lugar, não é só o braço: o corpo inteiro v
   - nuvens no céu.
 - Adesivo com texto longo ("TEMPESTADE") era cortado no cartão: agora o `makeSticker` mede o texto e diminui a fonte pra caber (corrigido no motor dos dois episódios).
 - Chuva sem ruído: no som, a chuva é feita de pingos tonais espalhados, nunca de ruído branco.
+- ERRO GRAVE (corrigido em 01/01/2027): os scripts de som copiados de um episódio pro outro (`sons_moeda.py`, `sons_chuva.py`) ainda liam `vo_1887/narracao_final.wav`, e a Moeda e a Chuva saíram com a narração do 1887. Regra: todo caminho de voz sai de UMA variável `VO = 'vo_<episódio>'` no topo do script, e depois de montar, conferir que o áudio final bate com a narração do episódio (correlação do envelope nos 6 primeiros segundos). Se o checador de ruído disser "RUÍDO" numa pausa, investigar antes de entregar.

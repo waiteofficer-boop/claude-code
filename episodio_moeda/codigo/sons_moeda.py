@@ -127,7 +127,7 @@ def at(x, t, g=1.0):
     if i < L: mix[i:i + len(x)] += g * x[:L - i]
 
 
-vo = rd('vo_1887/narracao_final.wav')
+vo = rd('vo_moeda/narracao_final.wav')
 vo = AL.voz_limpa(vo, SR, WORDS)
 vo = norm(vo, 0.85)
 at(vo, 0.0, 1.0)
@@ -135,7 +135,7 @@ at(vo, 0.0, 1.0)
 # reações dos memes + scratch (o narrador já espera na pausa)
 for m in MT:
     at(scratch(), m['t0'] - 0.05, 0.45)
-    at(norm(AL._ff(rd('vo_1887/reacoes/%s.wav' % m['reacao']), SR, 'highpass=f=85,afftdn=nr=18:nf=-50:tn=1,agate=threshold=0.02:ratio=9:attack=3:release=120'), 0.85), m['t0'] + 0.18, 0.95)
+    at(norm(AL._ff(rd('vo_moeda/reacoes/%s.wav' % m['reacao']), SR, 'highpass=f=85,afftdn=nr=18:nf=-50:tn=1,agate=threshold=0.02:ratio=9:attack=3:release=120'), 0.85), m['t0'] + 0.18, 0.95)
     at(pop(), m['t0'] + 0.02, 0.35)
     at(whoosh(), m['t1'] - 0.12, 0.35)
 
