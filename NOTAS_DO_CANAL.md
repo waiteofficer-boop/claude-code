@@ -155,3 +155,9 @@ Quando o personagem aponta pra um lugar, não é só o braço: o corpo inteiro v
 - Renderizar em blocos de 100 quadros (`render_chunks.sh`), pra retomar se a máquina reiniciar. O Remotion nomeia os quadros sem zero à esquerda: renomear pra `q%04d` antes de juntar.
 - Ordem na montagem: quadros, depois legenda, depois o meme POR CIMA (senão a legenda aparece em cima do meme).
 - Não usar "Roblox" no título nem nas tags: é só o estilo visual.
+- Visual v2 (01/01/2027, pedido do dono: "textura, luz, iluminação"), agora é o padrão desse estilo:
+  - bonecos de "plástico" (MeshStandard, rugosidade 0,5, contorno 45% mais fino);
+  - texturas de foto CC0 (paralelepípedo, reboco, telha e madeira) carregadas antes do 1º quadro (`tex.ts`, `delayRender`);
+  - luz de ambiente (RoomEnvironment 0,32) + sol de fim de tarde quente com sombra macia 4096 + contraluz frio;
+  - tone mapping Neutral 0,92 (ACES desbotava as cores);
+  - nuvens no céu.

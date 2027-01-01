@@ -4,8 +4,9 @@
 import * as THREE from "three";
 import { box, toon, sign, canvasTex, geo, ink, rng, INK } from "./kit";
 import { Char, Look, HAT_H } from "./chars";
+import { pbr } from "./tex";
 
-export const SKY_TOP = "#3e7fd2", SKY_HOR = "#b8d0ec";
+export const SKY_TOP = "#2f73cf", SKY_HOR = "#f3d9b8";
 
 const sky = () => {
   const m = new THREE.ShaderMaterial({
@@ -40,14 +41,14 @@ const building = (root: THREE.Object3D, b: B, signText?: [string, string, string
   const g = new THREE.Group();
   g.position.set(b.x, 0, b.z); g.rotation.y = b.face;
   root.add(g);
-  box(g, b.w, b.h, b.d, b.wall, 0, b.h / 2, 0, 0.06);
+  box(g, b.w, b.h, b.d, pbr("Concrete034", b.wall, b.w / 6, b.h / 6, 0.8), 0, b.h / 2, 0, 0.06);
   box(g, b.w + 0.3, 0.5, b.d + 0.3, "#e9e0cc", 0, b.h + 0.25, 0, 0.05); // cornice
   box(g, b.w + 0.2, 0.7, b.d + 0.2, "#8d8273", 0, 0.35, 0, 0.05); // plinth
   // low gable roof: triangle (depth x rise) extruded along the building width
   const rd = b.d + 0.6, rise = b.d * 0.32, rw = b.w + 0.6;
   const sh = new THREE.Shape(); sh.moveTo(-rd / 2, 0); sh.lineTo(rd / 2, 0); sh.lineTo(0, rise); sh.closePath();
   const rg = new THREE.ExtrudeGeometry(sh, { depth: rw, bevelEnabled: false }); rg.center();
-  const roof = new THREE.Mesh(rg, toon(b.roof));
+  const roof = new THREE.Mesh(rg, pbr("RoofingTiles006", b.roof, 0.3, 0.3, 1.2));
   roof.rotation.y = Math.PI / 2; roof.position.set(0, b.h + 0.5 + rise / 2, 0); roof.castShadow = true;
   ink(roof, rd, rise, rw, 0.06);
   g.add(roof);
@@ -60,7 +61,7 @@ const building = (root: THREE.Object3D, b: B, signText?: [string, string, string
     box(g, 0.12, 1.6, 0.14, "#efe6d2", x, y, zf + 0.12, false);
   }
   // door
-  box(g, 2.2, 3.4, 0.3, "#6b3f2a", 0, 1.7 + 0.7, zf, 0.05);
+  box(g, 2.2, 3.4, 0.3, pbr("Wood049", "#9a6a48", 1, 1.6), 0, 1.7 + 0.7, zf, 0.05);
   box(g, 2.8, 0.3, 0.6, "#d8ccb4", 0, 0.85, zf + 0.25, 0.04);
   if (signText) sign(g, signText[0], signText[1], signText[2], Math.min(b.w - 1.5, 8), 1.8, 0, b.h * 0.36 + 1.6, zf + 0.15);
   return g;
@@ -78,7 +79,7 @@ const lamp = (root: THREE.Object3D, x: number, z: number) => {
 };
 const bench = (root: THREE.Object3D, x: number, z: number, ry: number) => {
   const g = new THREE.Group(); g.position.set(x, 0, z); g.rotation.y = ry; root.add(g);
-  box(g, 3.2, 0.25, 1, "#a8743f", 0, 1, 0, 0.04); box(g, 3.2, 0.8, 0.2, "#a8743f", 0, 1.6, -0.45, 0.04);
+  box(g, 3.2, 0.25, 1, pbr("Wood049", "#c08a5a", 2, 1), 0, 1, 0, 0.04); box(g, 3.2, 0.8, 0.2, pbr("Wood049", "#c08a5a", 2, 1), 0, 1.6, -0.45, 0.04);
   box(g, 0.25, 1, 0.9, "#2f3540", -1.3, 0.5, 0, 0.03); box(g, 0.25, 1, 0.9, "#2f3540", 1.3, 0.5, 0, 0.03);
 };
 
@@ -110,13 +111,20 @@ export class World {
   constructor() {
     const R = this.root;
     R.add(sky());
-    R.add(new THREE.HemisphereLight("#dfeeff", "#b49f80", 1.15));
-    this.sun = new THREE.DirectionalLight("#fff3dc", 2.4);
-    this.sun.position.set(28, 60, 42); this.sun.castShadow = true; this.sun.shadow.mapSize.set(2048, 2048);
-    const sc = this.sun.shadow.camera; sc.left = -60; sc.right = 60; sc.top = 70; sc.bottom = -50; sc.near = 1; sc.far = 220;
-    this.sun.shadow.bias = -0.0008; this.sun.shadow.normalBias = 0.04;
+    R.add(new THREE.HemisphereLight("#cfe3ff", "#a08766", 0.45));            // v2: o resto da luz vem do ambiente (env map)
+    this.sun = new THREE.DirectionalLight("#ffe2b8", 3.0);                   // sol de fim de tarde, quente, mais baixo
+    this.sun.position.set(40, 38, 34); this.sun.castShadow = true; this.sun.shadow.mapSize.set(4096, 4096);
+    const sc = this.sun.shadow.camera; sc.left = -48; sc.right = 48; sc.top = 48; sc.bottom = -48; sc.near = 1; sc.far = 200;
+    this.sun.shadow.bias = -0.0004; this.sun.shadow.normalBias = 0.03; this.sun.shadow.radius = 4;
+    const fill = new THREE.DirectionalLight("#9fc4ff", 0.6); fill.position.set(-30, 20, -10); R.add(fill);   // contraluz frio (recorte)
+    // nuvens (cartões macios no céu)
+    const nuvemTex = canvasTex(512, 256, (g) => { for (let i = 0; i < 14; i++) { const x = 80 + Math.random() * 352, y = 110 + Math.random() * 60, r = 40 + Math.random() * 60;
+      const gr = g.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, "rgba(255,255,255,0.95)"); gr.addColorStop(1, "rgba(255,255,255,0)"); g.fillStyle = gr; g.fillRect(0, 0, 512, 256); } });
+    const nm = new THREE.SpriteMaterial({ map: nuvemTex, transparent: true, depthWrite: false, fog: false });
+    [[-160, 120, -420, 180], [120, 150, -460, 220], [320, 110, -300, 160], [-340, 140, -200, 200], [0, 170, 380, 200], [260, 130, 300, 180]].forEach(([x, y, z, w]) => {
+      const sp = new THREE.Sprite(nm); sp.position.set(x, y, z); sp.scale.set(w, w / 2, 1); R.add(sp); });
     R.add(this.sun); R.add(this.sun.target);
-    const ground = new THREE.Mesh(new THREE.PlaneGeometry(400, 400), new THREE.MeshToonMaterial({ map: cobbleTex(), gradientMap: (toon("#fff") as THREE.MeshToonMaterial).gradientMap }));
+    const ground = new THREE.Mesh(new THREE.PlaneGeometry(400, 400), pbr("PavingStones070", "#e6dccb", 110, 110, 1.3));
     ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; R.add(ground);
 
     // norte: prefeitura (com sacada e púlpito); oeste: padaria; leste: casa da vizinha
@@ -127,7 +135,7 @@ export class World {
     box(this.podio, 1.6, 1.5, 1.0, "#6b3f2a", 0, 0, 0, 0.04); this.podio.position.set(0, 8.2, -23.9); R.add(this.podio);
     building(R, { x: -20, z: -12, w: 13, h: 10, d: 11, wall: "#e3d2a8", roof: "#b5523b", face: Math.PI / 2 }, ["PADARIA", "#f6ead0", "#8a3b22"]);
     const aw = box(R, 3, 0.3, 9, "#c0563f", -13.6, 6.6, -12, 0.05); aw.rotation.z = -0.35;
-    box(R, 2.2, 1.6, 6, "#a8743f", -12.4, 0.8, -12, 0.04);                    // balcão da padaria
+    box(R, 2.2, 1.6, 6, pbr("Wood049", "#c08a5a", 1, 2), -12.4, 0.8, -12, 0.04);   // balcão da padaria
     for (let i = 0; i < 5; i++) box(R, 0.9, 0.45, 0.5, "#c8873e", -12.4, 1.85, -14.2 + i * 1.1, 0.03);
     building(R, { x: 20, z: -4, w: 11, h: 9, d: 10, wall: "#b9c7a7", roof: "#566a8c", face: -Math.PI / 2 });
     const walls = ["#e7c9a0", "#d9a98a", "#efe0bd", "#c7b48f", "#e6d2b5", "#9fb8c9"], roofs = ["#9c4a3a", "#566a8c", "#7a5a3c", "#a2573f"];

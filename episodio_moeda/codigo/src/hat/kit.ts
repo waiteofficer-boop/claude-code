@@ -13,19 +13,23 @@ const grad = (() => {
 })();
 
 const matCache = new Map<string, THREE.Material>();
+// v2: "plástico" de brinquedo (MeshStandard com rugosidade média) no lugar do toon chapado
+export const LOOK = { plastico: true, contorno: 0.45 };
 export const toon = (color: string, emissive = 0) => {
   const k = color + "|" + emissive;
   if (!matCache.has(k)) {
-    const m = new THREE.MeshToonMaterial({ color, gradientMap: grad });
-    if (emissive) { m.emissive = new THREE.Color(color); m.emissiveIntensity = emissive; }
+    const m = LOOK.plastico ? new THREE.MeshStandardMaterial({ color: new THREE.Color(color).offsetHSL(0, 0.08, -0.03), roughness: 0.5, metalness: 0.0 }) : new THREE.MeshToonMaterial({ color, gradientMap: grad });
+    if (emissive) { (m as THREE.MeshStandardMaterial).emissive = new THREE.Color(color); (m as THREE.MeshStandardMaterial).emissiveIntensity = emissive; }
     matCache.set(k, m);
   }
   return matCache.get(k)!;
 };
+export const gradMap = grad;
 const inkMat = new THREE.MeshBasicMaterial({ color: INK, side: THREE.BackSide });
 
 /** inverted hull with a constant world thickness t on every side of a w*h*d box-like mesh */
 export const ink = (m: THREE.Mesh, w: number, h: number, d: number, t = 0.045) => {
+  t *= LOOK.contorno; if (t <= 0) return m;
   const o = new THREE.Mesh(m.geometry, inkMat);
   o.scale.set(1 + (2 * t) / w, 1 + (2 * t) / h, 1 + (2 * t) / d);
   o.castShadow = false; o.receiveShadow = false;
