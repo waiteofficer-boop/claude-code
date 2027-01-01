@@ -93,7 +93,9 @@ export type Sticker = { sprite: THREE.Sprite; at: number; dur: number; size: num
 export const makeSticker = (text: string, fill: string, size: number, at: number, dur: number, pos: THREE.Vector3 | (() => THREE.Vector3)): Sticker => {
   const W = 512, H = 256;
   const tex = canvasTex(W, H, (g) => {
-    g.font = `900 ${text.length > 4 ? 120 : 170}px "DejaVu Sans", Arial, sans-serif`;
+    let fs = text.length > 4 ? 120 : 170;
+    g.font = `900 ${fs}px "DejaVu Sans", Arial, sans-serif`;
+    const lw = g.measureText(text).width; if (lw > W - 60) { fs = Math.floor(fs * (W - 60) / lw); g.font = `900 ${fs}px "DejaVu Sans", Arial, sans-serif`; }   // texto longo cabe no cartão
     g.textAlign = "center"; g.textBaseline = "middle";
     g.lineJoin = "round";
     g.fillStyle = INK; g.fillText(text, W / 2 + 10, H / 2 + 12);

@@ -161,3 +161,5 @@ Quando o personagem aponta pra um lugar, não é só o braço: o corpo inteiro v
   - luz de ambiente (RoomEnvironment 0,32) + sol de fim de tarde quente com sombra macia 4096 + contraluz frio;
   - tone mapping Neutral 0,92 (ACES desbotava as cores);
   - nuvens no céu.
+- Adesivo com texto longo ("TEMPESTADE") era cortado no cartão: agora o `makeSticker` mede o texto e diminui a fonte pra caber (corrigido no motor dos dois episódios).
+- Chuva sem ruído: no som, a chuva é feita de pingos tonais espalhados, nunca de ruído branco.
